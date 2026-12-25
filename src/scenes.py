@@ -102,7 +102,7 @@ def s19(W):
     c = bpy.context.scene.camera; l = np.array(c.location); q = np.array(c.matrix_world if 0 else c.rotation_euler.to_matrix()); f = -q[:, 2]; W.cam = lambda t: (l + f * .010 * t, l + f * .010 * t + f, 125, 0, l + f * F_.EYED)
     c.data.dof.aperture_fstop = 9.
 def s20(W):
-    x = F_.LASTX; W.d0 = -.05; top = lambda t: -2.15 + steps(t, .62) if t < 3.3 else -2.15 + steps(3.3, .62) + .16 * ss((t - 3.3) / .6); climb(W, top); W.ant.body = lambda t: about(A(-.2, 0, .2), rot('y', -.30 * ss((t - 3.4) / .7) + .03 * sn1(2 * t))); rig_cam(W, (x + 1.5, 8.0, 8.8), (x - .5, -.1, 9.85), 54, (x + .3, .1, 9.6), move=lambda t: (-.32 * t, -.02 * t, .06 * t))
+    x = F_.LASTX; W.d0 = -.05; top = lambda t: -2.15 + steps(t, .62) if t < 3.3 else -2.15 + steps(3.3, .62) + .16 * ss((t - 3.3) / .6); climb(W, top); W.ant.body = lambda t: about(A(-.2, 0, .2), rot('y', -.30 * ss((t - 3.4) / .7) + .03 * sn1(2 * t))); rig_cam(W, (x + 1.5, 8.0, 8.8), (x - .5, -.1, 9.85), 54, (x + .3, .1, 9.6), move=lambda t: (-.05 * t, -.06 * t, .05 * t), aim=lambda t: (0, 0, .24 * ss((t - 2.) / 1.6)))
 # ================= V. RISING
 def s21(W):
     h = W.hero; W.ground = False; k = lambda t: ss((t - .5) / 2.2)
