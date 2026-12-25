@@ -1,7 +1,7 @@
 """python3 keep.py save|load <framesdir>: finished 60-frame pieces <-> small 10-bit files in ../store, so a lost machine costs little"""
 import sys, os, glob, subprocess, json, numpy as np, cv2
 D = os.path.dirname(os.path.abspath(__file__)); S = D + '/../store'; os.makedirs(S, exist_ok=True); F = sys.argv[2]
-c = json.load(open(D + '/../audio/cues.json')); T = c['shots']; i = list(T); L = {k: round(((T[i[n + 1]] if n + 1 < len(i) else T[k] + c['title']) - T[k]) * 24) for n, k in enumerate(i)}
+import count; L = count.N
 def ff(*a): subprocess.run(['nice', '-n', '10', 'ffmpeg', '-v', 'error', '-y', '-threads', '1', *a], check=True)
 if sys.argv[1] == 'save':
     for d in sorted(glob.glob(F + '/*/')):

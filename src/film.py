@@ -1,6 +1,6 @@
 """The film in motion.  python3 render.py <shot> <w> <spp> <outdir> <first> <last> [step]     frames are numbered inside the shot, 24 fps
 Every shot = the approved storyboard set (board.py) + movers + a camera move. State depends on time only, so rendering can stop and go on anywhere."""
-import sys, os, time, json, numpy as np, bpy
+import count, sys, os, time, json, numpy as np, bpy
 import board, army, hero, sets, ant, coat, tack, rig, extras, faces, face, motion as mo, preview as pv, dress, rider as R, sky
 from board import P, cam, az
 from motion import A, TAU, FPS, ss, rot, about, putv, cur, mat, sn1, tr
@@ -280,7 +280,7 @@ pv.DEEP = True
 def render(path, w, spp):
     bpy.context.scene.cycles.seed = int(abs(hash(path)) % 100000); pv.render(path, w, int(w * 9 / 16 / 2) * 2, spp, 5)
 def main():
-    k, w, spp, out, a, b = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); st = int(sys.argv[7]) if len(sys.argv) > 7 else 1; os.makedirs(f'{out}/{k}', exist_ok=True); n = int(round(LEN[k] * FPS)); todo = [f for f in range(a, min(b, n), st) if not os.path.exists(f'{out}/{k}/{f:04d}.png')]
+    k, w, spp, out, a, b = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); st = int(sys.argv[7]) if len(sys.argv) > 7 else 1; os.makedirs(f'{out}/{k}', exist_ok=True); n = count.N[k]; todo = [f for f in range(a, min(b, n), st) if not os.path.exists(f'{out}/{k}/{f:04d}.png')]
     if todo:
         t0 = time.time(); setup(k); print('T', k, 'build', round(time.time() - t0, 1), 'frames', len(todo), flush=True); bpy.context.scene.render.use_persistent_data = True; json.dump(W.post, open(f'{out}/{k}/post.json', 'w'))
         for f in todo: t1 = time.time(); step(f / FPS); t2 = time.time(); p = f'{out}/{k}/{f:04d}'; render(p + '.tmp.png', w, spp); os.replace(p + '.tmp.png', p + '.png'); print('T', k, f, round(t2 - t1, 2), round(time.time() - t2, 1), flush=True)

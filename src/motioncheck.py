@@ -1,6 +1,6 @@
 """python3 motioncheck.py <shot> [step]: moves the shot without rendering and looks for jumps: a point whose acceleration spikes far above its own usual level"""
 import sys, numpy as np, bpy, film, time
-k = sys.argv[1]; n = int(round(film.LEN[k] * 24)); film.setup(k); Q = {}; S = {}
+k = sys.argv[1]; n = film.count.N[k]; film.setup(k); Q = {}; S = {}
 def grab():
     dg = None; o = {}
     for ob in bpy.data.objects:
