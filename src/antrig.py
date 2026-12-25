@@ -12,7 +12,7 @@ class Ant:
             if n(o) == 'ant': v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, 3); s.V.append((o, v, s.weights(v)))
             elif n(o) == 'setae': q = np.empty(len(o.data.attributes['position'].data) * 3, np.float32); o.data.attributes['position'].data.foreach_get('vector', q); q = q.reshape(-1, 3); s.set = (o, q, np.repeat(s.weights(q[::5]), 5, 0))
             elif n(o) == 'grain': s.gr = o
-        s.dist = lambda t: .9 * t; s.body = lambda t: np.eye(4); s.lift = .31; s.free = None; s.grainm = None; s.scale = 1.
+        s.dist = lambda t: .9 * t; s.body = lambda t: np.eye(4); s.lift = .31; s.free = None; s.grainm = None; s.scale = 1.; s.base = np.eye(4)
     NB = 6 + 24                                                           # thorax, head, gaster, feelers L/R, grain; 4 bones per leg
     def weights(s, v):
         W = np.zeros((len(v), s.NB), np.float32); x, y, z = v.T; D = np.full((len(v), 24), 9.)
@@ -36,8 +36,8 @@ class Ant:
                 f = tr(Fi, w)
             c = tr(L, c0); k = c + (f - c) * .42; k[2] = max(c[2], f[2]) + s.lift - .10 * np.clip(abs(f[0] - c[0]) - .5, 0, .4); k[1] += .05 * g; tt = c + (tr(L, t0) - c); m = k + (f - k) * .62; seg = ((c0, t0, c, tt), (t0, k0, tt, k), (k0, m0, k, m), (m0, f0, m, f))
             for j, (a, b, a2, b2) in enumerate(seg): e, e2 = b - a, b2 - a2; R_ = align(e, e2); r = np.linalg.norm(e2) / np.linalg.norm(e); u_ = norm(e); S = np.eye(3) + (r - 1) * np.outer(u_, u_); Q = R_ @ S; M = np.eye(4); M[:3, :3] = Q; M[:3, 3] = a2 - Q @ a; B[6 + i * 4 + j] = M
-        M = F.copy(); M[:3, :3] *= sc; 
-        for o, v, W in s.V: putv(o, rig.skin(v, W, B)) if 0 else putv(o.data, rig.skin(v, W, B)); o.matrix_world = Matrix(M)
+        M = s.base @ F; F0 = M
+        for o, v, W in s.V: putv(o.data, rig.skin(v, W, B)); o.matrix_world = Matrix(M)
         o, q, W = s.set; cur(o.data, rig.skin(q, W, B)); o.matrix_world = Matrix(M)
         if getattr(s, 'gr', None): G_ = M @ Hd @ about(A(.92, 0, .30), rot('y', .035 * np.sin(2 * TAU * ph0 - 1.7) + .02 * sn1(3 * t, 9)) @ rot('x', .05 * np.sin(TAU * ph0 - .8))); s.gr.matrix_world = Matrix(G_ if s.grainm is None else s.grainm(t, G_))
         s.F = F; return F

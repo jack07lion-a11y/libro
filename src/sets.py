@@ -28,6 +28,17 @@ WIDE = [12.9, 420]                     # half-size and resolution of the finely 
 AIR = [(.030, .045, .078), .10]
 def air(g, b, D):
     d = g.n('CameraData', 2); f = g.math('SUBTRACT', 1., g.math('EXPONENT', g.math('DIVIDE', d, -D))); return g.surf(g.n('MixShader', 0, None, i0=f, i1=b, i2=g.n('Emission', 0, None, Color=AIR[0], Strength=AIR[1])))
+def clock(g):
+    n = g.t.nodes.get('clock')
+    if n is None: n = g.t.nodes.new('ShaderNodeValue'); n.name = 'clock'
+    return n.outputs[0]
+RAIN = [1.]
+def rings(g, p):
+    """circles spreading from raindrops, plus wind shiver on standing water"""
+    t = clock(g); h = g.math('MULTIPLY', g.n('TexNoise', 0, dict(noise_dimensions='4D'), Vector=p, W=g.math('MULTIPLY', t, 1.6), Scale=9., Detail=2.), .10)
+    for sc, sp, o in ((5.5, 1.7, 0.), (8., 2.3, 3.7)):
+        v = g.n('TexVoronoi', None, None, Vector=g.n('VectorMath', 0, dict(operation='ADD'), i0=p, i1=(o, o * 2, 0)), Scale=sc, Randomness=.8); d, r = v.outputs[0], g.n('SeparateXYZ', 0, None, Vector=v.outputs[1]); f = g.math('FRACT', g.math('ADD', g.math('MULTIPLY', t, sp), g.math('MULTIPLY', r, 7.3))); q = g.math('DIVIDE', g.math('SUBTRACT', d, g.math('MULTIPLY', f, .55)), .045); h = g.math('ADD', h, g.math('MULTIPLY', g.math('MULTIPLY', g.math('SINE', g.math('MULTIPLY', q, 2.)), g.math('EXPONENT', g.math('MULTIPLY', g.math('MULTIPLY', q, q), -.5))), g.math('MULTIPLY', g.math('SUBTRACT', 1., f), .16 * RAIN[0])))
+    return h
 # ---- ground
 def height(x, y, hills=1., path=None):
     p = np.stack([x, y, 0 * x], -1).reshape(-1, 3); r = np.hypot(x, y); f = lambda s, o: coat.fbm(p + .37, s, o).reshape(np.shape(x)); z = .16 * f(.11, 3) + .040 * f(.9, 3) + .010 * f(5., 2); z = z + hills * (ss((r - 28) / 120) * (7 * f(.012, 4) + 3.0) + ss((r - 260) / 700) * (110 * np.abs(f(.0022, 5)) + 14))
@@ -36,7 +47,7 @@ def height(x, y, hills=1., path=None):
 def land(hills=1., path=None, wet=.6, flat=None):
     w0, n0 = WIDE; q = np.concatenate([-np.geomspace(1800, w0 + .1, 110), np.linspace(-w0, w0, n0), np.geomspace(w0 + .1, 1800, 110)]); X, Y = np.meshgrid(q, q, indexing='ij'); Z = height(X, Y, hills, path)
     if flat: Z = Z * ss((np.hypot(X, Y) - flat) / 5)
-    P = np.stack([X, Y, Z], -1); g = G('mud'); p = g.n('NewGeometry', 0); n = g.noise(p, 1.7, 9, .64); n2 = g.noise(p, 11, 8, .68); n3 = g.noise(p, .06, 5); tr = g.attr('path', 'Fac'); c = g.mix(n, (.030, .019, .011), (.105, .066, .038)); c = g.mix(g.ramp(n3, .4, .62), c, (.052, .047, .022)); c = g.mix(tr, c, g.mix(n2, (.016, .011, .008), (.060, .038, .023))); pud = g.math('MULTIPLY', g.ramp(g.math('ADD', n, g.math('MULTIPLY', tr, .16)), .60, .66), wet); c = g.mix(pud, c, (.012, .010, .009)); h = g.math('MULTIPLY', g.math('ADD', g.math('MULTIPLY', n2, .8), g.math('MULTIPLY', g.noise(p, 60, 4), .25)), g.math('SUBTRACT', 1., pud)); b = g.bsdf(False, Base_Color=c, Roughness=g.mix(pud, (.78, .78, .78), (.05, .05, .05)), Normal=g.bump(h, .8, .035), Specular_IOR_Level=.5)
+    P = np.stack([X, Y, Z], -1); g = G('mud'); p = g.n('NewGeometry', 0); n = g.noise(p, 1.7, 9, .64); n2 = g.noise(p, 11, 8, .68); n3 = g.noise(p, .06, 5); tr = g.attr('path', 'Fac'); c = g.mix(n, (.030, .019, .011), (.105, .066, .038)); c = g.mix(g.ramp(n3, .4, .62), c, (.052, .047, .022)); c = g.mix(tr, c, g.mix(n2, (.016, .011, .008), (.060, .038, .023))); pud = g.math('MULTIPLY', g.ramp(g.math('ADD', n, g.math('MULTIPLY', tr, .16)), .60, .66), wet); c = g.mix(pud, c, (.012, .010, .009)); h = g.math('MULTIPLY', g.math('ADD', g.math('MULTIPLY', n2, .8), g.math('MULTIPLY', g.noise(p, 60, 4), .25)), g.math('SUBTRACT', 1., pud)); h = g.math('ADD', h, g.math('MULTIPLY', rings(g, p), pud)); b = g.bsdf(False, Base_Color=c, Roughness=g.mix(pud, (.78, .78, .78), (.05, .05, .05)), Normal=g.bump(h, .8, .035), Specular_IOR_Level=.5)
     o = pv.mesh('land', P.reshape(-1, 3), tack.grid_faces(len(q), len(q))[:, ::-1], air(g, b, 420.)); pv.attr(o, 'path', (ss((2.4 - np.abs(Y - path * np.sin(X * .10))) / 1.2) * (np.hypot(X, Y) < 80)).ravel() if path is not None else np.zeros(X.size)); return lambda x, y: height(np.asarray(x, float), np.asarray(y, float), hills, path) * (ss((np.hypot(x, y) - flat) / 5) if flat else 1)
 def tufts(H, spots, seed=1, hgt=.42, col=((.050, .034, .014), (.115, .078, .032))):
     """dry steppe grass; spots = (n, 2) positions"""

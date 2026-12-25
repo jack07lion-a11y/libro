@@ -112,7 +112,7 @@ class Rider:
         def cur(o, q): o.data.attributes['position'].data.foreach_set('vector', q.astype(np.float32).ravel()); o.data.update_tag()
         for o, v, w in s.parts: put(o, A(B, v) * (1 - w[:, None]) + A(ch, v) * w[:, None])
         w = s.hn[:, None]; put(s.head, np.where(w < .5, A(ch, hw) * (1 - 2 * w) + A(nk, hw) * 2 * w, A(nk, hw) * (2 - 2 * w) + A(hd, hw) * (2 * w - 1)))
-        for o, q in s.hair: cur(o, A(hd, s.lids(q, st.get('blink', 0)) if o.name.startswith('lash') else q))
+        for o, q in s.hair: cur(o, A(hd, s.lids(q, st.get('blink', 0)) if not o.name.startswith(('scal', 'plum', 'Tfur')) else q))
         for o, v in s.crown: put(o, A(hd, v))
         for o, v in s.br: put(o, A(ch, v))
         for o, v, W in s.tack: put(o, rig.skin(v.astype(np.float32), W, s.h.P))

@@ -5,7 +5,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 # id, take, start, end   (word timings from the generator, checked against silences)
 L = [('s09_navkar', 'navkar', .05, 2.8), ('s11_sardor', 'sardor', .05, 6.15), ('s14_temur', 'temur_yosh', 0, 4.3), ('s15_temur', 'temur_yosh', 5.10, 9.1), ('s16_temur', 'temur_yosh', 10.25, 15.6), ('s17_temur', 'temur_yosh', 16.15, 17.95),
      ('s20_temur', 'temur_yosh', 18.45, 22.8), ('s21_temur', 'temur_yosh', 23.25, 27.4), ('s22_sardor', 'sardor', 7.2, 10.72), ('s23_temur', 'temur_yosh', 27.72, 30.42), ('s24_temur', 'temur_yosh', 30.80, 33.5),
-     ('s26_temur_qari', 'temur_qari', .1, 4.4), ('s27_temur_qari', 'temur_qari', 5.25, 9.1), ('s29_temur_qari', 'temur_qari', 10.12, 13.5)]
+     ('s26_temur_qari', 'temur_qari', .1, 4.4), ('s27_temur_qari', 'temur_qari', 5.25, 9.1), ('s29_temur_qari', 'temur_qari', 11.27, 13.5)]
 # pitch (voice body moves with it), low shelf dB, presence dB
 V = dict(temur_yosh=(.90, 5, 1.5), temur_qari=(.87, 6, 1.), sardor=(.84, 4, 1.), navkar=(.93, 1, 0))
 def ff(*a): sp.run(['ffmpeg', '-v', 'error', '-y', *a], check=True)

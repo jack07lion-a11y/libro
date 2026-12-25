@@ -1,5 +1,6 @@
 import bpy, numpy as np, math
 from mathutils import Vector
+DEEP = False
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True); return bpy.context.scene
 def mesh(name, v, f, mat=None, smooth=True):
@@ -23,7 +24,7 @@ def render(path, w=900, h=900, spp=24, bounces=4):
     s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = spp
     c.use_adaptive_sampling = True; c.adaptive_threshold = .02; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = bounces
     s.render.resolution_x = w; s.render.resolution_y = h; s.render.filepath = path
-    s.render.image_settings.file_format = 'JPEG' if path.endswith('jpg') else 'PNG'; s.render.image_settings.quality = 93
+    s.render.image_settings.file_format = 'JPEG' if path.endswith('jpg') else 'PNG'; s.render.image_settings.quality = 93; s.render.image_settings.color_depth = '16' if DEEP and path.endswith('png') else '8'
     bpy.ops.render.render(write_still=True)
 def studio(floor=True):
     w = bpy.data.worlds.new('w'); bpy.context.scene.world = w; w.use_nodes = True
