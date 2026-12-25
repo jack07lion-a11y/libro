@@ -156,16 +156,16 @@ def salute(t0): return lambda t: bump(t, t0, t0 + 1.1, .22) * (1 + .06 * np.sin(
 def s27_pre(W): pre(0, 0, 9)(W); sets.RAIN[0] = .0; W.kstate = kstand; W.kx = lambda t: 0.
 def s27(W): W.king.prm = lambda t: dict(frown=.25, squint=.2); k = lambda t: ss(t / W.T * .92 + .04) ; W.salute = lambda t: max(salute(.0)(t), salute(4.15)(t)); rig_cam(W, (5.6, 12.5, 2.2), (-.6, -3.5, 2.55), 38, (0, 0, 2), move=lambda t: A(-.9, .4, 2.4) * k(t), aim=lambda t: A(0, 0, .25) * k(t))
 def s28_pre(W):
-    pre(0, 0, 9)(W); sets.RAIN[0] = .0; stop = 1.42
+    pre(0, 0, 9)(W); sets.RAIN[0] = .0; tau = lambda t: min(t, .8) + .9 * (lambda u: u - u * u / 2)(np.clip((t - .8) / .9, 0, 1))      # the horse slows down over its last step
     def st(t):
-        a = kwalk(min(t, stop + .15), .2, .15); b = kstand(t); w = ss((t - 1.15) / .75); o = dict(b)
+        a = kwalk(tau(t), .2, .15); b = kstand(t); w = ss((t - 1.15) / .75); o = dict(b)
         for k in b:
             if isinstance(b[k], (float, int, np.floating)) and k in a: o[k] = a[k] * (1 - w) + b[k] * w
         o['ears'] = b['ears']; o['gaze'] = b['gaze']; Ba, Bb = a['body'], b['body']; B = Ba * (1 - w) + Bb * w; u, _, vt = np.linalg.svd(B[:3, :3]); B[:3, :3] = u @ vt; o['body'] = B; L = {}
         for i, k in enumerate(a['legs']):
             f, p, u_ = a['legs'][k]; g, q, v = b['legs'][k]; wi = ss((t - 1.12 - .12 * i) / .45); d = np.linalg.norm((np.asarray(g) - f)[:2]); L[k] = [np.asarray(f) * (1 - wi) + np.asarray(g) * wi + A(0, 0, .5 * min(d, .25) * np.sin(np.pi * wi)), tuple(np.array(p) * (1 - wi) + np.array(q) * wi - .5 * np.sin(np.pi * wi) * min(d * 4, 1)), u_ * (1 - wi) + v * wi]
         o['legs'] = L; return mo.solve(o)[1] if w < 1 else o
-    W.kstate = st; W.kx = lambda t: -WS * 1.25 + WS * (min(t, 1.1) + .30 * ss((t - 1.1) / .6) * .5)
+    W.kstate = st; W.kx = lambda t: WS * (tau(t) - 1.25)
 def s28(W): W.king.prm = lambda t: dict(frown=.3, squint=.25); a = lambda t: .30 * (t / W.T - .5); W.salute = lambda t: 0.; c = A(.2, 0, 0); R0 = A(3.7, 3.6, .34); rig_cam(W, R0 + c, (.2, 0, 1.72), 28, (.2, 0, 2), move=lambda t: rot('z', a(t)) @ R0 - R0, aim=lambda t: (W.kx(t) * .6, 0, 0), foc=lambda t: (W.kx(t), 0, 0))
 def s29_pre(W): pre(0, 0, 9)(W); sets.RAIN[0] = .0; W.kstate = lambda t: kstand(t + 2.0, -.03 + .22 * ss((t - .1) / .7) - .17); W.kx = lambda t: 0.
 def s29(W): v = F_.Voice('s29_temur_qari', "Kuch... adolatdadir."); W.king.prm = lambda t: faces.merge(v(t), dict(frown=.45 - .2 * ss((t - 2.4) / 1), squint=.30 + .06 * sn1(t), press=.3 * ss((t - 2.6) / .5))); rig_cam(W, (1.45, 1.70, 2.33), (.02, 0, 2.385), 88, (.08, .05, 2.4), move=lambda t: A(-.032, -.038, 0) * t)

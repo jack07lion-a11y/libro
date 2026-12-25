@@ -20,7 +20,7 @@ def spring(drive, T, w=9., z=.18, t0=-1.5, hz=240):
     for i in range(n): v += (-w * w * x - 2 * z * w * v - D[i]) / hz; x = x + v / hz; X[i] = x
     return lambda t: np.array([np.interp(t, ts, X[:, k]) for k in range(3)])
 # ---------------------------------------------------------------- horses
-def gallop(ph, amp=AMP):
+def gallop_(ph, amp=AMP):
     c = lambda q: np.cos(TAU * q); st = rig.neutral(); B = about(A(-.1, 0, 1.2), rot('y', -.085 * c(ph - .06))); B[2, 3] += -.085 + .055 * c(ph - .93); B[0, 3] += .02 * c(ph - .2); st['body'] = B
     for k, x0, y, fr in (('HR', -.58, -.13, 0), ('HL', -.58, .13, 0), ('FR', .54, -.12, 1), ('FL', .54, .12, 1)):
         q = (ph - OFF[k]) % 1.
@@ -28,17 +28,37 @@ def gallop(ph, amp=AMP):
         else: u = (q - DUTY) / (1 - DUTY); x = x0 - amp + 2 * amp * ss(u) + (.10 if fr else .06) * np.sin(np.pi * u); z = (.42 if fr else .32) * np.sin(np.pi * u) ** 1.15; pt = -1.5 * np.sin(np.pi * u) ** 1.2 * (1 - .45 * u) - .62 * (1 - ss(u / .25)); up = (-.30 + .95 * ss(u / .75) - .35 * ss((u - .75) / .25)) if fr else (-.22 + .62 * ss(u / .8) - .18 * ss((u - .8) / .2))
         st['legs'][k] = [A(x, y, z), (pt, pt * .85), up]
     st['neck'] = -.20 + .13 * c(ph - .10); st['head'] = .30 + .10 * c(ph - .25); st['ears'] = (-.7 + .08 * c(ph), -.7 + .08 * c(ph + .1)); st['neck_yaw'] = 0.; return st
-def solve(st):
-    """swing shoulder / hip until every limb truly reaches its hoof print"""
-    P = rig.pose(st)
+def need(st, k, lim=.985):
+    """smallest extra shoulder / hip swing with which limb k reaches its hoof print"""
+    f, p, u = st['legs'][k]; J = (rig.FJ if k[0] == 'F' else rig.HJ) * [1, 1 if k[1] == 'L' else -1, 1]; q = lambda d: rig.leg(J, st['body'], np.asarray(f, float), p, u + d, 1 if k[0] == 'F' else -1)[1]
+    if q(0) <= lim: return 0.
+    s = 1. if q(.02) < q(-.02) else -1.; D = np.linspace(0, .9, 31); R = [q(s * d) for d in D]; i = next((i for i, x in enumerate(R) if x <= lim), None)
+    if i is None: return s * D[int(np.argmin(R))]
+    lo, hi = D[i - 1], D[i]
+    for _ in range(14): m = (lo + hi) / 2; lo, hi = (m, hi) if q(s * m) > lim else (lo, m)
+    return s * hi
+def solve(st, lim=.992):
+    """swing grows from zero, so nothing pops"""
+    P = rig.pose(st); st['legs'] = {k: list(v) for k, v in st['legs'].items()}
     for k, r in list(st['reach'].items()):
-        if r > .992:
-            f, p, u = st['legs'][k]; best = (r, u)
-            for d in np.linspace(-.55, .55, 23):
-                J = (rig.FJ if k[0] == 'F' else rig.HJ) * [1, 1 if k[1] == 'L' else -1, 1]; q = rig.leg(J, st['body'], np.asarray(f, float), p, u + d, 1 if k[0] == 'F' else -1)[1]; c = max(q, .990) + abs(d) * .02
-                if c < max(best[0], .990) + abs(best[1] - u) * .02: best = (q, u + d)
-            st['legs'][k] = [f, p, best[1]]
+        if r > lim: st['legs'][k][2] += need(st, k, lim)
     return rig.pose(st), st
+def eased(f, per, n=96, lim=.972, sg=3.):
+    """a periodic gait whose shoulders and hips start moving early enough: the needed swing is known for the whole cycle and laid out as one soft wave"""
+    T = None
+    def g(t):
+        nonlocal T
+        if T is None:
+            T = {}
+            for i in range(n):
+                st = f(i / n * per); st = st[0] if isinstance(st, tuple) else st
+                for k in st['legs']: T.setdefault(k, []).append(need(st, k, lim))
+            w = np.exp(-.5 * (np.arange(-12, 13) / sg) ** 2); w /= w.sum()
+            for k, v in T.items():
+                v = np.array(v); m = np.array([max((v[(i + j) % n] for j in range(-3, 4)), key=abs) for i in range(n)]); T[k] = sum(np.roll(m, j) * w[j + 12] for j in range(-12, 13))
+        o = f(t); st = o[0] if isinstance(o, tuple) else o; x = (t / per % 1.) * n; i = int(x); u = x - i; st['legs'] = {k: [v[0], v[1], v[2] + T[k][i % n] * (1 - u) + T[k][(i + 1) % n] * u] for k, v in st['legs'].items()}; return o
+    return g
+gallop = eased(gallop_, 1.)
 IMP = [(k, A(-.52, .17 * (1 if k[1] == 'L' else -1), 1.28) if k[0] == 'H' else A(.42, .17 * (1 if k[1] == 'L' else -1), 1.22)) for k in OFF]
 def flesh(v, W, ph):
     """impact waves running through muscle and belly after each hoof strike, plus the belly's own lag"""
@@ -99,7 +119,7 @@ def walking(per=1.16, sp=1.12, neck=0.):
             else: u = (q - D) / (1 - D); x = x0 - am + 2 * am * ss(u); z = (.13 if fr else .10) * np.sin(np.pi * u); pt = -.95 * np.sin(np.pi * u) * (1 - .5 * u) - .45 * (1 - ss(u / .3)); up = -.16 + .32 * ss(u) + .18 * np.sin(np.pi * u)
             st['legs'][k] = [A(x, y, z), (pt, pt * .8), up]
         st['neck'] = neck + .045 * np.cos(2 * TAU * ph); st['head'] = .05 + .04 * np.cos(2 * TAU * ph - .5); st['ears'] = (.1 + .1 * sn1(t), .1 + .1 * sn1(t, 3)); return st, ph
-    return f
+    return eased(f, per)
 # ---------------------------------------------------------------- people
 BN = ('pel', 'tor', 'uaL', 'uaR', 'faL', 'faR', 'haL', 'haR', 'thL', 'thR', 'shL', 'shR', 'ftL', 'ftR'); BI = {b: i for i, b in enumerate(BN)}
 def capd(v, a, b): d = b - a; k = np.clip(((v - a) @ d) / (d @ d), 0, 1); return np.linalg.norm(v - a - k[:, None] * d, axis=1), k
