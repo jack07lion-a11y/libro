@@ -31,8 +31,8 @@ for n in range(int(END * FPS)):
             q = u - c['flash'][s]; img *= .62 + (1.1 * np.exp(-q * 5) * (1 - .5 * (.08 < q < .14)) if q >= 0 else 0) + (.38 * (1 - np.exp(-max(q, 0) * 2)))
         if s == 's25' and u > .8: img *= max(0, 1 - (u - .8) / .15)
         if s == 's29':
-            img *= np.clip((4.9 - u) / .7, 0, 1)
-            if u > 5.0: img = text(img, 'AMIR TEMUR', 52, 168, np.clip(min((u - 5) / .8, (7.9 - u) / .7), 0, 1), False, spacing=14)
+            img *= np.clip((c['title'] - .2 - u) / .7, 0, 1)
+            if u > c['title']: img = text(img, 'AMIR TEMUR', 52, 168, np.clip(min((u - c['title']) / .25, (8.9 - u) / .7), 0, 1), False, spacing=14)
         else: img = text(img, f'{int(s[1:])}', 17, 10, .55, x=14)
     ff.stdin.write(np.clip(img, 0, 255).astype(np.uint8).tobytes())
 ff.stdin.close(); ff.wait()

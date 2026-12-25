@@ -30,7 +30,7 @@ SHOTS = [
  S('s26', 5.4, "Yillar o'tib", 70, "qimirlamaydi, u kameraga yurib keladi", "Olov va tutun ichidan tojli otliq chiqadi.", "Ovoz: «Toj emas, himmat erur er ziynati,»"),
  S('s27', 5.0, "Qo'shin", 34, "kran, sekin ko'tariladi", "Orqasida uch halqali bayroqlar ostida butun qo'shin turibdi.", "Ovoz: «Sabru g'ayratdin ochilg'ay davlati.»"),
  S('s28', 3.4, "Sohibqiron", 29, "pastdan, sekin aylanadi", "Oy uning orqasida, olov yuzini yoritadi. Uchqunlar ko'tariladi."),
- S('s29', 8.0, "Oxirgi so'z", 92, "yaqin kadr, juda sekin yaqinlashadi", "Kameraga to'g'ri qaraydi. Keyin qorong'i va yozuv: AMIR TEMUR.", "Temur: «Kuch adolatdadir.»"),
+ S('s29', 9.0, "Oxirgi so'z", 92, "yaqin kadr, juda sekin yaqinlashadi", "Kameraga to'g'ri qaraydi. Keyin qorong'i va yozuv: AMIR TEMUR.", "Temur: «Kuch adolatdadir.»"),
 ]
 HEAD = 2.5        # black opening, legend line, storm already heard
 def starts():
