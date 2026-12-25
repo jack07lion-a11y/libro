@@ -92,11 +92,11 @@ def s16(W): x = F_.LASTX; W.d0 = 0.; climb(W, lambda t: steps(t, .58) - 1.9); fo
 def s17(W):
     x = F_.LASTX; W.d0 = 0.; sl = lambda t: .30 * ss((t - 2.0) / .16) - .10 * ss((t - 2.35) / .3); climb(W, lambda t: steps(min(t, 2.0), .62) - 1.0 - sl(t)); W.ant.body = lambda t: about(A(.1, 0, .3), rot('x', .10 * bump(t, 2.0, 2.5, .1) * np.sin(24 * t))) ; follow(W, (x + 2.5, .9, -4.2), (x + .1, -.2, 2.3), 38, (x + .4, -.2, 1.6), k=.55)
 def s18(W):
-    a = W.ant; X0 = a.base.copy(); a.base = np.eye(4); g = lambda t: .9 * t + 1.9 * t * t; F0 = X0.copy(); F0[:3, 3] += (0, 0, 1.6)
+    a = W.ant; X0 = a.base.copy(); a.base = np.eye(4); g = lambda t: .8 * t + .72 * t * t; F0 = X0.copy(); F0[:3, 3] += (0, 0, 1.6)
     def free(t): F = F0.copy(); F[:3, :3] = rot('x', 1.5 * t) @ rot('y', -.9 * t) @ F0[:3, :3]; F[:3, 3] += (.25 * t, .1 * np.sin(2 * t), -g(t)); return F
     a.free = free; r0 = np.array([1.05, .35, -.55])
-    def grain(t, G_): M = np.eye(4); M[:3, :3] = rot('y', 3.1 * t) @ rot('x', 2.2 * t) @ F0[:3, :3]; M[:3, 3] = F0[:3, 3] + r0 * [.8, .8, 1] + (.45 * t, .35 * t, -g(t) * 1.16); return M
-    a.grainm = grain; c = lambda t: A(0, 0, 1.3 - g(min(t, 1.15)) - .55 * ss((t - 1.15) / .5)); rig_cam(W, (7.4, 5.8, 1.9), (2.1, .55, -.55), 56, (2.4, .4, -.6), .12, move=c, aim=c, foc=c)
+    def grain(t, G_): M = np.eye(4); M[:3, :3] = rot('y', 3.1 * t) @ rot('x', 2.2 * t) @ F0[:3, :3]; M[:3, 3] = F0[:3, 3] + r0 * [.8, .8, 1] + (.45 * t, .35 * t, -g(t) * 1.1 - 1.1 * t ** 3); return M
+    a.grainm = grain; c = lambda t: A(0, 0, 1.3 - g(t) + .25 * t + 2.0 * ss((t - 1.75) / .85)); rig_cam(W, (7.4, 5.8, 1.9), (2.1, .55, -.55), 56, (2.4, .4, -.6), .12, move=c, aim=c, foc=c)
 def s19(W): 
     b = W.ant.base.copy(); W.ant.dist = lambda t: steps(t, .42) - .75; W.ant.lift = .30; W.hero.mood = lambda t: dict(brow=.35, squint=.10 + .12 * ss((t - 1.6) / 1.), frown=.3 - .2 * ss(t / 2)); W.hero.gaze = lambda t: (0., .05 + .035 * t); W.hero.blink = lambda t: .05 + .03 * sn1(2.3 * t) + .30 * np.exp(-((t - 1.2) / .10) ** 2)
     c = bpy.context.scene.camera; l = np.array(c.location); q = np.array(c.matrix_world if 0 else c.rotation_euler.to_matrix()); f = -q[:, 2]; W.cam = lambda t: (l + f * .010 * t, l + f * .010 * t + f, 125, 0, l + f * F_.EYED)
