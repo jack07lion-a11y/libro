@@ -147,8 +147,8 @@ def music(f, t, db, a=0, b=None, fi=.05, fo=.5, warm=0, skip=None, grow=0):
 exec(open('score.py').read())
 # ---------- voices
 VO = [('s09', .35, 's09_navkar', -1, .3, 0, .3), ('s11', .4, 's11_sardor', 0, 0, 0, .2), ('s14', .3, 's14_temur', -1, 0, .1, 0), ('s15', .3, 's15_temur', 1.5, 0, .1, 0), ('s16', .4, 's16_temur', 1, 0, .1, 0), ('s17', .35, 's17_temur', -2, 0, .1, 0),
-      ('s20', .4, 's20_temur', -1, 0, .1, 0), ('s21', .3, 's21_temur', -1, 0, .1, 0), ('s22', .5, 's22_sardor', 0, .05, .3, 0), ('s23', .7, 's23_temur', 0, 0, .2, 0), ('s24', .5, 's24_temur', 1, -.1, .2, 0),
-      ('s26', .7, 's26_temur_qari', 1.5, 0, .1, 0), ('s27', .6, 's27_temur_qari', 0, 0, .1, 0), ('s29', .8, 's29_temur_qari', 2, 0, .1, 0)]
+      ('s20', .4, 's20_temur', -1, 0, .1, 0), ('s21', .3, 's21_temur', -1, 0, .1, 0), ('s22', .5, 's22_sardor', 0, .05, .3, 0), ('s23', .7, 's23_temur', 0, 0, .2, 0), ('s24', .5, 's24_temur', 2.5, -.1, .2, 0),
+      ('s26', .7, 's26_temur_qari', 3, 0, .1, 0), ('s27', .6, 's27_temur_qari', 1.5, 0, .1, 0), ('s29', .8, 's29_temur_qari', 5, 0, .1, 0)]
 for s, at, f, db, pan, h, fd in VO:
     x = load(f'lines/{f}.wav'); put(x, S(s, at), db, pan, 'vo', hall=h, field=fd); LOG.append((round(S(s, at), 3), f, s, round(len(x) / SR, 2)))
     assert at + len(x) / SR < LEN[s] + .05, (f, 'longer than its shot')

@@ -61,7 +61,7 @@
 },
 {
 "t": 0,
-"sound": "m1_ayol_a",
+"sound": "m1_quvgin",
 "shot": "musiqa",
 "sec": 24.0
 },
@@ -606,6 +606,12 @@
 "sec": 0.15
 },
 {
+"t": 19.7,
+"sound": "m2_xavotir",
+"shot": "musiqa",
+"sec": 18.6
+},
+{
 "t": 19.77,
 "sound": "hoof",
 "shot": "s07",
@@ -616,12 +622,6 @@
 "sound": "hoof",
 "shot": "s07",
 "sec": 0.15
-},
-{
-"t": 19.9,
-"sound": "m2_xavotir",
-"shot": "musiqa",
-"sec": 17.6
 },
 {
 "t": 20.06,
@@ -822,16 +822,16 @@
 "sec": 3.0
 },
 {
-"t": 36.8,
-"sound": "m3_gam",
-"shot": "musiqa",
-"sec": 22.5
-},
-{
 "t": 36.9,
 "sound": "ruin",
 "shot": "fon",
 "sec": 25.2
+},
+{
+"t": 36.9,
+"sound": "m3_gam",
+"shot": "musiqa",
+"sec": 23.35
 },
 {
 "t": 37.1,
@@ -966,10 +966,10 @@
 "sec": 24.5
 },
 {
-"t": 64.7,
+"t": 64.6,
 "sound": "m4_umid",
 "shot": "musiqa",
-"sec": 14.0
+"sec": 16.0
 },
 {
 "t": 65.4,
@@ -1014,16 +1014,16 @@
 "sec": 1.08
 },
 {
-"t": 76.55,
-"sound": "m5_jang",
-"shot": "musiqa",
-"sec": 13.0
-},
-{
 "t": 76.65,
 "sound": "steps",
 "shot": "s22",
 "sec": 2.6
+},
+{
+"t": 76.65,
+"sound": "m5_jang",
+"shot": "musiqa",
+"sec": 12.9
 },
 {
 "t": 77.10000000000001,
@@ -1098,10 +1098,10 @@
 "sec": 20.0
 },
 {
-"t": 91.05,
+"t": 90.8,
 "sound": "m6_sohibqiron",
 "shot": "musiqa",
-"sec": 22.17
+"sec": 23.2
 },
 {
 "t": 91.2,
