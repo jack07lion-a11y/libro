@@ -3,7 +3,7 @@ import sys, os, textwrap
 from PIL import Image, ImageDraw, ImageFont
 from shots import SHOTS, ACTS
 D, O = sys.argv[1:3]; os.makedirs(O, exist_ok=True)
-F = os.environ.get('FDIR', '/usr/share/fonts/truetype/dejavu'); fn = lambda n, s: ImageFont.truetype(os.path.join(F, n), s); B, R_, I = os.environ.get('FN', 'DejaVuSans-Bold.ttf,DejaVuSans.ttf,DejaVuSerif-Italic.ttf').split(',')
+F = os.environ.get('FDIR', '/usr/share/fonts/truetype/dejavu'); fn = lambda n, s: ImageFont.truetype(os.path.join(F, n), s); B, R_, I = os.environ.get('FN', 'DejaVuSans-Bold.ttf,DejaVuSans.ttf,../liberation/LiberationSerif-Italic.ttf').split(',')
 W, H, M, G = 2400, 1700, 70, 50; CW = (W - 2 * M - G) // 2; CH = int(CW / 2.39); INK, DIM, GOLD, FIRE = (232, 226, 214), (150, 143, 132), (214, 168, 88), (240, 140, 70)
 def wrap(d, t, f, w):
     L, c = [], ''
@@ -21,7 +21,7 @@ for pi, pg in enumerate(pages):
         f = fn(R_, 24); d.text((x, y), f"{s['lens']} mm  ·  {s['cam']}", font=f, fill=GOLD); y += 36
         for l in wrap(d, s['act'], f, CW)[:3]: d.text((x, y), l, font=f, fill=INK); y += 32
         if s.get('say'):
-            f = fn(I, 25)
+            f = fn(I, 30)
             for l in wrap(d, s['say'], f, CW)[:3]: d.text((x, y + 4), l, font=f, fill=FIRE); y += 34
     p = f'{O}/storyboard_{pi + 1}.jpg'; im.save(p, quality=93); files.append(im)
 files[0].save(f'{O}/storyboard.pdf', save_all=True, append_images=files[1:], resolution=200); print(len(pages), 'pages', 'total', tm, 's')
