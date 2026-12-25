@@ -25,3 +25,7 @@ Savol berilmaydi; foiz, qolgan soat va namunaviy kadrlar yuborib turiladi. To'xt
 ## Muhim: mashina uxlab qolmasin
 Navbat tugab, hech qanday kuzatuvchi (harness) fon buyrug'i qolmasa, mashina ~6 daqiqada o'chadi va render to'xtaydi.
 Har navbat oxirida `bash src/awake.sh` ni run_in_background bilan, timeout 7200000 da yoqib qo'yish SHART. U tugashi bilan yangisini yoqish kerak.
+
+## Sayqal (100 % dan keyin, yig'ishdan oldin)
+- s14: qo'l dastani to'liq o'rasin, tirnoqlar ko'rinsin.
+- s29: podshoh terisi biroz silliq (mumdek); teri g'ovagi va ko'proq namuna (spp) bilan qayta chizish; yoqa yonidagi teri bo'lagini tekshirish.
