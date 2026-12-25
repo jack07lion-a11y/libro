@@ -22,8 +22,8 @@ class Geo:
     def tube(s, P, r, k=10, closed=False):
         P = np.asarray(P, float); n = len(P); T = norm(np.gradient(P, axis=0) if not closed else np.roll(P, -1, 0) - np.roll(P, 1, 0)); U = np.array([.13, .31, .94]); A = norm(np.cross(T, U)); B = np.cross(T, A); a = np.linspace(0, 2 * np.pi, k, endpoint=False); r = np.broadcast_to(r, n)
         s.add(P[:, None] + r[:, None, None] * (np.cos(a)[None, :, None] * A[:, None] + np.sin(a)[None, :, None] * B[:, None]), grid_faces(n, k, closed, True))
-    def ball(s, c, r, k=12, sq=(1, 1, 1), ax=None):
-        a = np.linspace(0, np.pi, k // 2 + 1); b = np.linspace(0, 2 * np.pi, k, endpoint=False); p = np.stack([np.sin(a)[:, None] * np.cos(b), np.sin(a)[:, None] * np.sin(b), np.cos(a)[:, None] + 0 * b], -1) * r * np.asarray(sq)
+    def ball(s, c, r, k=12, sq=(1, 1, 1), ax=None, se=1.):
+        a = np.linspace(0, np.pi, k // 2 + 1); b = np.linspace(0, 2 * np.pi, k, endpoint=False); p = np.stack([np.sin(a)[:, None] * np.cos(b), np.sin(a)[:, None] * np.sin(b), np.cos(a)[:, None] + 0 * b], -1); p = np.sign(p) * np.abs(p) ** se * r * np.asarray(sq)
         if ax is not None: p = p @ np.asarray(ax)
         s.add(np.asarray(c) + p, grid_faces(k // 2 + 1, k, False, True))
 def frame(n):

@@ -3,9 +3,10 @@ import numpy as np, bpy, subprocess as sp, os, face, rider as R, tack, preview a
 from nodes import G
 from rig import ss, rot
 from sdf import norm
+from scipy.interpolate import PchipInterpolator
 A = lambda *a: np.array(a, float); D_ = os.path.dirname(os.path.abspath(__file__)); AU = D_ + '/../audio/'
 SY, SZ = [0, .010, .021, .0325, .05, .075], [-.0578, -.0576, -.0588, -.0635, -.062, -.050]
-seam = lambda ay: np.interp(ay, SY, SZ); HINGE = A(-.004, 0, -.020)
+_SEAM = PchipInterpolator([-.010, *SY, .12], [SZ[1], *SZ, -.040]); seam = lambda ay: _SEAM(np.clip(ay, 0, .12)); HINGE = A(-.004, 0, -.020)
 def slit(v, f):
     """open the lip line: faces that bridge the lips go, their rims close on the line"""
     x, ay = v[:, 0], np.abs(v[:, 1]); s = v[:, 2] - seam(ay); m = (x > .066) & (ay < .0275); up = s > 0; a = up[f]; mix = a.any(1) & ~a.all(1) & m[f].all(1); r = np.unique(f[mix]); v = v.copy(); v[r, 2] = seam(ay[r]) + np.where(up[r], .00004, -.00004); return v, f[~mix]
@@ -15,7 +16,7 @@ def deform(l, p):
     near = np.exp(-((ay / .034) ** 4)) * np.exp(-(((z + .058) / .021) ** 2)) * ss((x - .062) / .02)                       # lips
     wd, ro, pr = g('wide'), g('round'), g('press'); o[..., 1] = y * (1 + near * (.13 * wd - .30 * ro)); o[..., 0] += near * (.0062 * ro - .0025 * wd - .0010 * pr) * (1 - ay / .06); d = z - seam(ay); o[..., 2] += near * (.0016 * ro * np.sign(d) * np.exp(-(d / .008) ** 2) * 0 - .0012 * pr * np.sign(d) * np.exp(-(d / .010) ** 2) * (np.abs(d) > .0002)) 
     up = near * (d > 0) * np.exp(-(d / .012) ** 2) * np.clip(1 - ay / .026, 0, 1); o[..., 2] += up * (.0022 * g('jaw') + .0016 * wd * g('jaw')); o[..., 2] += np.exp(-(((ay - .031) / .012) ** 2) - ((z + .060) / .012) ** 2) * front * (.0045 * g('smile') + .0014 * wd)
-    h = .00025 + .034 * ss((ay - .014) / .022); w = .5 - .5 * np.tanh(d / h); w = w * ss((x + .012 + .6 * np.clip(-.06 - z, 0, .1)) / .035) * ss((z + .175) / .05) * (1 - ss((ay - .055) / .03) * .4); a = .235 * g('jaw') * w; c, s = np.cos(a), np.sin(a); X, Z = o[..., 0] - HINGE[0], o[..., 2] - HINGE[2]; o[..., 0] = HINGE[0] + X * c + Z * s; o[..., 2] = HINGE[2] - X * s + Z * c
+    T = np.clip(1 - (ay / .0268) ** 2, 0, 1) ** .8; w = .5 - .5 * (T * np.tanh(d / .000008) + (1 - T) * np.tanh(d / .030)); w = w * ss((x + .012 + .6 * np.clip(-.06 - z, 0, .1)) / .035) * ss((z + .175) / .05) * (1 - ss((ay - .055) / .03) * .4); a = .235 * g('jaw') * w; c, s = np.cos(a), np.sin(a); X, Z = o[..., 0] - HINGE[0], o[..., 2] - HINGE[2]; o[..., 0] = HINGE[0] + X * c + Z * s; o[..., 2] = HINGE[2] - X * s + Z * c
     b = np.exp(-(((ay - .014) / .012) ** 2) - ((z - .026) / .014) ** 2) * ss((x - .045) / .03); B = np.exp(-(((ay - .042) / .017) ** 2) - ((z - .031) / .014) ** 2) * ss((x - .03) / .03); fr = g('frown'); br = g('brow'); o[..., 2] += b * (.0058 * br - .0034 * fr) + B * (.0030 * g('raise') - .0012 * fr); o[..., 1] -= sg * b * (.0028 * fr + .0010 * br); o[..., 0] += b * .0012 * fr
     k = np.exp(-(((ay - .046) / .016) ** 2) - ((z + .014) / .012) ** 2) * front; o[..., 2] += k * (.0030 * g('squint') + .0025 * g('smile')); o[..., 0] += k * .0012 * g('squint')
     return lids(o, l, g('blink') + .30 * g('squint'), g('squint'), g('raise'))
@@ -32,8 +33,8 @@ class Mouth:
         for gg, sgn, z0, rx, ry in ((g, 1, -.0580, .0325, .0235), (g2, -1, -.0604, .0305, .0215)):
             for i in range(-n, n + 1):
                 if i == 0: continue
-                a = (abs(i) - .5) * (.135 if sgn > 0 else .118) * np.sign(i); w = (.0043 if abs(i) == 1 and sgn > 0 else .0034) * (1 if abs(i) < 4 else 1.15); c = A(.0545 + rx * np.cos(a), ry * np.sin(a), z0 + sgn * .0028); t = norm(A(-rx * np.sin(a), ry * np.cos(a), 0)); nn = A(t[1], -t[0], 0); gg.ball(c, 1., 12, (w * .56, .0019, .0050), np.stack([t, nn, A(0, 0, 1)]))
-        w = G('tooth'); w.bsdf(Base_Color=(.46, .39, .28), Roughness=.22, Subsurface_Weight=.3, Subsurface_Scale=.002, Coat_Weight=.6); s.up, s.uv = g.obj('teethU', w.m); s.lo, s.lv = g2.obj('teethL', w.m)
+                a = (abs(i) - .5) * (.135 if sgn > 0 else .118) * np.sign(i); w = (.0043 if abs(i) == 1 and sgn > 0 else .0034) * (1 if abs(i) < 4 else 1.15); c = A(.0545 + rx * np.cos(a), ry * np.sin(a), z0 + sgn * .0028); t = norm(A(-rx * np.sin(a), ry * np.cos(a), 0)); nn = A(t[1], -t[0], 0); gg.ball(c, 1., 20, (w * .52, .0019, .0050), np.stack([t, nn, A(0, 0, 1)]), .55)
+        w = G('tooth'); w.bsdf(Base_Color=(.40, .355, .28), Roughness=.22, Subsurface_Weight=.3, Subsurface_Scale=.002, Coat_Weight=.6); s.up, s.uv = g.obj('teethU', w.m); s.lo, s.lv = g2.obj('teethL', w.m)
         c = tack.Geo(); c.ball((.046, 0, -.0580), 1., 28, (.0290, .0255, .0165)); k = G('mouthin'); k.bsdf(Base_Color=(.055, .008, .007), Roughness=.35, Subsurface_Weight=.2, Subsurface_Scale=.004); s.cav, s.cv = c.obj('cavity', k.m); u = tack.Geo(); u.ball((.0560, 0, -.0640), 1., 24, (.0230, .0150, .0050)); tg = G('tongue'); tg.bsdf(Base_Color=(.23, .055, .045), Roughness=.30, Subsurface_Weight=.3, Subsurface_Scale=.004); s.to, s.tv = u.obj('tongue', tg.m); s.objs = [s.up, s.lo, s.cav, s.to]
     def step(s, p, M, scale=1.):
         """M: matrix from head units to world"""
@@ -62,7 +63,7 @@ def speech(line, txt, cut=0.):
     x = np.frombuffer(sp.run(['ffmpeg', '-v', 'error', '-i', f'{AU}lines/{line}.wav', '-ac', '1', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout, np.float32); n = 160; e = np.sqrt((x[:len(x) // n * n].reshape(-1, n) ** 2).mean(1) + 1e-12); e = np.convolve(e, np.hanning(7) / np.hanning(7).sum(), 'same'); pk = np.percentile(e, 96); a = np.clip((20 * np.log10(e / pk + 1e-6) + 30) / 30, 0, 1); act = np.convolve((a > .12).astype(float), np.ones(9) / 9, 'same'); act = (act > .3) * (.35 + a); act[:int(cut * 100)] = 0; cum = np.cumsum(act); ph = phones(txt); W = np.cumsum([0] + [w for w, _ in ph]); T = np.arange(len(a)) / 100; C = np.zeros((len(a), 4)); u = cum / cum[-1] * W[-1]; i = np.clip(np.searchsorted(W, u, 'right') - 1, 0, len(ph) - 1)
     for k in range(len(a)):
         q = ph[i[k]][1]
-        if q is not None and act[k] > 0: C[k] = np.array(q) * [.35 + .75 * a[k], 1, 1, 1]
+        if q is not None and act[k] > 0: C[k] = np.array(q) * [.17 + .40 * a[k], 1, 1, 1]
     ker = np.hanning(9); ker /= ker.sum(); C = np.stack([np.convolve(C[:, k], ker, 'same') for k in range(4)], 1); C = np.roll(C, -3, 0)                         # lips lead the sound a little
     return lambda t: dict(zip(('jaw', 'wide', 'round', 'press'), (float(np.interp(t, T, C[:, k], 0, 0)) for k in range(4)))), T[-1]
 def merge(a, b): o = dict(a); [o.__setitem__(k, o.get(k, 0) + v) for k, v in b.items()]; return o

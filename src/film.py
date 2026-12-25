@@ -72,9 +72,9 @@ def riderlids(s, v, b): p = getattr(s, 'prm', None); return faces.toworld(p)(v) 
 dress.Rider.lids = riderlids
 _banner = army.banner
 class Voice:
-    def __init__(s, line, txt, cut=0.):
-        c = next(c for c in CUE['cues'] if c['sound'] == line); s.t0 = c['t'] - T0[W.shot]; s.f, s.len = faces.speech(line, txt, cut)
-    def __call__(s, t): return s.f(t - s.t0)
+    def __init__(s, line, txt, cut=0., gain=1.):
+        s.gain = gain; c = next(c for c in CUE['cues'] if c['sound'] == line); s.t0 = c['t'] - T0[W.shot]; s.f, s.len = faces.speech(line, txt, cut)
+    def __call__(s, t): p = s.f(t - s.t0); return dict(p, jaw=p['jaw'] * s.gain)
 W.gait = None
 class Horse:
     def __init__(s, i, X, seed, rider=None, **kw):
@@ -152,9 +152,10 @@ def align_foot(m, g): J = m.R.J; return np.eye(3)
 W.ground = True; W.walk = 0.
 def speaker(m, voice, mood=lambda t: {}):
     """give this man his own face with a real mouth"""
-    i = next(i for i, p in enumerate(m.rig_) if p[3] == 'head'); o, b, M0, key = m.rig_[i]; d = np.load(f'{hero.C}/x_head.npz'); v, fc = faces.slit(d['v'], d['f']); n = pv.mesh('xh', v, fc); a = np.empty(len(v), np.float32); o.data.attributes['dk'].data.foreach_get('value', a); pv.attr(n, 'dk', a); nd = n.data; bpy.data.objects.remove(n); nd.materials.append(o.material_slots[0].material); o.data = nd; m.mouth = faces.Mouth(); m.mv = v; m.voice, m.mood, m.ho = voice, mood, o
+    i = next(i for i, p in enumerate(m.rig_) if p[3] == 'head'); o, b, M0, key = m.rig_[i]; d = np.load(f'{hero.C}/x_head.npz'); v, fc = faces.slit(d['v'], d['f']); n = pv.mesh('xh', v, fc); a = np.empty(len(v), np.float32); o.data.attributes['dk'].data.foreach_get('value', a); pv.attr(n, 'dk', a); nd = n.data; bpy.data.objects.remove(n); nd.materials.append(o.material_slots[0].material); o.data = nd; m.mouth = faces.Mouth(); m.mv = v; m.voice, m.mood, m.ho = voice, mood, o; import coat, mats; em = mats.eye(); m.eyes = [coat.ball(f'se{m.q:.2f}{j}', face.ER, em) for j in range(2)]
 def speak(m, t):
     p = faces.merge(m.voice(t), m.mood(t)); p['blink'] = p.get('blink', 0) + blinks(t, m.q); putv(m.ho.data, faces.deform(m.mv, p)); m.mouth.step(p, np.array(m.ho.matrix_world))
+    for e, c in zip(m.eyes, face.eyes()): Y = mo.norm(A(1, .010 * sacc(t, 1), -.05 + .008 * sacc(t, 2))); Xx = mo.norm(np.cross(Y, [0, 0, 1])); Q = np.eye(4); Q[:3, 0] = Xx; Q[:3, 1] = Y; Q[:3, 2] = np.cross(Xx, Y); Q[:3, 3] = c; mat(e, np.array(m.ho.matrix_world) @ Q)
 def rider_step(m, t):
     h = m.horse; J = m.R.J; q = m.q
     if h.go:
