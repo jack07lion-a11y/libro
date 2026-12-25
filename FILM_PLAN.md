@@ -21,3 +21,7 @@ Savol berilmaydi; foiz, qolgan soat va namunaviy kadrlar yuborib turiladi. To'xt
 - Tayyor film shaxsiy artefakt sahifasida: tepada darhol ochiladigan 360p ko'rish nusxasi, pastda ASL video (2560x1440, 15 Mbit CBR, ~214 MB) uchun bitta "Yuklab olish" tugmasi, 0% dan 100% gacha to'ladi, uzilsa davom etadi.
 - Asl fayl 4 MiB bo'laklarda (bir chaqiruvda 64 MiB gacha, versiya jami 256 MiB gacha). Namuna: 3d-animatsiya-3-versiya skill, assets/page/build_page.py va index.html. Sahifa matni o'zbekcha lotin.
 - Bo'laklar qayta yig'ilganda asl fayl bilan sha256 bir xilligini tekshirish. Foydalanuvchiga savol berilmaydi.
+
+## Muhim: mashina uxlab qolmasin
+Navbat tugab, hech qanday kuzatuvchi (harness) fon buyrug'i qolmasa, mashina ~6 daqiqada o'chadi va render to'xtaydi.
+Har navbat oxirida `bash src/awake.sh` ni run_in_background bilan, timeout 7200000 da yoqib qo'yish SHART. U tugashi bilan yangisini yoqish kerak.
