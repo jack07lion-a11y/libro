@@ -134,6 +134,7 @@ cue('s27', .1 - onset('salute'), 'salute', 7, 0, field=.7, fo=1); bed('banners',
 cue('s28', .5, 'snort', 0, -.1, start=.9, dur=1.8, field=.2); bed('bonfire_p', S('s28', -.2), S('s29', .5), 1, .4, .8, off=7); walk(S('s28', .2), S('s28', 1.4), -3, 0, .1)
 cue('s29', TITLE - onset('salute'), 'salute', 9, 0, r=.8, field=.9, hall=.3, fo=1.2); cue('s29', TITLE - onset('strike'), 'strike_p', 3, 0, r=.7, lp=3000, field=.5, fo=1.5)
 # ---------- music: six cues, each for its own mood
+LAM = .3
 def music(f, t, db, a=0, b=None, fi=.05, fo=.5, warm=0, skip=None, grow=0):
     x = np.frombuffer(sp.run(['ffmpeg', '-v', 'error', '-i', f'music/{f}.mp3', '-ac', '2', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).T.astype(float)
     if skip:                                                                                    # take whole bars out, crossfaded on the downbeat
@@ -165,9 +166,12 @@ def out(x, name, lufs):
     sp.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'pcm_f32le', p], input=x.T.astype(np.float32).tobytes(), check=True)
     m = sp.run(['ffmpeg', '-hide_banner', '-i', p, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr; I = float(m.rsplit('I:', 1)[1].split('LUFS')[0])
     sp.run(['ffmpeg', '-v', 'error', '-y', '-i', p, '-af', f'volume={lufs - I}dB,alimiter=limit=.84:level=false:attack=3:release=80', '-ar', str(SR), '-b:a', '256k', f'listen/{name}.mp3'], check=True); print(name, 'was', I)
+lam = np.zeros(N); a, b = int(.5 * SR), int(S('s08') * SR); lam[a:b] = 1; n = int(1.5 * SR); lam = np.clip(fftconvolve(lam, np.hanning(n) / np.hanning(n).sum(), 'same'), 0, 1)
+nat = nat * (1 - LAM * lam * (1 - hit)); wet = wet * (1 - LAM * lam * (1 - hit))           # the storm leaves room for her voice, but not at the lightning
 mu = bus['mu'] * (1 - .72 * duck) * (1 - .6 * hit)
 _d = lambda x: 10 * np.log10((x ** 2).mean() + 1e-12); _p = lambda x: filt(x.mean(0), hp=350); V_, B_ = _p(bus['vo']), _p(nat + wet + mu)
 print('speech over everything else, dB, phone band:', '  '.join(f"{f[:3]} {_d(V_[int(S(s, at) * SR):int(S(s, at + 1.7) * SR)]) - _d(B_[int(S(s, at) * SR):int(S(s, at + 1.7) * SR)]):.0f}" for s, at, f, *_ in VO))
+_m = _p(mu); _n = _p(nat + wet); print('music over sounds, 2 s steps from 0:', ' '.join(f'{_d(_m[k * SR:(k + 2) * SR]) - _d(_n[k * SR:(k + 2) * SR]):.0f}' for k in range(0, 24, 2)))
 print('lightning over what comes before it, dB:', '  '.join(f"{s} {_d(B_[int(S(s, q) * SR):int(S(s, q + .25) * SR)]) - _d(B_[int(S(s, q - .25) * SR):int(S(s, q - .02) * SR)]):.0f}" for s, q in FLASH.items()))
 out(nat + bus['vo'] + wet + mu, '5_film_ovozi_toliq', -15); out(bus['bed'] + bus['sfx'] + wet, '6_faqat_tabiiy', -19); out(bus['mu'], '8_faqat_musiqa', -17)
 json.dump(dict(title=TITLE, head=shots.HEAD, end=END, shots=T0, flash=FLASH, stride=STRIDE, hoof=HOOF, drop=DROP, cues=[dict(t=a, sound=b, shot=c, sec=d) for a, b, c, d in sorted(LOG, key=lambda q: q[0])]), open('cues.json', 'w'), indent=0)
