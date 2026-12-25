@@ -147,5 +147,5 @@ def bolt(p0, p1, seed=1, rad=.6, e=260.):
         for _ in range(7): M = (P[1:] + P[:-1]) / 2 + r.normal(0, q, (len(P) - 1, 3)) * [1, 1, .4]; Z = np.empty((len(P) * 2 - 1, 3)); Z[::2] = P; Z[1::2] = M; P = Z; q *= .57
         g.tube(P, rr * np.linspace(1, .35, len(P)), 6)
         if lev < 2:
-            for _ in range(3 - lev): i = int(r.uniform(.2, .8) * len(P)); e_ = P[i] + (b - a) * r.uniform(.2, .45) + r.normal(0, d * 2.6, 3) * [1, 1, .3]; fork(P[i], e_, d * .45, rr * .45, lev + 1)
-    a, b = A(*p0), A(*p1); fork(a, b, np.linalg.norm(b - a) * .10, rad, 0); m = G('bolt'); m.surf(m.n('Emission', 0, None, Color=(.72, .82, 1.), Strength=e)); m.m.cycles.emission_sampling = 'NONE'; o, _ = g.obj('bolt', m.m); o.visible_shadow = False; return o
+            for _ in range(3 - lev): i = int(r.uniform(.2, .8) * len(P)); e_ = P[i] + (b - a) * r.uniform(.2, .45) + r.normal(0, d * 1.5, 3) * [1, 1, .3]; fork(P[i], e_, d * .45, rr * .40, lev + 1)
+    a, b = A(*p0), A(*p1); fork(a, b, np.linalg.norm(b - a) * .065, rad, 0); m = G('bolt'); m.surf(m.n('Emission', 0, None, Color=(.72, .82, 1.), Strength=e)); m.m.cycles.emission_sampling = 'NONE'; o, _ = g.obj('bolt', m.m); o.visible_shadow = False; return o
