@@ -230,7 +230,7 @@ def step(t):
         elif lit: o.data.energy = e * (W.dim + (1.35 - W.dim * .3) * fl)
     for o, l in W.fogs: o.location = l + A(d, 0, 0)
     for o, m, e in W.bolts:
-        o.hide_render = bool(fl < .12)
+        o.hide_render = bool(fl < .24)
         for n in m.node_tree.nodes:
             if n.type == 'EMISSION': n.inputs['Strength'].default_value = e * min(fl, 1.3)
     if W.flash is not None and getattr(W, 'back', None):
@@ -253,9 +253,14 @@ def step(t):
         c = bpy.context.scene.camera; l, tg, lens, roll, foc = W.cam(t); c.location = l; c.rotation_euler = ((Vector(tg) - Vector(l)).to_track_quat('-Z', 'Y').to_matrix() @ Matrix.Rotation(roll, 3, 'Z')).to_euler(); c.data.lens = lens; c.data.dof.focus_distance = float(np.linalg.norm(np.asarray(l, float) - np.asarray(foc, float)))
 def hand(t, a=1., s=0.): return a * A(sn1(1.9 * t, s), sn1(1.6 * t, s + 4), sn1(2.3 * t, s + 8))       # operator's hands
 import antrig
-EYED = .33
+EYED = .3389
+def corridor(y0, z0, roll, half=.95):
+    """stones and drops too big to step over do not lie on the ant's way"""
+    dst = lambda y, z: np.abs((y - y0) * np.cos(roll) - (z - z0) * np.sin(roll)); o = bpy.data.objects['grit']; n = len(sets.cube(12)[0]); v = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', v); v = v.reshape(-1, n, 3); c = v.mean(1); r = np.ptp(v, axis=1).max(1) / 2; b = dst(c[:, 1], c[:, 2]) < half * .72 + r; b &= r > .07; v[b] = c[b][:, None] - [3., 0, 0]; putv(o.data, v.reshape(-1, 3))
+    for o in list(bpy.data.objects):
+        if o.name.startswith('Sphere') and o.scale[0] < .9 and dst(o.location.y, o.location.z) < half * .8 + .25: bpy.data.objects.remove(o)
 def wall_ant(z=0., y=0., roll=0., x=None, tilt=0., ph=.8, fall=False):
-    global LASTX; h = sets.macro(); W.wall = h; W.ant = antrig.Ant(antrig.wall(h, y, z, roll)); q = np.array([[y + a, z + b] for a in (-.7, 0, .7) for b in (-.7, 0, .7)]); LASTX = float(np.percentile(h(q), 70)); return LASTX
+    global LASTX; h = sets.macro(); W.wall = h; corridor(y, z, roll); W.ant = antrig.Ant(antrig.wall(h, y, z, roll)); q = np.array([[y + a, z + b] for a in (-.7, 0, .7) for b in (-.7, 0, .7)]); LASTX = float(np.percentile(h(q), 70)); return LASTX
 board.wall_ant = wall_ant
 def ant_build(X, ph=0., *a, detail=1., **k): W.ant = antrig.Ant(lambda d, l: A(d, l, .012 * np.sin(9 * d) * np.cos(7 * l)), detail=detail); W.ant.base = np.array(X, float); return None
 ant.build = ant_build

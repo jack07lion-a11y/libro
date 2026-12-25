@@ -30,4 +30,7 @@ def pose(L, t):
     x = -2.2 + 5.2 * float(ss((t - .7) / 2.1)); s.location.x = x; s.rotation_euler = Vector((0, 1.8, -1.)).to_track_quat('-Z', 'Y').to_euler(); s.data.energy = 40 * float(ss((t - .5) / .4) * (1 - ss((t - 2.5) / .5))); c.location.z = 11.5 - .12 * t
 if __name__ == '__main__':
     import cv2, board; w, spp, out = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]; os.makedirs(out, exist_ok=True); L = build(); T = [float(sys.argv[4])] if len(sys.argv) < 6 else list(np.arange(float(sys.argv[4]), float(sys.argv[5]), float(sys.argv[6]))); bpy.context.scene.render.use_persistent_data = True; bpy.context.scene.view_settings.view_transform = 'AgX'
-    for i, t in enumerate(T): pose(L, t); p = f'{out}/t{int(round(t * 24)):03d}.png'; pv.render(p, w, int(w / 2.39 / 2) * 2, spp, 5); cv2.imwrite(p[:-3] + 'jpg', board.finish(cv2.imread(p), i), [1, 96])
+    for i, t in enumerate(T):
+        p = f'{out}/{int(round(t * 24)):04d}.png'
+        if os.path.exists(p): continue
+        pose(L, t); pv.DEEP = True; pv.render(p + '.tmp.png', w, w * 9 // 16, spp, 5); os.replace(p + '.tmp.png', p); print('T title', i, flush=True)

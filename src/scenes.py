@@ -51,7 +51,7 @@ s09_pre = pre(0, 0, 18)
 def s09(W): march(W, .85, ('f2',), .75, 4); rig_cam(W, (.7, 16.0, 2.55), (0, 0, 2.45), 28, (0, 7, 1.5), move=lambda t: (-.10 * t, -.55 * t, -.02 * t), shake=.02)
 s10_pre = pre(0, 0, 14)
 def s10(W):
-    m = W.men[0]; march(W, .8, ('f2',), .7, 6)
+    m = W.men[0]; march(W, .8, ('f2',), .7, 6); W.lamps[:] = [(o, l, e * (.55 if c[0] == 1. else 1.), c) for o, l, e, c in W.lamps]
     def kneel(m, t):
         k = 1 - ss(t / .75); J = m.R.J; q = 1.2 * t; pel = np.eye(4); pel[:3, 3] = (-.05 * k, 0, .30 * k); T = pel @ about(m.R.pel, rot('y', -.22 * k + .10 * ss((t - .5) / .8) + .015 * sn1(q)) @ rot('z', .05 * sn1(q, 2))); d = ss((t - .35) / .8); wr = J['WR'] + A(.10 * d - .05 * k, .10 * d, .30 * k - .34 * d) + .02 * A(sn1(2 * t, 1), sn1(1.7 * t, 2), sn1(2.2 * t, 3)); wl = J['WL'] + A(.05 * d, 0, .34 * k - .12 * d + .04 * d * np.sin(5 * t)); return m.X0, dict(pel=pel, tor=T, wl=wl, wr=wr, al=J['AL'], ar=J['AR']), (.10 * sn1(q, 4) + .35 * ss((t - 1.35) / .35), .16 * d - .22 * ss((t - 1.35) / .35), 0)
     m.act = kneel; rig_cam(W, (3.7, 10.3, 1.05), (.25, 6.2, .84), 36, (1.4, 7.4, .1), move=lambda t: (-.10 * t, -.16 * t, .05 * t), foc=lambda t: A(-1.05, -1.2, 1.0) * ss((t - .85) / .5), shake=.010)
@@ -67,7 +67,7 @@ def s11(W):
     def act(m, t):
         a = ss((t - 1.0) / .5); F, p, h = w(m, t); F2, p2, h2 = F_.idle(m, t)
         k = bump(t, 2.95, 4.6, .4); p = dict(p); J = m.R.J; p['wr'] = p['wr'] + k * A(.24, .02, .42) + .05 * k * A(0, sn1(3 * t), sn1(2.6 * t, 2)); return F, p, (h[0] * (1 - .6 * a) - .25 * bump(t, 2.2, 2.9), h[1], h[2])
-    talk(c, v, act); march(W, .6, ('c0',), .35, 8, .3); rig_cam(W, (1.9, 11.6, 1.15), (-.05, 6.0, 1.56), 50, (0, 6.8, 1.8), move=lambda t: (-.10 * t, -.27 * t, .05 * t), aim=lambda t: (0, 0, .025 * t), shake=.010)
+    talk(c, v, act); [setattr(m, 'act', F_.walker(.9 + .05 * (i % 3), 1.04 + .03 * i, 0., t0=-9, t1=(1.7, 2.1, 1.5, 2.4, 1.9, 2.6, 1.6)[i % 7], mid=9.)) for i, m in enumerate(m for m in W.men if m.horse is None and m is not c)]; rig_cam(W, (1.9, 11.6, 1.15), (-.05, 6.0, 1.56), 50, (0, 6.8, 1.8), move=lambda t: (-.10 * t, -.27 * t, .05 * t), aim=lambda t: (0, 0, .025 * t), shake=.010)
 # ================= III. RUIN, INSIDE
 def shades(W, sp=.9, mid=.5):
     """hunters crossing the doorway: only their shadows reach the wall"""
@@ -98,8 +98,9 @@ def s18(W):
     def grain(t, G_): M = np.eye(4); M[:3, :3] = rot('y', 3.1 * t) @ rot('x', 2.2 * t) @ F0[:3, :3]; M[:3, 3] = F0[:3, 3] + r0 * [.8, .8, 1] + (.45 * t, .35 * t, -g(t) * 1.16); return M
     a.grainm = grain; c = lambda t: A(0, 0, 1.3 - g(min(t, 1.15)) - .55 * ss((t - 1.15) / .5)); rig_cam(W, (7.4, 5.8, 1.9), (2.1, .55, -.55), 56, (2.4, .4, -.6), .12, move=c, aim=c, foc=c)
 def s19(W): 
-    b = W.ant.base.copy(); W.ant.dist = lambda t: steps(t, .42) - .75; W.ant.lift = .30; W.hero.mood = lambda t: dict(brow=.35, squint=.10 + .12 * ss((t - 1.6) / 1.), frown=.3 - .2 * ss(t / 2)); W.hero.gaze = lambda t: (0., .05 + .035 * t); W.hero.blink = lambda t: F_.blinks(t - .55, 0., 2.6) * (t > .25)
+    b = W.ant.base.copy(); W.ant.dist = lambda t: steps(t, .42) - .75; W.ant.lift = .30; W.hero.mood = lambda t: dict(brow=.35, squint=.10 + .12 * ss((t - 1.6) / 1.), frown=.3 - .2 * ss(t / 2)); W.hero.gaze = lambda t: (0., .05 + .035 * t); W.hero.blink = lambda t: .05 + .03 * sn1(2.3 * t) + .30 * np.exp(-((t - 1.2) / .10) ** 2)
     c = bpy.context.scene.camera; l = np.array(c.location); q = np.array(c.matrix_world if 0 else c.rotation_euler.to_matrix()); f = -q[:, 2]; W.cam = lambda t: (l + f * .010 * t, l + f * .010 * t + f, 125, 0, l + f * F_.EYED)
+    c.data.dof.aperture_fstop = 9.
 def s20(W):
     x = F_.LASTX; W.d0 = -.05; top = lambda t: -2.15 + steps(t, .62) if t < 3.3 else -2.15 + steps(3.3, .62) + .16 * ss((t - 3.3) / .6); climb(W, top); W.ant.body = lambda t: about(A(-.2, 0, .2), rot('y', -.30 * ss((t - 3.4) / .7) + .03 * sn1(2 * t))); rig_cam(W, (x + 1.5, 8.0, 8.8), (x - .5, -.1, 9.85), 54, (x + .3, .1, 9.6), move=lambda t: (-.32 * t, -.02 * t, .06 * t))
 # ================= V. RISING
@@ -113,7 +114,9 @@ def gate(W, voice=None, sp=.8, stop=1.15, mid=9.):
     W.ground = False; c = next(m for m in W.men if m.k == 'c0')
     for i, m in enumerate(m for m in W.men if m.k != 'c0'): m.act = F_.walker(sp * (.8 + .05 * (i % 4)), 1.06 + .02 * i, 0., t0=-9, t1=stop + .25 + .22 * i, mid=mid)
     return c
+def cool(W, k=.5): W.lamps[:] = [(o, l, e * (k if c[0] == 1. and e > 200 else 1.), c) for o, l, e, c in W.lamps]
 def s22(W):
+    cool(W)
     v = F_.Voice('s22_sardor', "Yolg'izsan, Temur! Qiliching ham singan!"); c = gate(W); F_.speaker(c, v, lambda t: dict(frown=.7, squint=.3)) if 0 else None; w = F_.walker(.95, 1.05, 0., t1=1.05, mid=9.)
     def act(m, t): F, p, h = w(m, t); k = bump(t, 2.25, 3.3, .35); return F, dict(p, wr=p['wr'] + k * A(.34, .10, .36) + .03 * k * A(0, sn1(3 * t), sn1(2.6 * t, 2))), h
     talk(c, v, act); rig_cam(W, (2.6, .25, .56), (9, -.40, 1.42), 34, (8.4, -.4, 1.4), move=lambda t: (0, 0, .012 * sn1(1.9 * t)), shake=.012)
@@ -125,6 +128,7 @@ def s23(W):
         F, p, hd = standing(h, t); k = q(t); wob = k * (1 - k) * 4 * .035 * np.sin(11 * t); pel = p['pel'].copy(); pel[:3, 3] += (-.10 * k, .05 * k + wob * .5, -.42 * k); T = pel @ about(h.R.pel, rot('y', .62 * k + .016 * np.sin(TAU * .38 * t)) @ rot('x', wob)); J = h.R.J; p1 = lambda n: T[:3, :3] @ J[n] + T[:3, 3]; u = ss((t - 2.25) / .7); wr = p1('WR') * (1 - k) + A(.42, -.36, .72) * k + u * A(.12, .02, .16); wl = p1('WL') * (1 - k) + (p1('KL') if 0 else A(.30, .26, .74)) * k; return F, dict(p, pel=pel, tor=T, wl=wl, wr=wr, grip=1.), (hd[0], hd[1] - .55 * k, wob)
     h.act = rise; h.gaze = lambda t: (0., .02); h.mood = lambda t: faces.merge(v(t), dict(frown=.75 + .1 * sn1(t), squint=.35, brow=.1)); rig_cam(W, (3.2, .85, .34), (.30, -.02, 1.22), 26, (.5, 0, 1.5), move=lambda t: (-.06 * t, 0, .05 * t), aim=lambda t: (0, 0, -.26 * q(t)), foc=lambda t: (0, 0, -.4 * q(t)), shake=.008)
 def s24(W):
+    cool(W)
     h = W.hero; v = F_.Voice('s24_temur', "Uni tutgan qo'l sinmadi."); c = gate(W, stop=2.6, sp=.45, mid=.3 * W.T); h.gaze = lambda t: (-.1, 0.); h.mood = lambda t: faces.merge(v(t), dict(frown=.8, squint=.4))
     def lift(h, t): F, p, hd = standing(h, t); u = ss((t - 1.7) / .9); return F, dict(p, wr=p['wr'] + u * A(.22, .04, .42), grip=1.), (hd[0] - .10, hd[1] + .05 * v(t)['jaw'], hd[2])
     h.act = lift; w = F_.walker(.5, 1.1, 0., t1=2.5, mid=.3 * W.T)
@@ -132,11 +136,11 @@ def s24(W):
     c.act = act; rig_cam(W, (-.20, .78, 1.93), (6, -.75, 1.35), 35, (8.4, -.4, 1.5), move=lambda t: (.05 * t, -.03 * t, 0), shake=.012)
 def s25(W):
     W.flash = .25; h = W.hero; W.ground = False; hit = .32
-    def lunge(D, pw, st=None):
+    def lunge(D, pw, adv=0.):
         def f(m, t):
-            J = m.R.J; k = ss((t + .22) / (hit + .22)); d = D * (k - 1) + .10 * ss((t - hit) / .5) * 0; bk = .05 * np.exp(-((t - hit - .07) / .07) ** 2); F = m.X0.copy(); F[:3, 3] += F[:3, 0] * (d - bk); z = lambda a, b: ss((t - a) / (b - a)); fl = lambda a, b: np.sin(np.pi * np.clip((t - a) / (b - a), 0, 1)); L = J['AL'] + A(-d - D * (1 - z(-.05, .28)) + bk, 0, .13 * fl(-.05, .28)); R_ = J['AR'] + A(-d - D * (1 - z(-.3, .02)) + bk, 0, .13 * fl(-.3, .02)); pel = np.eye(4); pel[2, 3] = -.07 * k; pel[0, 3] = .03 * k; T = pel @ about(m.R.pel, rot('y', .10 + .16 * k) @ rot('z', -.35 + .55 * k)); u = ss((t - .02) / (hit - .02)); a, b, c = pw; w = (1 - u) ** 2 * a + 2 * u * (1 - u) * b + u * u * c; w = w + .012 * np.exp(-max(t - hit, 0) * 7) * (t > hit) * A(np.sin(90 * t), np.sin(77 * t), np.sin(83 * t)); return F, dict(pel=pel, tor=T, wr=w, al=L, ar=R_, grip=1.), (0., -.12, 0.)
+            J = m.R.J; k = ss((t + .22) / (hit + .22)); d = D * (k - 1) + adv * k; bk = .05 * np.exp(-((t - hit - .07) / .07) ** 2); F = m.X0.copy(); F[:3, 3] += F[:3, 0] * (d - bk); z = lambda a, b: ss((t - a) / (b - a)); fl = lambda a, b: np.sin(np.pi * np.clip((t - a) / (b - a), 0, 1)); L = J['AL'] + A(-d - D * (1 - z(-.05, .28)) + adv * z(-.05, .28) + bk, 0, .13 * fl(-.05, .28)); R_ = J['AR'] + A(-d - D * (1 - z(-.3, .02)) + adv * z(-.3, .02) + bk, 0, .13 * fl(-.3, .02)); pel = np.eye(4); pel[2, 3] = -.07 * k; pel[0, 3] = .03 * k; T = pel @ about(m.R.pel, rot('y', .10 + .16 * k) @ rot('z', -.35 + .55 * k)); u = ss((t - .02) / (hit - .02)); a, b, c = pw; w = (1 - u) ** 2 * a + 2 * u * (1 - u) * b + u * u * c; w = w + .012 * np.exp(-max(t - hit, 0) * 7) * (t > hit) * A(np.sin(90 * t), np.sin(77 * t), np.sin(83 * t)); return F, dict(pel=pel, tor=T, wr=w, al=L, ar=R_, grip=1.), (0., -.12, 0.)
         return f
-    h.act = lunge(.75, (A(-.05, -.50, 1.35), A(.15, -.45, 1.75), A(.62, -.10, 1.52))); m = W.men[0]; m.act = lunge(.95, (A(-.10, -.50, 1.85), A(.30, -.40, 2.15), A(.60, -.08, 1.62))); h.mood = lambda t: dict(frown=1., jaw=.35, wide=.6, squint=.4); h.gaze = lambda t: (0, 0)
+    h.act = lunge(.75, (A(-.05, -.50, 1.35), A(.15, -.45, 1.75), A(.62, -.10, 1.52)), .26); m = W.men[0]; m.act = lunge(.95, (A(-.10, -.50, 1.85), A(.30, -.40, 2.15), A(.60, -.08, 1.62)), .22); h.mood = lambda t: dict(frown=1., jaw=.35, wide=.6, squint=.4); h.gaze = lambda t: (0, 0)
     l = sets.lamp('POINT', (4.72, -.50, 1.70), (0, 0, 0), 60, (1., .62, .30), .05); W.lamps.pop()
     W.steps.append(lambda t: setattr(l.data, 'energy', 260 * np.exp(-(t - hit) / .06) if t >= hit else 0.)); W.spark = dict(t=hit, p=(4.72, -.50, 1.70)); rig_cam(W, (5.0, 5.0, 1.2), (4.6, -1.0, 1.50), 27, (4.8, -.5, 1.4), move=lambda t: (0, -.10 * t, 0), shake=.02)
 # ================= VI. YEARS LATER

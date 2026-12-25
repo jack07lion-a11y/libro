@@ -123,7 +123,7 @@ class Rig:
         T = J['M']; D = np.full((len(v), len(BN)), 9.); top = tr(T, A((.0, 0, 2.05)))[0]; dd, k = capd(v, s.pel, top); D[:, 1] = dd - .165
         for g in 'LR': a, ka = capd(v, J['S' + g], J['E' + g]); b, kb = capd(v, J['E' + g], J['W' + g]); D[:, BI['ua' + g]] = a - .078 + .10 * (1 - ss(ka / .22)); D[:, BI['fa' + g]] = b - .062 + .04 * (1 - ss(kb / .12)); a, ka = capd(v, J['H' + g], J['K' + g]); b, kb = capd(v, J['K' + g], J['A' + g]); D[:, BI['th' + g]] = a - .135 + .10 * (1 - ss(ka / .35)); D[:, BI['sh' + g]] = b - .10 + .05 * (1 - ss(kb / .2))
         E = np.exp(-np.clip(D - D.min(1, keepdims=True), 0, 1) / .018); E /= E.sum(1, keepdims=True); w = ss((lz - 1.58) / .34); W[:] = E; W[:, 0] = E[:, 1] * (1 - w); W[:, 1] = E[:, 1] * w; return W
-    def solve(s, pel=None, tor=None, wl=None, wr=None, al=None, ar=None, hl=None, hr=None, fl=None, fr=None, el=(0, 0, 0), er=(0, 0, 0)):
+    def solve(s, pel=None, tor=None, wl=None, wr=None, al=None, ar=None, hl=None, hr=None, fl=None, fr=None, el=(0, 0, 0), er=(0, 0, 0), grip=0):
         """pel, tor: 4x4 moves in the figure's frame; w*: wrist, a*: ankle targets; h*, f*: extra hand / foot rotations"""
         J = s.J; pel = np.eye(4) if pel is None else pel; T = pel if tor is None else tor; B = np.tile(np.eye(4), (len(BN), 1, 1)); B[0], B[1] = pel, T; N = {}; p1 = lambda M, q: M[:3, :3] @ q + M[:3, 3]
         def seg(R_, a, b, a2, b2): Q = align(R_ @ (b - a), b2 - a2) @ R_; M = np.eye(4); M[:3, :3] = Q; M[:3, 3] = a2 - Q @ a; return M
