@@ -11,7 +11,7 @@ def fbm(p, s, o=3): return sum(noise3(p + 7.3 * i, s * 2 ** i) / 2 ** i for i in
 
 def coat_color(v, hl, head):
     z = v[:, 2]; n = fbm(v, 5); n2 = fbm(v + 3, 26)
-    c = np.array([.205, .072, .031]) * (1 + .22 * n + .12 * n2)[:, None]
+    c = np.array([.200, .082, .034]) * (1 + .22 * n + .12 * n2)[:, None]
     light = ss((1.02 - z) / .25) * ss((np.abs(v[:, 0]) < .45) * 1.) * .35; c = c * (1 + light[:, None] * [1, 1.25, 1.5])
     top = ss((z - 1.40) / .2) * (v[:, 0] < .45); c *= (1 - .28 * top)[:, None]
     dark = np.array([.030, .015, .010]); a = ss((.66 + .06 * n - z) / .24) * .93; c = c * (1 - a)[:, None] + dark * a[:, None]
@@ -60,7 +60,7 @@ class Fast:
         s.V = np.load(p)
     def eval(s, p): q = np.asarray(p, float).reshape(-1, 3); q = (np.c_[q[:, 0], np.abs(q[:, 1]), q[:, 2]] - s.lo) / s.h; return map_coordinates(s.V, q.T, order=1, mode='nearest').reshape(np.shape(p)[:-1])
 class Horse:
-    def __init__(s, tag, nhair=500000, mane=16000, tail=11000, seed=1):
+    def __init__(s, tag, nhair=500000, mane=30000, tail=14000, seed=1):
         d = np.load(f'{C}/horse_{tag}.npz'); s.v, s.f, s.W = d['v'], d['f'], d['W']; v, f = s.v, s.f; rng = np.random.default_rng(seed); s.rng = rng
         s.field = Fast(); fn = np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]); ar = np.linalg.norm(fn, axis=1) / 2
         vn = np.zeros_like(v); [np.add.at(vn, f[:, k], fn) for k in range(3)]; vn = H.norm(vn)
@@ -102,40 +102,42 @@ class Horse:
             P[:, k] = q
         return P
     def _mane(s, N, rng):
-        nc = 230; K = 18; u = np.sort(rng.random(nc)) ** .95; crest = np.array([(.50, 0, 1.62), (.60, 0, 1.69), (.70, 0, 1.83), (.80, 0, 2.0), (.90, 0, 2.105), (.985, 0, 2.135)]); T = np.linspace(0, 1, 6)
+        nc = 420; K = 14; u = np.sort(rng.random(nc)) ** .95; crest = np.array([(.43, 0, 1.66), (.48, 0, 1.75), (.565, 0, 1.90), (.655, 0, 2.06), (.78, 0, 2.165), (.915, 0, 2.17)]); T = np.linspace(0, 1, 6)
         cr = lambda a: np.stack([np.interp(a, T, crest[:, i]) for i in range(3)], -1)
         def proj(q):
             for _ in range(5):
                 e = s.field.eval(q); h = 2e-3; gr = np.stack([s.field.eval(q + np.eye(3)[a] * h) - s.field.eval(q - np.eye(3)[a] * h) for a in range(3)], 1); q = q - H.norm(gr) * (e + .002)[:, None]
             return q
-        sd = np.where(rng.random(nc) < .55, 1., -1.); ln = .33 * (.65 + .5 * np.sin(np.pi * np.clip(u * .9 + .12, 0, 1))) * rng.uniform(.8, 1.15, nc)
+        sd = np.where(rng.random(nc) < .62, 1., -1.); ln = .175 * (.65 + .5 * np.sin(np.pi * np.clip(u * .9 + .12, 0, 1))) * rng.uniform(.8, 1.15, nc)
         root = proj(cr(u) + np.c_[np.zeros(nc), sd * rng.uniform(.0, .012, nc), np.zeros(nc)])
-        gd = s._grow(root, np.c_[np.full(nc, -.45) + rng.normal(0, .25, nc), sd * .75, np.full(nc, .42)], ln, K, np.c_[np.zeros(nc), sd * 1.2, np.zeros(nc)], np.where(rng.random(nc) < .3, .86, .74)[:, None], rng, (-.22, 0, 0))
+        gd = s._grow(root, np.c_[np.full(nc, -.14) + rng.normal(0, .22, nc), sd * rng.uniform(.15, .75, nc), np.full(nc, .85)], ln, K, np.c_[np.zeros(nc), sd * 1.2, np.zeros(nc)], rng.uniform(.74, .90, nc)[:, None], rng, (-.10, 0, 0))
         # forelock
-        nf = 22; fr = proj(H.POLL + np.einsum('ij,nj->ni', H.HM[:3, :3], np.c_[rng.uniform(-.01, .03, nf), rng.uniform(-.018, .018, nf), np.full(nf, .06)])); sf = rng.normal(0, .5, nf)
-        gf = s._grow(fr, np.c_[np.full(nf, .8), sf * .5, np.full(nf, .55)], rng.uniform(.13, .21, nf), K, np.c_[np.zeros(nf), sf, np.zeros(nf)], .72, rng, (.1, 0, 0))
+        nf = 34; fr = proj(H.POLL + np.einsum('ij,nj->ni', H.HM[:3, :3], np.c_[rng.uniform(-.01, .03, nf), rng.uniform(-.018, .018, nf), np.full(nf, .06)])); sf = rng.normal(0, .5, nf)
+        gf = s._grow(fr, np.c_[np.full(nf, .8), sf * .5, np.full(nf, .55)], rng.uniform(.17, .27, nf), K, np.c_[np.zeros(nf), sf, np.zeros(nf)], .72, rng, (.1, 0, 0))
         gd = np.r_[gd, gf]; W0 = np.r_[u, np.full(nf, 2.)]; pick = rng.integers(0, len(gd), N); k = np.linspace(0, 1, K)
-        wid = np.where(pick < nc, .016, .009)[:, None] * rng.normal(0, 1, (N, 3)) * [1, .55, 1]; tip = .55 + .7 * rng.random(N)
+        wid = np.where(pick < nc, .0085, .0065)[:, None] * rng.normal(0, 1, (N, 3)) * [1, .55, 1]; tip = .55 + .7 * rng.random(N)
         P = gd[pick]; tl = rng.uniform(.72, 1.04, N); idx = k[None] * tl[:, None] * (K - 1); i0 = np.minimum(idx.astype(int), K - 2); fr_ = (idx - i0)[..., None]; r_ = np.arange(N)[:, None]
         P = P[r_, i0] * (1 - fr_) + P[r_, i0 + 1] * fr_; sh = (.75 + .5 * np.sin(np.pi * k) - .72 * k ** 3 * tip[:, None])[..., None]
         P = P + wid[:, None] * sh; ph = (pick * 1.7)[:, None] + k * 9; P[..., 0] += np.sin(ph) * .006 * k; P[..., 1] += np.cos(ph * .8 + rng.random(N)[:, None]) * .006 * k; P += rng.normal(0, .0035, (N, 1, 3)) * k[None, :, None] ** 2 * 2
         s.mr = P.astype(np.float32); s.mk = k; s.mp = pick * 2.4 % 6.28
         q = P[:, 0]; W = rig.weights(q.astype(np.float32)); s.mW = W; s.mW[pick >= nc] = 0; s.mW[pick >= nc, rig.IX['head']] = 1; er = s.mW[:, [rig.IX['earL'], rig.IX['earR']]].sum(1); s.mW[:, rig.IX['head']] += er; s.mW[:, [rig.IX['earL'], rig.IX['earR']]] = 0
-        s.mane = curves('mane', N, K, hair_mat('mane', .26, .35)); cset(s.mane, 'radius', (.00017 * np.clip(1.15 - k ** 4, .15, 1))[None].repeat(N, 0).ravel())
-        cset(s.mane, 'col', np.array([.055, .022, .011]) * rng.lognormal(0, .35, N)[:, None], 'CURVE')
+        s.mane = curves('mane', N, K, hair_mat('mane', .26, .35)); cset(s.mane, 'radius', (.00015 * np.clip(1.15 - k ** 4, .15, 1))[None].repeat(N, 0).ravel())
+        cset(s.mane, 'col', np.array([.016, .0085, .0058]) * rng.lognormal(0, .35, N)[:, None], 'CURVE')
     def _tail(s, N, rng):
         nc = 90; s.tk = np.linspace(0, 1, 30); s.tp = rng.integers(0, nc, N); a = rng.uniform(0, 6.28, nc); r = np.sqrt(rng.random(nc)); s.tc = np.c_[np.cos(a) * r, np.sin(a) * r]; s.tph = rng.uniform(0, 6.28, nc); s.tl = rng.uniform(.62, 1.05, N); s.tj = rng.normal(0, 1, (N, 2)); s.tam = rng.uniform(.5, 1.3, nc)
         s.tst = rng.random(N) * .34 * (rng.random(N) < .7)
         s.tail = curves('tail', N, 30, hair_mat('tail', .26, .35)); cset(s.tail, 'radius', (.00019 * np.clip(1.1 - s.tk ** 3, .12, 1))[None].repeat(N, 0).ravel())
-        cset(s.tail, 'col', np.array([.050, .020, .010]) * rng.lognormal(0, .35, N)[:, None], 'CURVE')
+        cset(s.tail, 'col', np.array([.021, .0105, .0068]) * rng.lognormal(0, .35, N)[:, None], 'CURVE')
+    TWD = ([0, .08, .3, .6, .85, 1.05], [.024, .034, .062, .084, .070, .030])
+    def spine(s, t):
+        w = np.pi; M = 80; q = np.linspace(0, 1.06, M); th = .10 - 1.52 * np.minimum(q / .26, 1) ** .8 + .10 * np.sin(np.pi * q) + .06 * np.sin(w * t - 3.2 * q) * q + .04 * np.sin(2 * w * t - 5 * q) * q
+        sw = .22 * q ** .8 * np.sin(w * t - 3.0 * q) + .06 * np.sin(2 * w * t - 6 * q + 1) * q; T = np.stack([-np.cos(th) * np.cos(sw), np.sin(sw), np.sin(th) * np.cos(sw)], 1); C = np.cumsum(T, 0) * .98 * (q[1] - q[0]); C += [-.772, 0, 1.385]; A = H.norm(np.cross(T, [0, 1, 0])); A = A * np.where(A[:, :1] * -1 + A[:, 2:] > 0, 1, -1); return q, C, T, A, np.cross(A, T)
+    def tail_col(s, B, t):
+        q, C, T, A, E = s.spine(t); k = slice(2, 78, 3); return C[k] @ B[:3, :3].T + B[:3, 3], A[k] @ B[:3, :3].T, np.interp(q, *s.TWD)[k] * 1.12 + .036
     def tail_pts(s, B, t):
         """spine integrates a direction that leaves the dock, falls, and carries travelling waves"""
-        N = len(s.tp); L = .98; k = s.tk; u = s.tst[:, None] + (1 - s.tst[:, None]) * k[None] * s.tl[:, None]; w = 2 * np.pi / 2.0
-        M = 80; q = np.linspace(0, 1.06, M); th = .55 - 1.95 * np.minimum(q / .30, 1) ** .75 + .22 * np.sin(np.pi * q) - .02 + .10 * np.sin(w * t - 3.2 * q) * q + .06 * np.sin(2 * w * t - 5 * q) * q      # 0 = straight back, + up... in x-z plane
-        sw = .34 * q ** .8 * np.sin(w * t - 3.0 * q) + .10 * np.sin(2 * w * t - 6 * q + 1) * q
-        T = np.stack([-np.cos(th) * np.cos(sw), np.sin(sw), np.sin(th) * np.cos(sw)], 1); C = np.cumsum(T, 0) * L * (q[1] - q[0]); C += [-.775, 0, 1.40]
-        A = H.norm(np.cross(T, [0, 1, 0])); E = np.cross(A, T); g = lambda a: np.stack([np.interp(u, q, a[:, i]) for i in range(3)], -1)
-        c, A, E = g(C), g(A), g(E); wd = np.interp(u, [0, .08, .3, .6, .85, 1.05], [.026, .036, .068, .095, .080, .035])
+        q, C, T, A, E = s.spine(t); u = s.tst[:, None] + (1 - s.tst[:, None]) * s.tk[None] * s.tl[:, None]; w = np.pi; g = lambda a: np.stack([np.interp(u, q, a[:, i]) for i in range(3)], -1)
+        c, A, E = g(C), g(A), g(E); wd = np.interp(u, *s.TWD)
         ph = s.tph[s.tp][:, None]; a1 = s.tc[s.tp]; am = s.tam[s.tp][:, None]; wv = u * .026 * am
         x = wd * a1[:, :1] + s.tj[:, :1] * (.012 - .007 * u) + wv * np.sin(ph + 7 * u - w * t); y = wd * 1.15 * a1[:, 1:] + s.tj[:, 1:] * (.012 - .007 * u) + wv * np.cos(ph * 1.3 + 6 * u - w * t)
         P = c + A * x[..., None] + E * y[..., None]; return P @ B[:3, :3].T + B[:3, 3]
@@ -144,11 +146,11 @@ class Horse:
         def cur(o, r, W, off=None):
             T = np.tensordot(W, P[:, :3].astype(np.float32), (1, 0)); q = np.einsum('nij,nkj->nki', T[:, :, :3], r if off is None else r + off) + T[:, None, :, 3]; o.data.attributes['position'].data.foreach_set('vector', q.astype(np.float32).ravel()); o.data.update_tag()
         cur(s.coat, s.cr, s.cW); w = 2 * np.pi / 1.2; a = s.mk[None] ** 1.6; ph = s.mp[:, None]
-        o = np.stack([-.018 * a + .012 * a * np.sin(w * t - 2.5 * s.mk + ph * .3), .016 * a * np.sin(w * t - 2 * s.mk + ph), .010 * a * np.sin(w * t - 1.2 * s.mk) + 0 * ph], -1); cur(s.mane, s.mr, s.mW, o)
+        o = np.stack([-.006 * a + .006 * a * np.sin(w * t - 2.5 * s.mk + ph * .3), .007 * a * np.sin(w * t - 2 * s.mk + ph), .005 * a * np.sin(w * t - 1.2 * s.mk) + 0 * ph], -1); cur(s.mane, s.mr, s.mW, o)
         s.tail.data.attributes['position'].data.foreach_set('vector', s.tail_pts(P[0], t).astype(np.float32).ravel()); s.tail.data.update_tag()
         M = P[rig.IX['head']]
         for e, c, g in zip(s.eyes, H.eye_centers(), (1, -1)):
             from mathutils import Matrix
             # local eye frame: x along lid, y outward
-            X = H.norm(H.HA + .42 * H.HD); Y = H.norm(np.array([.25, g, .05]) - X * (np.array([.25, g, .05]) @ X)); Z = np.cross(X, Y); Q = np.eye(4); Q[:3, 0] = X; Q[:3, 1] = Y; Q[:3, 2] = Z; Q[:3, 3] = c; e.matrix_world = Matrix(M @ Q)
+            X = H.norm(H.HA + .30 * H.HD); Y = H.norm(np.array([.25, g, .05]) - X * (np.array([.25, g, .05]) @ X)); Z = np.cross(X, Y); Q = np.eye(4); Q[:3, 0] = X; Q[:3, 1] = Y; Q[:3, 2] = Z; Q[:3, 3] = c; e.matrix_world = Matrix(M @ Q)
         return P

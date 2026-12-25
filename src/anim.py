@@ -8,7 +8,7 @@ def state(t):
     st = rig.portrait(); dn = float(K(t, (0, 0), (.55, 0), (1.45, 1), (3.55, 1), (4.75, 0), (6, 0))[0])                 # weight on the near fore
     br = S(2, t); B = about(np.array([-.2, 0, 1.2]), rot('y', -.010 * dn + .004 * S(1, t, 1.)) @ rot('x', .012 * (1 - dn) + .004 * S(1, t))); B[:3, 3] += [.022 * dn + .006 * S(1, t, .5), -.010 * (1 - dn), -.020 + .004 * br]; st['body'] = B
     toss = float(K(t, (0, 0), (1.5, 0), (1.85, 1), (2.15, -.55), (2.5, .5), (2.85, -.15), (3.3, 0), (6, 0))[0])
-    st['neck'] = .06 + .02 * S(1, t, .4) + .11 * toss - .035 * dn; st['head'] = -.10 + .03 * S(2, t, .9) + .16 * float(K(t, (0, 0), (1.6, 0), (1.97, 1), (2.27, -.5), (2.62, .4), (3.0, 0), (6, 0))[0]); st['neck_yaw'] = .06 + .05 * S(1, t, 2.); st['head_yaw'] = .10 + .06 * S(1, t, 1.4); st['head_roll'] = .03 * S(1, t, .3) + .05 * toss
+    st['neck'] = .0 + .02 * S(1, t, .4) + .11 * toss - .035 * dn; st['head'] = -.04 + .03 * S(2, t, .9) + .16 * float(K(t, (0, 0), (1.6, 0), (1.97, 1), (2.27, -.5), (2.62, .4), (3.0, 0), (6, 0))[0]); st['neck_yaw'] = .27 + .05 * S(1, t, 2.); st['head_yaw'] = .27 + .06 * S(1, t, 1.4); st['head_roll'] = .03 * S(1, t, .3) + .05 * toss
     fl = lambda t0, w=.16: np.exp(-((t - t0) / w) ** 2); st['ears'] = (.05 - .75 * fl(.9) + .5 * fl(3.9, .3), .05 + .45 * fl(2.0, .3) - .7 * fl(4.6))
     # near fore: hold -> reach -> plant -> lift again (toe position, hoof pitch, pastern pitch, shoulder swing)
     x, z, p0, p1, up = K(t, (0, .74, .40, -1.15, -1.00, .42), (.50, .745, .405, -1.17, -1.05, .43), (.95, .90, .26, -.20, -.45, .40), (1.22, .86, .075, .16, -.05, .26), (1.42, .775, .0, .0, .0, .165), (1.6, .775, 0, 0, .06, .16), (3.5, .775, 0, 0, .0, .16), (3.78, .768, .055, -.62, -.42, .17), (4.2, .70, .29, -1.40, -1.25, .32), (4.75, .735, .405, -1.17, -1.02, .43), (6, .74, .40, -1.15, -1.0, .42))
@@ -22,7 +22,7 @@ def cloaks(r, horse):
     if os.path.exists(p): return np.load(p, mmap_mode='r')
     X = []
     for f in range(-60, 2 * NF):
-        st = state((f % NF) / FPS); horse.P = rig.pose(st); B, ch, _, _ = r.mats(st); x = r.ck.step((ch, B), 1 / FPS, np.array([-2.75, .1 + .25 * S(1, f / FPS), .10 + .25 * S(2, f / FPS)]), f / FPS)
+        st = state((f % NF) / FPS); horse.P = rig.pose(st); B, ch, _, _ = r.mats(st); x = r.ck.step((ch, B), 1 / FPS, np.array([-2.15 - .25 * S(2, f / FPS), .1 + .2 * S(1, f / FPS), .10 * S(2, f / FPS, 1.)]), f / FPS, horse.tail_col(horse.P[0], (f % NF) / FPS))
         if f >= NF - 24: X.append(x.astype(np.float32).copy())
     X = np.array(X); L = X[24:].copy()                                           # last second melts into the frames that led into frame 0
     for i in range(24): w = ss((i + 1) / 24.); L[NF - 24 + i] = L[NF - 24 + i] * (1 - w) + X[i] * w
@@ -36,4 +36,4 @@ if __name__ == '__main__':
         p = f'{out}/{f:04d}.png'
         if os.path.exists(p): continue
         t0 = time.time(); t = f / FPS; st = state(t); H.update(st, t); R.update(st, t, L[f]); env.sway(t); l, tg, ln = camera(t); cam.location = l; cam.rotation_euler = (Vector(tg) - Vector(l)).to_track_quat('-Z', 'Y').to_euler(); cam.data.dof.use_dof = True; cam.data.dof.focus_distance = float(np.linalg.norm(l - tg)); cam.data.dof.aperture_fstop = 28
-        t1 = time.time(); pv.render(p + '.tmp.png', w, h, spp, 7); os.replace(p + '.tmp.png', p); print('T', f, round(t1 - t0, 1), round(time.time() - t1, 1), {k: round(float(v), 3) for k, v in st['reach'].items()}, flush=True)
+        t1 = time.time(); pv.render(p + '.tmp.png', w, h, spp, 7); os.replace(p + '.tmp.png', p); print('T', f, round(t1 - t0, 1), round(time.time() - t1, 1), {k: round(float(v), 3) for k, v in st['reach'].items()}, 'tail hairs through cloak', R.poke, flush=True)

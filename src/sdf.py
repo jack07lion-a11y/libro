@@ -9,9 +9,9 @@ def norm(v):
     v = np.asarray(v, float); return v / (np.linalg.norm(v, axis=-1, keepdims=True) + 1e-12)
 
 class Sculpt:
-    def __init__(s): s.meta = []; s.data = []; s.off = 0; s.M = None; s.sc = 1.
+    def __init__(s): s.meta = []; s.data = []; s.off = 0; s.M = None; s.sc = 1.; s.full = 0
     def _add(s, typ, op, k, amp, arr, n, c, rad):
-        s.meta.append([typ, op, k, amp, s.off, n, *c, rad]); a = np.asarray(arr, float).ravel(); s.data.append(a); s.off += a.size
+        s.meta.append([typ, op, k, amp, s.off, n, *c, rad, s.full]); a = np.asarray(arr, float).ravel(); s.data.append(a); s.off += a.size
     def frame(s, M):            # 4x4 local->world used by following calls (None = world)
         s.M = None if M is None else np.asarray(M, float); s.sc = 1. if M is None else float(np.linalg.norm(s.M[:3, 0]))
     def _p(s, p):
@@ -73,7 +73,7 @@ def _prim(m, D, x, y, z):
     if m[0] == 0:
         dx = x - D[o]; dy = y - D[o + 1]; dz = z - D[o + 2]
         return _ell(dx * D[o+3] + dy * D[o+4] + dz * D[o+5], dx * D[o+6] + dy * D[o+7] + dz * D[o+8],
-                    dx * D[o+9] + dy * D[o+10] + dz * D[o+11], D[o+12], D[o+13], D[o+14])
+                    dx * D[o+9] + dy * D[o+10] + dz * D[o+11], D[o+12], D[o+13], D[o+14]), .5
     best = 1e18; bi = 0; bt = 0.0
     for i in range(n - 1):
         a = o + i * 16; b = a + 16
@@ -88,13 +88,13 @@ def _prim(m, D, x, y, z):
     dx = x - q[0]; dy = y - q[1]; dz = z - q[2]
     t = dx * q[3] + dy * q[4] + dz * q[5]; u = dx * q[6] + dy * q[7] + dz * q[8]; v = dx * q[9] + dy * q[10] + dz * q[11]
     if not ((bi == o and bt == 0) or (bi == o + (n - 2) * 16 and bt == 1)): t = 0.
-    return _ell(t, u, v, max(q[15], 1e-4), max(q[12], 1e-4), max(q[13] if v > 0 else q[14], 1e-4))
+    return _ell(t, u, v, max(q[15], 1e-4), max(q[12], 1e-4), max(q[13] if v > 0 else q[14], 1e-4)), ((bi - o) / 16 + bt) / (n - 1)
 
 @nb.njit(fastmath=True)
 def _field(M, D, ids, x, y, z):
     d = 1e3
     for i in ids:
-        m = M[i]; e = _prim(m, D, x, y, z); k = m[2]; op = m[1]
+        m = M[i]; e, sp = _prim(m, D, x, y, z); k = m[2]; op = m[1]
         if op == 0:
             h = max(k - abs(d - e), 0.) / k; d = min(d, e) - h * h * k * .25
         elif op == 1:
@@ -102,7 +102,7 @@ def _field(M, D, ids, x, y, z):
         elif op == 3:
             h = max(k - abs(d - e), 0.) / k; d = max(d, e) + h * h * k * .25
         else:
-            e = max(e, 0.); d -= m[3] * np.exp(-(e / k) ** 2)
+            e = max(e, 0.); f = min(min(sp, 1 - sp) / .30, 1.) if m[10] == 0 else (min((1 - sp) / .30, 1.)); f = f * f * (3 - 2 * f); d -= m[3] * f * np.exp(-(e / k) ** 2)
     return d
 
 @nb.njit(parallel=True, fastmath=True)

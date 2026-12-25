@@ -94,7 +94,7 @@ def neutral():
     return dict(body=np.eye(4), neck=0, neck_yaw=0, head=0, head_yaw=0, ears=(0, 0), legs={a + s: (J[5] * [1, g, 1], (0, 0), 0) for a, J in (('F', FJ), ('H', HJ)) for s, g in (('L', 1), ('R', -1))})
 def portrait():
     """the pose of the reference picture: near fore lifted, hind legs apart, neck arched"""
-    st = neutral(); st['neck'] = .06; st['head'] = -.10; st['head_yaw'] = .10; st['neck_yaw'] = .06
+    st = neutral(); st['neck'] = .0; st['head'] = -.04; st['head_yaw'] = .30; st['neck_yaw'] = .30
     st['legs']['FL'] = (np.array([.74, .155, .40]), (-1.15, -1.0), .42)
     st['legs']['FR'] = (np.array([.50, -.155, 0]), (0, 0), -.10)
     st['legs']['HL'] = (np.array([-.78, .16, 0]), (0, .0), -.10)
