@@ -1,0 +1,692 @@
+{
+"head": 2.5,
+"end": 113.0,
+"shots": {
+"s01": 2.5,
+"s02": 7.0,
+"s03": 9.0,
+"s04": 11.5,
+"s05": 14.5,
+"s06": 16.3,
+"s07": 19.1,
+"s08": 21.9,
+"s09": 24.9,
+"s10": 28.3,
+"s11": 30.3,
+"s12": 37.1,
+"s13": 40.6,
+"s14": 44.0,
+"s15": 48.8,
+"s16": 53.4,
+"s17": 59.4,
+"s18": 62.1,
+"s19": 64.5,
+"s20": 67.5,
+"s21": 72.6,
+"s22": 77.4,
+"s23": 81.7,
+"s24": 85.4,
+"s25": 89.0,
+"s26": 91.2,
+"s27": 96.6,
+"s28": 101.6,
+"s29": 105.0
+},
+"flash": {
+"s01": 0.7,
+"s07": 1.0,
+"s25": 0.25
+},
+"stride": 0.48,
+"hoof": [
+0,
+0.11,
+0.19,
+0.3
+],
+"drop": 1.55,
+"cues": [
+{
+"t": 0,
+"sound": "rain",
+"shot": "fon",
+"sec": 37.4
+},
+{
+"t": 0,
+"sound": "wind",
+"shot": "fon",
+"sec": 24.9
+},
+{
+"t": 0.3,
+"sound": "thunder_far",
+"shot": "s01",
+"sec": 8.0
+},
+{
+"t": 2.7,
+"sound": "gallop",
+"shot": "fon",
+"sec": 4.3
+},
+{
+"t": 3.238,
+"sound": "thunder_near",
+"shot": "s01",
+"sec": 6.0
+},
+{
+"t": 3.9,
+"sound": "cavalry",
+"shot": "fon",
+"sec": 3.1
+},
+{
+"t": 7.0,
+"sound": "gallop",
+"shot": "fon",
+"sec": 2.0
+},
+{
+"t": 7.0,
+"sound": "cavalry",
+"shot": "fon",
+"sec": 2.0
+},
+{
+"t": 7.06,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 7.17,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 7.25,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 7.36,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 7.54,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 7.65,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 7.73,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 7.84,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 8.02,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 8.13,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 8.21,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 8.32,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 8.5,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 8.61,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 8.69,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 8.8,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 8.98,
+"sound": "hoof",
+"shot": "tuyoq",
+"sec": 0.6
+},
+{
+"t": 9.0,
+"sound": "gallop",
+"shot": "fon",
+"sec": 2.5
+},
+{
+"t": 9.0,
+"sound": "horse_breath",
+"shot": "s03",
+"sec": 2.5
+},
+{
+"t": 9.0,
+"sound": "harness",
+"shot": "fon",
+"sec": 2.5
+},
+{
+"t": 9.05,
+"sound": "cloak",
+"shot": "s03",
+"sec": 2.4
+},
+{
+"t": 11.5,
+"sound": "cavalry",
+"shot": "fon",
+"sec": 3.0
+},
+{
+"t": 11.5,
+"sound": "harness",
+"shot": "fon",
+"sec": 3.0
+},
+{
+"t": 11.5,
+"sound": "torch",
+"shot": "fon",
+"sec": 3.0
+},
+{
+"t": 14.5,
+"sound": "torch",
+"shot": "fon",
+"sec": 1.8
+},
+{
+"t": 14.5,
+"sound": "cavalry",
+"shot": "fon",
+"sec": 1.8
+},
+{
+"t": 14.5,
+"sound": "harness",
+"shot": "fon",
+"sec": 1.8
+},
+{
+"t": 14.6,
+"sound": "horse_breath",
+"shot": "s05",
+"sec": 1.82
+},
+{
+"t": 16.3,
+"sound": "cavalry",
+"shot": "fon",
+"sec": 2.8
+},
+{
+"t": 16.5,
+"sound": "thunder_far",
+"shot": "s06",
+"sec": 8.0
+},
+{
+"t": 19.1,
+"sound": "gallop",
+"shot": "fon",
+"sec": 2.8
+},
+{
+"t": 20.138,
+"sound": "thunder_near",
+"shot": "s07",
+"sec": 6.45
+},
+{
+"t": 22.25,
+"sound": "neigh",
+"shot": "s08",
+"sec": 3.48
+},
+{
+"t": 23.8,
+"sound": "horse_walk",
+"shot": "s08",
+"sec": 2.2
+},
+{
+"t": 24.9,
+"sound": "wind",
+"shot": "fon",
+"sec": 12.4
+},
+{
+"t": 24.9,
+"sound": "torch",
+"shot": "fon",
+"sec": 12.2
+},
+{
+"t": 24.9,
+"sound": "soldiers",
+"shot": "s09",
+"sec": 6.6
+},
+{
+"t": 25.25,
+"sound": "s09_navkar",
+"shot": "s09",
+"sec": 2.75
+},
+{
+"t": 25.7,
+"sound": "horse_walk",
+"shot": "s09",
+"sec": 4.0
+},
+{
+"t": 28.267,
+"sound": "kneel",
+"shot": "s10",
+"sec": 1.48
+},
+{
+"t": 28.3,
+"sound": "torch",
+"shot": "fon",
+"sec": 2.0
+},
+{
+"t": 30.4,
+"sound": "steps",
+"shot": "s11",
+"sec": 1.5
+},
+{
+"t": 30.7,
+"sound": "s11_sardor",
+"shot": "s11",
+"sec": 6.1
+},
+{
+"t": 33.3,
+"sound": "draw",
+"shot": "s11",
+"sec": 2.48
+},
+{
+"t": 36.3,
+"sound": "soldiers",
+"shot": "s11",
+"sec": 3.0
+},
+{
+"t": 36.9,
+"sound": "ruin",
+"shot": "fon",
+"sec": 25.2
+},
+{
+"t": 37.1,
+"sound": "rain",
+"shot": "fon",
+"sec": 25.0
+},
+{
+"t": 37.6,
+"sound": "thunder_far",
+"shot": "s12",
+"sec": 8.0
+},
+{
+"t": 37.7,
+"sound": "breath",
+"shot": "s12",
+"sec": 3.2
+},
+{
+"t": 40.7,
+"sound": "breath",
+"shot": "s13",
+"sec": 3.2
+},
+{
+"t": 41.4,
+"sound": "soldiers",
+"shot": "s13",
+"sec": 6.0
+},
+{
+"t": 41.6,
+"sound": "heart",
+"shot": "fon",
+"sec": 11.8
+},
+{
+"t": 43.25,
+"sound": "grip",
+"shot": "s14",
+"sec": 1.88
+},
+{
+"t": 44.3,
+"sound": "s14_temur",
+"shot": "s14",
+"sec": 4.3
+},
+{
+"t": 48.0,
+"sound": "breath",
+"shot": "s14",
+"sec": 1.2
+},
+{
+"t": 49.1,
+"sound": "s15_temur",
+"shot": "s15",
+"sec": 4.0
+},
+{
+"t": 52.85,
+"sound": "ant",
+"shot": "s15",
+"sec": 1.6
+},
+{
+"t": 53.4,
+"sound": "ant",
+"shot": "s16",
+"sec": 6.0
+},
+{
+"t": 53.8,
+"sound": "s16_temur",
+"shot": "s16",
+"sec": 5.35
+},
+{
+"t": 54.6,
+"sound": "sand",
+"shot": "s16",
+"sec": 2.0
+},
+{
+"t": 59.4,
+"sound": "ant",
+"shot": "s17",
+"sec": 2.4
+},
+{
+"t": 59.75,
+"sound": "s17_temur",
+"shot": "s17",
+"sec": 1.8
+},
+{
+"t": 61.4,
+"sound": "sand",
+"shot": "s17",
+"sec": 1.2
+},
+{
+"t": 62.1,
+"sound": "fall",
+"shot": "s18",
+"sec": 1.9
+},
+{
+"t": 63.41,
+"sound": "grain",
+"shot": "s18",
+"sec": 1.0
+},
+{
+"t": 63.800000000000004,
+"sound": "heart",
+"shot": "fon",
+"sec": 3.7
+},
+{
+"t": 64.5,
+"sound": "ruin",
+"shot": "fon",
+"sec": 24.5
+},
+{
+"t": 64.5,
+"sound": "rain",
+"shot": "fon",
+"sec": 24.5
+},
+{
+"t": 65.4,
+"sound": "ant",
+"shot": "s19",
+"sec": 2.1
+},
+{
+"t": 67.5,
+"sound": "ant",
+"shot": "s20",
+"sec": 4.5
+},
+{
+"t": 67.5,
+"sound": "wind",
+"shot": "fon",
+"sec": 9.9
+},
+{
+"t": 67.9,
+"sound": "s20_temur",
+"shot": "s20",
+"sec": 4.35
+},
+{
+"t": 72.6,
+"sound": "heart",
+"shot": "fon",
+"sec": 16.4
+},
+{
+"t": 72.9,
+"sound": "s21_temur",
+"shot": "s21",
+"sec": 4.15
+},
+{
+"t": 76.5,
+"sound": "grip",
+"shot": "s21",
+"sec": 1.08
+},
+{
+"t": 76.65,
+"sound": "steps",
+"shot": "s22",
+"sec": 2.6
+},
+{
+"t": 77.10000000000001,
+"sound": "torch",
+"shot": "fon",
+"sec": 11.9
+},
+{
+"t": 77.9,
+"sound": "s22_sardor",
+"shot": "s22",
+"sec": 3.52
+},
+{
+"t": 81.7,
+"sound": "stand",
+"shot": "s23",
+"sec": 2.5
+},
+{
+"t": 82.4,
+"sound": "s23_temur",
+"shot": "s23",
+"sec": 2.7
+},
+{
+"t": 85.65,
+"sound": "draw",
+"shot": "s24",
+"sec": 2.48
+},
+{
+"t": 85.9,
+"sound": "s24_temur",
+"shot": "s24",
+"sec": 2.7
+},
+{
+"t": 86.6,
+"sound": "soldiers",
+"shot": "s24",
+"sec": 2.4
+},
+{
+"t": 89.094,
+"sound": "clash",
+"shot": "s25",
+"sec": 5.0
+},
+{
+"t": 89.268,
+"sound": "thunder_near",
+"shot": "s25",
+"sec": 1.9
+},
+{
+"t": 90.3,
+"sound": "fires",
+"shot": "fon",
+"sec": 22.7
+},
+{
+"t": 91.2,
+"sound": "banners",
+"shot": "fon",
+"sec": 21.8
+},
+{
+"t": 91.2,
+"sound": "horse_walk",
+"shot": "s26",
+"sec": 8.0
+},
+{
+"t": 91.7,
+"sound": "host",
+"shot": "fon",
+"sec": 18.8
+},
+{
+"t": 91.9,
+"sound": "s26_temur_qari",
+"shot": "s26",
+"sec": 4.3
+},
+{
+"t": 97.2,
+"sound": "s27_temur_qari",
+"shot": "s27",
+"sec": 3.85
+},
+{
+"t": 99.5,
+"sound": "horse_walk",
+"shot": "s27",
+"sec": 3.0
+},
+{
+"t": 101.39999999999999,
+"sound": "fires",
+"shot": "fon",
+"sec": 4.0
+},
+{
+"t": 101.6,
+"sound": "banners",
+"shot": "fon",
+"sec": 3.8
+},
+{
+"t": 101.6,
+"sound": "wind",
+"shot": "fon",
+"sec": 11.4
+},
+{
+"t": 101.7,
+"sound": "cloak",
+"shot": "s28",
+"sec": 3.0
+},
+{
+"t": 101.9,
+"sound": "neigh",
+"shot": "s28",
+"sec": 1.58
+},
+{
+"t": 105.8,
+"sound": "s29_temur_qari",
+"shot": "s29",
+"sec": 3.38
+},
+{
+"t": 109.6,
+"sound": "thunder_far",
+"shot": "s29",
+"sec": 8.0
+}
+]
+}
