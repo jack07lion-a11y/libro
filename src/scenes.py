@@ -99,7 +99,8 @@ def s18(W):
     a.grainm = grain; c = lambda t: A(0, 0, 1.3 - g(t) + .25 * t + 2.0 * ss((t - 1.75) / .85)); rig_cam(W, (7.4, 5.8, 1.9), (2.1, .55, -.55), 56, (2.4, .4, -.6), .12, move=c, aim=c, foc=c)
 def s19(W): 
     b = W.ant.base.copy(); W.ant.dist = lambda t: steps(t, .42) - .75; W.ant.lift = .30; W.hero.mood = lambda t: dict(brow=.35, squint=.10 + .12 * ss((t - 1.6) / 1.), frown=.3 - .2 * ss(t / 2)); W.hero.gaze = lambda t: (0., .05 + .035 * t); W.hero.blink = lambda t: .05 + .03 * sn1(2.3 * t) + .30 * np.exp(-((t - 1.2) / .10) ** 2)
-    c = bpy.context.scene.camera; l = np.array(c.location); q = np.array(c.matrix_world if 0 else c.rotation_euler.to_matrix()); f = -q[:, 2]; W.cam = lambda t: (l + f * .010 * t, l + f * .010 * t + f, 125, 0, l + f * F_.EYED)
+    c = bpy.context.scene.camera; l = np.array(c.location); q = np.array(c.matrix_world if 0 else c.rotation_euler.to_matrix()); f = -q[:, 2]; E = W.hero.N.eyes; ep = lambda e: np.array(e.matrix_basis.translation); eye = min(E, key=lambda e: np.linalg.norm(np.cross(ep(e) - l, f)))
+    W.cam = lambda t: (l + f * .010 * t, l + f * .010 * t + f, 125, 0, l + f * ((ep(eye) - l) @ f - .013)); W.eyeD = lambda: (ep(eye) - l) @ f
     c.data.dof.aperture_fstop = 9.
 def s20(W):
     x = F_.LASTX; W.d0 = -.05; top = lambda t: -2.15 + steps(t, .62) if t < 3.3 else -2.15 + steps(3.3, .62) + .16 * ss((t - 3.3) / .6); climb(W, top); W.ant.body = lambda t: about(A(-.2, 0, .2), rot('y', -.30 * ss((t - 3.4) / .7) + .03 * sn1(2 * t))); rig_cam(W, (x + 1.5, 8.0, 8.8), (x - .5, -.1, 9.85), 54, (x + .3, .1, 9.6), move=lambda t: (-.05 * t, -.06 * t, .05 * t), aim=lambda t: (0, 0, .24 * ss((t - 2.) / 1.6)))
