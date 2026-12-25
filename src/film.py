@@ -1,0 +1,184 @@
+"""The film in motion.  python3 render.py <shot> <w> <spp> <outdir> <first> <last> [step]     frames are numbered inside the shot, 24 fps
+Every shot = the approved storyboard set (board.py) + movers + a camera move. State depends on time only, so rendering can stop and go on anywhere."""
+import sys, os, time, json, numpy as np, bpy
+import board, army, hero, sets, ant, coat, tack, rig, extras, faces, face, motion as mo, preview as pv, dress, rider as R, sky
+from board import P, cam, az
+from motion import A, TAU, FPS, ss, rot, about, putv, cur, mat, sn1, tr
+from mathutils import Matrix, Vector
+D = os.path.dirname(os.path.abspath(__file__)); CUE = json.load(open(D + '/../audio/cues.json')); T0 = CUE['shots']; ids = list(T0); LEN = {k: (T0[ids[i + 1]] if i + 1 < len(ids) else CUE['end']) - T0[k] for i, k in enumerate(ids)}; LEN['s29'] = CUE['title']
+class World: pass
+W = World()
+def reset(shot):
+    pv.reset(); army.ME.clear(); army.MT.clear(); army.TK.clear(); mo.Nag.TK = []; W.__dict__.clear(); W.shot = shot; W.T = LEN[shot]; W.nags = {}; W.horses = []; W.men = []; W.hero = None; W.king = None; W.steps = []; W.shared = {}; W.path = 0.; W.H = None; W.v = mo.SPEED; W.tm = 0.; W.ride = None; W.lampf = []; W.rec = None; W.cam = None; W.track = 0; W.gust = 1.; W.fl = 0
+# ---- recording builders: the storyboard code runs unchanged, the pieces it places are caught and made to move
+_put, _soldier, _heroadd, _tufts, _field, _night, _banner = army.put, army.soldier, hero.add, sets.tufts, sets.field, sets.night, army.banner
+def put(key, build, m, X, col=None):
+    o = _put(key, build, m, X, col)
+    if W.rec is not None: W.rec.append((o, key))
+    return o
+army.put = put
+def soldier(k, X, seed, light=True, face_open=None, wind=.9, lod=0, horse=None):
+    old, W.rec = W.rec, []; L = _soldier(k, X, seed, light, face_open, wind); objs, W.rec = W.rec, old; m = mo.Man(k, objs, X, L, share=horse is not None, seed=seed); m.X0 = np.asarray(X, float); m.horse = horse; m.act = idle; m.k = k; W.men.append(m); return L
+army.soldier = soldier
+def heroadd(k, X, gaze=(0, 0), blink=0., blade=True):
+    old = set(bpy.data.objects); r = _heroadd(k, X, gaze, blink, blade); W.hero = Hero(k, [o for o in bpy.data.objects if o not in old], X, hero.LAST['N'], gaze); return r
+hero.add = heroadd
+def nag(i):
+    if i not in W.nags: W.nags[i] = mo.Nag(i, (lambda t, i=i: (mo.gallop(t / mo.STRIDE + (i / 8 * 1.37 if i < 8 else 0)), t / mo.STRIDE + (i / 8 * 1.37 if i < 8 else 0))) if (i < 8 or i == 12) else (W.gait or mo.standing(i)))
+    return W.nags[i]
+W.gait = None
+class Horse:
+    def __init__(s, i, X, seed, rider=None, **kw):
+        r = np.random.default_rng(seed + 900); X = np.asarray(X, float); s.sc = r.uniform(.94, 1.03); s.n = nag(i); s.X0 = X @ np.diag([s.sc] * 3 + [1]); s.x0, s.y0, s.z0 = X[:3, 3]; s.yaw = np.arctan2(X[1, 0], X[0, 0]); c = (*np.array(army.HORSES[int(r.integers(8))]) * r.uniform(.8, 1.15), 1); s.objs = []; ci = int(r.integers(10)); s.q = seed * 1.37 % 20
+        def add(d, m, col=None):
+            o = bpy.data.objects.new('hs', d); bpy.context.scene.collection.objects.link(o); s.objs.append(o)
+            if not len(o.data.materials): o.data.materials.append(None)
+            if m: o.material_slots[0].link = 'OBJECT'; o.material_slots[0].material = m
+            if col: o.color = col
+        add(s.n.o, army.M('horse'), c); add(s.n.mane.o, None if len(s.n.mane.o.materials) else army.M('hairt'))
+        for n, v, W_, d in s.n.tk: add(d, army.M('cloth', ci) if n == 'red' else army.M('brass') if n in ('gld', 'stl', 'stirrup', 'gems') else army.M('leather'))
+        s.n.step(0.); s.rider = None; s.reins = None; s.go = i < 8 or i == 12; s.i = i
+        if rider: soldier(rider, s.X0 @ s.n.P[0], seed, horse=s, **kw); s.rider = W.men[-1]; s.mk_reins(1)
+    def mk_reins(s, hands): g = tack.Geo(); q = np.zeros((24, 3)); q[:, 0] = np.linspace(0, 1, 24); [g.tube(q, .0065, 7) for _ in range(2)]; s.reins = g.obj('reins', army.M('leather'))[0]; s.nh = hands
+    def place(s, t):
+        """ground track: the body rides on the ground under its own hooves"""
+        if not s.go and W.walk == 0: return s.X0
+        v = (W.v if s.go else W.walk) * (1 if s.go and s.i == 12 else s.sc); x = s.x0 + np.cos(s.yaw) * v * (t - W.tm); p = W.path; y = s.y0 + (p * (np.sin(.1 * x) - np.sin(.1 * s.x0)) if s.go else np.sin(s.yaw) * v * (t - W.tm)); ya = np.arctan(p * .1 * np.cos(.1 * x)) if s.go else s.yaw; c, n = np.cos(ya), np.sin(ya); h = lambda d: float(W.H(x + c * d, y + n * d)); a, b = np.mean([h(.95), h(.55), h(.15)]), np.mean([h(-.95), h(-.55), h(-.15)]); F = np.eye(4); F[:3, :3] = rot('z', ya) @ rot('y', np.arctan2(b - a, 1.1)) * s.sc; F[:3, 3] = (x, y, (a + b) / 2 - .012); return F
+    def step(s, t):
+        s.n.step(t); s.X = X = s.place(t); [mat(o, X) for o in s.objs]; s.seat = X @ s.n.P[0]
+        if s.reins is not None and s.hand is not None:
+            Xi = np.linalg.inv(X); Hd = s.n.P[rig.IX['head']]; q = np.linspace(0, 1, 24); V = []
+            for k, g in enumerate((1, -1)): b = tr(Hd, H_.HM[:3, :3] @ A(.500, .056 * g, -.046) + H_.POLL + [0, .012 * g, -.02]); e = tr(Xi, s.hand[min(k, len(s.hand) - 1)]); C = b + (e - b) * q[:, None]; sg = .09 * (1 + .5 * np.sin(TAU * s.n.ph - .6) + .25 * sn1(5 * t, s.q)) if s.go else .11 + .02 * sn1(t, s.q); C[:, 2] -= sg * np.sin(np.pi * q ** 1.1); C[:, 1] += g * (.13 + .02 * np.sin(TAU * s.n.ph)) * np.sin(np.pi * q) ** .8; G = tack.Geo(); G.tube(C, .0065, 7); V.append(G.v[0])
+            putv(s.reins.data, np.concatenate(V)); mat(s.reins, X)
+    hand = None
+import horse as H_
+def mount(i, X, seed, rider=None, **kw):
+    i = 12 if (rider is None and i < 8) else int(rider[1]) if (rider and rider[0] == 'r') else i; h = Horse(i, X, seed, rider, **kw); W.horses.append(h); army.LAST[:] = [h.X0, i]; return h.rider.L if h.rider else None
+army.mount = mount
+army.hd_()
+class _PM(dict): pass
+def reins(Xr, *hands): h = W.horses[-1]; h.mk_reins(len(hands)); return h.reins
+army.reins = reins
+def gallop(H, x, y, i, seed, k, path=1.2, **kw): W.H, W.path = H, path or 0.; return army.mount(i, P(x, y, float(H(x, y)) - .02, np.arctan(W.path * .1 * np.cos(x * .1))), seed, k, **kw)
+def timur_rides(H, x, y, i=1, yaw=0.): W.H = H; army.mount(1, P(x, y, float(H(x, y)) - .02, yaw), 5); h = W.horses[-1]; h.mk_reins(2); heroadd('Tride', h.X0 @ h.n.P[0], blade=False); W.hero.horse = h; return None
+board.gallop, board.timur_rides = gallop, timur_rides
+_land = sets.land
+def land(hills=1., path=None, wet=.6, flat=None): H = _land(hills, path, wet, flat); W.H = H; W.path = path or 0.; return H
+sets.land = land
+# ---- grass: every tuft leans in a gust that travels over the steppe
+def tufts(H, spots, *a, **k):
+    old = set(bpy.data.objects); _tufts(H, spots, *a, **k); g = [o for o in bpy.data.objects if o not in old]; W.grass = getattr(W, 'grass', []) + [(o, o.location.x, o.location.y, o.rotation_euler[2], i * 1.7 % 6.28) for i, o in enumerate(g)]; ds = {o.data.name: o.data for o in g}
+    for d in ds.values(): n = len(d.attributes['position'].data); q = np.empty(n * 3, np.float32); d.attributes['position'].data.foreach_get('vector', q); W.gdat = getattr(W, 'gdat', []) + [(d, q.reshape(-1, 6, 3))]
+sets.tufts = tufts
+def grass_step(t):
+    g = W.gust; k = np.linspace(0, 1, 6)
+    for j, (d, q) in enumerate(getattr(W, 'gdat', [])):
+        n = len(q); ph = np.arange(n) * 2.399; w = (k ** 2)[None]; h = q[:, -1:, 2] - q[:, :1, 2] * 0; o = q.copy(); o[..., 0] -= g * w * h * (.10 + .13 * np.sin(5.1 * t + ph * .13 + j)[:, None] + .05 * np.sin(11 * t + ph)[:, None]); o[..., 1] += g * w * h * .09 * np.sin(6.3 * t + ph * .4 + 2 * j)[:, None]; cur(d, o)
+    for o, x, y, z, p in getattr(W, 'grass', []): a = np.sin(.55 * x - .25 * y + 4.2 * t) + .5 * np.sin(.21 * x + .33 * y + 2.3 * t + 1); o.rotation_euler = (.05 * g * np.sin(3.7 * t + p), -g * (.07 + .085 * a), z)
+def field(H, c, rad, n, seed=1, path=None, clear=None, **k):
+    if not W.track: return _field(H, c, rad, n, seed, path, clear, **k)
+    r = np.random.default_rng(seed); L = W.track / 2 + rad * .7; n = int(n * (1 + W.track / rad * .6)); Q = np.c_[c[0] + r.uniform(-L, L, n), c[1] + rad * r.choice([-1, 1], n) * r.random(n) ** 1.5]; keep = np.abs(Q[:, 1] - (path or 0) * np.sin(Q[:, 0] * .1)) > 2. + r.random(n); sets.tufts(H, Q[keep], seed, **k)
+sets.field = field
+def night(*a, **k): _night(*a, **k); W.back = bpy.data.objects.get('back')
+sets.night = night
+# ---- behaviours of men: (man, t) -> frame, pose, head
+def idle(m, t):
+    q = m.q; pel = np.eye(4); pel[:3, 3] = (.012 * sn1(.6 * t, q), .020 * sn1(.45 * t, q + 2), .004 * np.sin(TAU * .3 * t + q)); c = m.R.pel; T = pel @ about(c, rot('y', .020 * np.sin(TAU * .3 * t + q) + .02 * sn1(.5 * t, q + 1)) @ rot('z', .07 * sn1(.4 * t, q + 4)) @ rot('x', .02 * sn1(.5 * t, q + 3))); J = m.R.J; wl, wr = tr(T, J['WL'])[0] if 0 else T[:3, :3] @ J['WL'] + T[:3, 3], T[:3, :3] @ J['WR'] + T[:3, 3]; wl = wl + .018 * A(sn1(.9 * t, q + 5), sn1(.8 * t, q + 6), sn1(.7 * t, q + 7)); wr = wr + .022 * A(sn1(1.1 * t, q + 8), sn1(.9 * t, q + 9), sn1(1.2 * t, q + 10)); return m.X0, dict(pel=pel, tor=T, wl=wl, wr=wr), (.22 * sn1(.6 * t, q + 11), .05 * sn1(.7 * t, q + 12), .03 * sn1(.5 * t, q))
+def walker(sp=1.05, per=1.08, yaw=0., crouch=.03, t0=-9, t1=99, look=0.):
+    """walks along his own +x (turned by yaw); planted feet stay put on the ground"""
+    D_ = .62; am = sp * per * D_ / 2
+    def dist(t): return sp * (np.clip(t, t0, t1) - 0)
+    def f(m, t):
+        J = m.R.J; q = m.q; mv = ss((t - t0) / .4) * ss((t1 - t) / .4) if t1 < 90 or t0 > -5 else 1.; tt = np.clip(t, t0, t1); ph = tt / per + q; F = m.X0 @ about(A(0, 0, 0), rot('z', yaw)); F = F.copy(); F[:3, 3] += F[:3, 0] * dist(t)
+        if W.H is not None and W.ground: F[2, 3] = float(W.H(F[0, 3], F[1, 3]))
+        pel = np.eye(4); cx = (J['AL'][0] + J['AR'][0]) / 2; pel[:3, 3] = (cx - m.R.pel[0] + .03, .025 * np.sin(TAU * ph) * mv - m.R.pel[1] * .5, 1.0 - m.R.pel[2] - crouch + .022 * np.cos(2 * TAU * ph + .4) * mv); an = {}; ro = {}
+        for g, o, s in (('L', 0., 1), ('R', .5, -1)):
+            u = (ph + o) % 1.
+            if u < D_: k = u / D_; x = am * (1 - 2 * k); z = 0.; pt = -.12 * (1 - ss(k / .15)) + .65 * ss((k - .72) / .28); z += .10 * ss((k - .72) / .28)
+            else: k = (u - D_) / (1 - D_); x = -am + 2 * am * ss(k); z = .10 * (1 - ss(k / .5)) + .11 * np.sin(np.pi * k) ** 1.2; pt = .65 * (1 - ss(k / .55)) - .12 * ss((k - .6) / .4)
+            an[g] = A(cx + x * mv, s * .105, .095 + z * mv); ro[g] = align_foot(m, g) @ rot('y', pt * mv)
+        T = pel @ about(m.R.pel, rot('z', .09 * np.sin(TAU * ph - .3) * mv) @ rot('y', .05 + .015 * np.cos(2 * TAU * ph)) @ rot('x', -.025 * np.sin(TAU * ph) * mv)); p1 = lambda j: T[:3, :3] @ J[j] + T[:3, 3]; sw = .13 * np.sin(TAU * ph + np.pi / 2) * mv; wl = p1('WL') + A(-sw, 0, .03 * abs(sw)); wr = p1('WR') + A(sw * (.25 if m.fl is not None or m.k in ('f3',) else .7), 0, .015 * np.cos(2 * TAU * ph)); return F, dict(pel=pel, tor=T, wl=wl, wr=wr, al=an['L'], ar=an['R'], fl=ro['L'], fr=ro['R']), (look + .30 * sn1(.7 * t, q + 11), .05 + .05 * sn1(.9 * t, q + 12), 0)
+    return f
+def align_foot(m, g): J = m.R.J; return np.eye(3)
+W.ground = True; W.walk = 0.
+def rider_step(m, t):
+    h = m.horse; J = m.R.J; q = m.q
+    if h.go:
+        ph = h.n.ph; pel, pi, bow, si = mo.ride(ph, t, h.i * 2.1); T = pel @ about(m.R.pel, rot('y', pi) @ rot('x', si * .5)); T[0, 3] += bow; wl = J['WL'] + A(.03 * np.cos(TAU * (ph - .1)), 0, .03 * np.cos(TAU * (ph - .15))); wr = T[:3, :3] @ J['WR'] + T[:3, 3] + A(.03 * np.sin(TAU * (ph - .2)), .02 * sn1(3 * t, h.i), .045 * np.cos(TAU * (ph - .22))); hd = (.10 * sn1(1.1 * t, q), -pi * .8, .03 * sn1(2 * t, q))
+    else: T = about(m.R.pel, rot('y', .012 * np.sin(TAU * .3 * t + h.i) + .035 * sn1(.5 * t, h.i)) @ rot('z', .06 * sn1(.4 * t, h.i + 3)) @ rot('x', .02 * sn1(.6 * t, h.i))); pel = np.eye(4); wl = T[:3, :3] @ J['WL'] + T[:3, 3]; wr = T[:3, :3] @ J['WR'] + T[:3, 3] + .012 * A(sn1(t, h.i), sn1(t, h.i + 2), 0); hd = (.25 * sn1(.55 * t, q), .05 * sn1(.7 * t, q), 0)
+    B = m.step(t, h.seat, dict(pel=pel, tor=T, wl=wl, wr=wr, al=J['AL'], ar=J['AR']), hd, W.shared); g = lambda b, F: (h.seat @ B[mo.BI[b]] @ np.r_[F[:3, :3] @ A(.078, -.030, 0) + F[:3, 3], 1])[:3]; h.hand = [g('haL', J['fl'])]
+RIDE_SW = lambda i: (lambda t: A(-.05 * np.cos(TAU * (t / mo.STRIDE + i / 8 * 1.37) - 1.4) - .03, .02 * np.sin(3 * t + i), .09 * np.cos(TAU * (t / mo.STRIDE + i / 8 * 1.37) - 1.1)))
+# ---- Timur
+class Hero:
+    def __init__(s, k, objs, X, N, gaze):
+        s.k, s.X0, s.N, s.gaze0 = k, np.asarray(X, float), N, gaze; s.d = np.load(f'{hero.C}/x_{k}.npz'); s.R = mo.Rig(s.d); n = lambda o: o.name.split('.')[0]; hs = {id(N.head)} | {id(o) for o, _ in N.hair} | {id(e) for e in N.eyes}; s.o = {n(o): o for o in objs if id(o) not in hs}; s.rest = {k_: np.array(o.matrix_world) for k_, o in s.o.items()}; s.horse = None; s.cl = np.load(f'{hero.C}/clk_{k}.npy', mmap_mode='r') if os.path.exists(f'{hero.C}/clk_{k}.npy') else None; s.act = hero_idle; s.mood = lambda t: {}; s.mouth = faces.Mouth(); s.gaze = lambda t: gaze; s.co = 0.; s.Fi = np.linalg.inv(s.X0); s.pf = None; s.blink = lambda t: blinks(t, 1.)
+        q = N.hw; s.HZ = s.R.J['hd'] @ np.linalg.inv(R.HF); s.face_hair = [(o, q) for o, q in N.hair if o.name[:4] in ('bear', 'mus', 'mus.', 'brow', 'lash')]
+        for o, q in N.hair: cur(o.data, q)
+        putv(N.head.data, N.hw)
+    def step(s, t):
+        F, pose, hd = s.act(s, t); B = s.R.solve(**pose); J = s.R.J; T = B[1]; s.F = F
+        for n in ('coat', 'boot', 'belt', 'hands'):
+            v = s.d[n + '_v']; q = mo.lbs(v, s.R.W[n], B)
+            if n == 'hands' and pose.get('grip'): q = v0grip(s, v, q, B, pose['grip'])
+            if n == 'coat' and s.k in ('Tstand', 'Tride'): q = q + mo.Man.skirt(s, v, s.sw(t), t) * (.6 if s.k == 'Tstand' else .5)
+            putv(s.o['T' + n].data, q); mat(s.o['T' + n], F)
+        if s.cl is not None:
+            u = np.clip((t + s.co) * 24, 0, len(s.cl) - 1.001); i = int(u); c = s.cl[i] * (1 - (u - i)) + s.cl[i + 1] * (u - i); c = mo.lbs(c, clw(s), B); 
+            if s.k != 'Tride': c[:, 2] = np.maximum(c[:, 2], .012)
+            putv(s.o['Tcloak'].data, c); mat(s.o['Tcloak'], F)
+        for n, b in (('Tfur', T), ('band', B[mo.BI['thR']]), ('stub', B[mo.BI['haR']]), ('hilt', B[mo.BI['haR']])):
+            if n in s.o: mat(s.o[n], F @ b @ s.Fi @ s.rest[n])
+        c = tr(J['M'], A((-.02, 0, 2.24)))[0]; Mr = J['M'][:3, :3]; HB = T @ about(c, Mr @ rot('z', hd[0]) @ rot('y', hd[1]) @ rot('x', hd[2]) @ Mr.T); Z = F @ HB @ s.HZ; s.Z = Z; p = dict(s.mood(t)); p['blink'] = p.get('blink', 0) + s.blink(t); key = tuple(sorted((k_, round(float(v), 4)) for k_, v in p.items())); s.prm = p
+        if key != s.pf:
+            s.pf = key; f = faces.toworld(p); putv(s.N.head.data, f(s.N.hw)); [cur(o.data, f(q)) for o, q in s.face_hair]
+        for o in [s.N.head] + [o for o, _ in s.N.hair]: mat(o, Z)
+        g = s.gaze(t); g = (g[0] + .012 * sacc(t, 1), g[1] + .008 * sacc(t, 2))
+        for e, c in zip(s.N.eyes, face.eyes()): Y = mo.norm(A(1, g[0], g[1])); Xx = mo.norm(np.cross(Y, [0, 0, 1])); Q = np.eye(4); Q[:3, 0] = Xx; Q[:3, 1] = Y; Q[:3, 2] = np.cross(Xx, Y); Q[:3, 3] = R.HF[:3, :3] @ c + R.HF[:3, 3]; mat(e, Z @ Q)
+        s.mouth.step(p, Z @ faces.MOUTHM); s.B = B
+        if s.horse is not None: g = lambda b, Fr: (F @ B[mo.BI[b]] @ np.r_[Fr[:3, :3] @ A(.078, -.030, 0) + Fr[:3, 3], 1])[:3]; s.horse.hand = [g('haL', J['fl']), g('haR', J['fr'])]
+    q = 3.
+    sw = lambda s, t: A(-.05 * np.cos(TAU * t / mo.STRIDE - 1.4) - .03, .02 * np.sin(3 * t), .08 * np.cos(TAU * t / mo.STRIDE - 1.1)) if s.horse is not None else .02 * A(sn1(1.3 * t), sn1(1.1 * t, 2), 0)
+def clw(s):
+    if getattr(s, '_cw', None) is None: W_ = np.zeros((s.d['cl_v'].shape[0], len(mo.BN)), np.float32); z = tr(s.R.Mi, s.d['cl_v'].astype(float))[:, 2]; w = ss((z - 1.35) / .6) if s.k != 'Tride' else 1 + 0 * z; W_[:, 1] = w; W_[:, 0] = 1 - w; s._cw = W_
+    return s._cw
+def v0grip(s, v, q, B, g):
+    """fingers of the right hand close round the hilt"""
+    F = s.R.J['fr']; l = (v - F[:3, 3]) @ F[:3, :3]; c = A(.078, -.030, 0); m = ss((l[:, 0] - .055) / .03) * (np.linalg.norm(v - F[:3, 3], axis=1) < .25) * (np.linalg.norm(v - s.R.J['WL'], axis=1) > .14); d = l - c; k = 1 - .10 * g * m[:, None] * A(1, 1, 0); l2 = c + d * k; l2[:, 2] += .003 * g * m * np.sin(9 * l[:, 2] * 30); w = (l2 @ F[:3, :3].T + F[:3, 3]).astype(np.float32); M = B[mo.BI['haR']]; o = tr(M, w); return np.where(m[:, None] > 0, o, q)
+def sacc(t, s):
+    """tiny jumps of a living gaze: hold, dart, hold"""
+    i = np.floor(t * 2.3 + s * .37); r = lambda n: np.modf(np.sin(n * 127.1 + s * 311.7) * 43758.5453)[0] % 1. * 2 - 1; u = ss(((t * 2.3 + s * .37) - i) / .10); return r(i - 1) * (1 - u) + r(i) * u
+def blinks(t, s, per=3.1):
+    i = np.floor(t / per + s * .31); c = (i - s * .31 + .45 + .3 * np.modf(abs(np.sin(i * 12.9 + s)) * 437.)[0]) * per; d = t - c; return float(np.clip(1 - abs(d) / .085, 0, 1) ** .6 if d < 0 else np.clip(1 - d / .16, 0, 1) ** .8)
+def hero_idle(h, t):
+    """slow painful breath of a sitting man"""
+    c = h.R.pel; b = np.sin(TAU * .33 * t); T = about(c, rot('y', .016 * b + .008 * sn1(.7 * t)) @ rot('x', .008 * sn1(.5 * t, 2))); T[2, 3] += .004 * b; J = h.R.J; wl = T[:3, :3] @ J['WL'] + T[:3, 3] + .004 * A(sn1(t, 3), sn1(t, 4), sn1(t, 5)); wr = J['WR'] + .003 * A(sn1(1.2 * t, 6), sn1(t, 7), sn1(t, 8)); return h.X0, dict(pel=np.eye(4), tor=T, wl=wl, wr=wr), (.02 * sn1(.6 * t, 9), .02 * sn1(.5 * t, 10) + .012 * b, .01 * sn1(.4 * t, 11))
+def hero_ride(h, t):
+    hs = h.horse; ph = hs.n.ph; J = h.R.J; pel, pi, bow, si = mo.ride(ph, t, 1.); T = pel @ about(h.R.pel, rot('y', pi) @ rot('x', si * .6)); T[0, 3] += bow; o = .03 * A(np.cos(TAU * (ph - .1)), 0, np.cos(TAU * (ph - .15))); y = W.ride(t) if W.ride else 0.; T = T @ about(tr(J['M'], A((0, 0, 1.8)))[0], rot('z', .30 * y)); return hs.seat, dict(pel=pel, tor=T, wl=J['WL'] + o, wr=J['WR'] + o, al=J['AL'], ar=J['AR']), (.10 * sn1(1.2 * t) + 1.05 * y, -pi * .7 - .10 * y, .03 * sn1(2 * t))
+def step(t):
+    sh = W.shared
+    for h in W.horses: h.step(t)
+    for m in W.men:
+        if m.horse is not None: rider_step(m, t)
+        else: F, p, hd = m.act(m, t); m.step(t, F, p, hd)
+    if W.hero: W.hero.act = hero_ride if W.hero.horse is not None else W.hero.act; W.hero.step(t)
+    for h in W.horses:
+        if h.reins is not None: h.step(t)
+    mo.flames(t, 1.); grass_step(t)
+    if getattr(W, 'back', None): W.back.rotation_euler[2] = W.back0 + np.radians(.22) * t
+    for f in W.steps: f(t)
+    if W.cam:
+        c = bpy.context.scene.camera; l, tg, lens, roll, foc = W.cam(t); c.location = l; c.rotation_euler = ((Vector(tg) - Vector(l)).to_track_quat('-Z', 'Y').to_matrix() @ Matrix.Rotation(roll, 3, 'Z')).to_euler(); c.data.lens = lens; c.data.dof.focus_distance = float(np.linalg.norm(np.asarray(l, float) - np.asarray(foc, float)))
+def hand(t, a=1., s=0.): return a * A(sn1(1.9 * t, s), sn1(1.6 * t, s + 4), sn1(2.3 * t, s + 8))       # operator's hands
+def setup(shot):
+    import scenes; reset(shot); W.walk, W.gait, W.ground = 0., None, True; pre = getattr(scenes, shot + '_pre', None); pre and pre(W); W.post = board.S[shot]() or {}; c = bpy.context.scene.camera; W.back0 = W.back.rotation_euler[2] if getattr(W, 'back', None) else 0.
+    for m in W.men:
+        if m.horse is not None: m.sw = RIDE_SW(m.horse.i) if m.horse.go else (lambda t, q=m.q: .02 * A(sn1(t, q), sn1(t, q + 2), 0))
+        else: m.sw = lambda t, q=m.q: .035 * A(sn1(1.7 * t, q) - .4, sn1(1.4 * t, q + 2), 0)
+    getattr(scenes, shot)(W); return c
+def render(path, w, spp):
+    bpy.context.scene.cycles.seed = int(abs(hash(path)) % 100000); pv.render(path, w, int(w * 9 / 16 / 2) * 2, spp, 5)
+def main():
+    k, w, spp, out, a, b = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], int(sys.argv[5]), int(sys.argv[6]); st = int(sys.argv[7]) if len(sys.argv) > 7 else 1; os.makedirs(f'{out}/{k}', exist_ok=True); n = int(round(LEN[k] * FPS)); todo = [f for f in range(a, min(b, n), st) if not os.path.exists(f'{out}/{k}/{f:04d}.png')]
+    if todo:
+        t0 = time.time(); setup(k); print('T', k, 'build', round(time.time() - t0, 1), 'frames', len(todo), flush=True); bpy.context.scene.render.use_persistent_data = True; json.dump(W.post, open(f'{out}/{k}/post.json', 'w'))
+        for f in todo: t1 = time.time(); step(f / FPS); t2 = time.time(); p = f'{out}/{k}/{f:04d}'; render(p + '.tmp.png', w, spp); os.replace(p + '.tmp.png', p + '.png'); print('T', k, f, round(t2 - t1, 2), round(time.time() - t2, 1), flush=True)

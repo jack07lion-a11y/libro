@@ -26,7 +26,7 @@ def limbs(ph):
     s = Sculpt()
     for c, t, k, m, f, g in legs(ph): s.tube([c, t], [.040, .026], k=.01, n=10); s.tube([t, (t + k) / 2 + [0, 0, .015], k], [.022, .034, .018], k=.012, n=16); s.tube([k, (k + m) / 2, m], [.017, .021, .013], k=.010, n=16); d = norm(f - m); s.tube([m, f], [.011, .008], k=.006, n=14); s.tube([f - d * .02, f + A(d[0], d[1], 0) * .05], [.008, .003], k=.004, n=6)
     return s
-def build(X, ph=0., grain=True, detail=1.):
+def build_(X, ph=0., grain=True, detail=1.):
     """X: 4x4 (may scale); returns nothing"""
     r = np.random.default_rng(3); T = lambda p: p @ X[:3, :3].T + X[:3, 3]; sc = np.linalg.norm(X[:3, 0]); g = G('chitin'); p = g.attr('rest', 'Vector'); n = g.noise(p, 9, 6); f = g.noise(p, 90, 4); ce = g.n('TexVoronoi', 0, None, Vector=p, Scale=70.)
     g.bsdf(Base_Color=g.mix(n, (.012, .004, .003), (.075, .018, .008)), Roughness=g.math('ADD', .20, g.math('MULTIPLY', f, .22)), Coat_Weight=.6, Coat_Roughness=.12, Subsurface_Weight=.08, Subsurface_Scale=.05, Normal=g.bump(g.math('ADD', g.math('MULTIPLY', f, .6), g.math('MULTIPLY', ce, .6)), .45, .006 * sc)); V = []
@@ -38,6 +38,7 @@ def build(X, ph=0., grain=True, detail=1.):
     if grain:                                                         # barley grain, larger than the head
         s = Sculpt(); R_ = ((.35, .25, .90), (1, 0, -.3)); c = A(1.10, .0, .42); s.ell(c, (.47, .185, .165), R_, k=.01, mir=False); a = norm(R_[0]); s.tube([c - a * .40 + A(.16, 0, 0), c + A(.175, 0, 0), c + a * .40 + A(.14, 0, 0)], .006, op=RIDGE, amp=-.045, k=.045); s.ell(c - a * .46, (.05, .04, .04), k=.03, mir=False)
         v, fc = s.mesh((.6, -.45, -.2), (1.6, .5, 1.05), .009); v = v + .0035 * np.sin(np.arctan2(v[:, 1], v[:, 0] - 1.1) * 22)[:, None] * norm(v - c); w = G('grain'); p = w.attr('rest', 'Vector'); n = w.noise(w.n('Mapping', 0, None, Vector=p, Scale=(26., 26., 5.)), 1., 6); w.bsdf(Base_Color=w.mix(n, (.42, .22, .06), (.82, .56, .24)), Roughness=.42, Subsurface_Weight=.35, Subsurface_Scale=.10 * sc, Subsurface_Radius=(1., .6, .25), Coat_Weight=.25, Coat_Roughness=.3, Normal=w.bump(n, .4, .012 * sc)); o = pv.mesh('grain', T(v), fc, w.m); pv.attr(o, 'rest', v)
+build = build_
 if __name__ == '__main__':
     import cv2; O = '/tmp/claude-0/s/256761200258/scratchpad/w/'; pv.reset(); pv.studio(); build(np.eye(4), .8); bpy.context.scene.cycles_curves.shape = 'RIBBONS'
     pv.cam((3.2, 3.6, 1.7), (.15, 0, .38), 62, 16); pv.render(O + 'ant.jpg', 900, 480, 20, 5)

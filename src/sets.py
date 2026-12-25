@@ -24,6 +24,7 @@ def fog(c, size, dens, aniso=.4, col=(.8, .86, 1.)):
     bpy.ops.mesh.primitive_cube_add(size=1, location=c); o = bpy.context.object; o.scale = size; g = G('fog'); v = g.t.nodes.new('ShaderNodeVolumePrincipled'); v.inputs['Density'].default_value = dens; v.inputs['Color'].default_value = (*col, 1); v.inputs['Anisotropy'].default_value = aniso; g.t.links.new(v.outputs[0], g.out.inputs['Volume']); o.data.materials.append(g.m); return o
 def look(exp=.55):
     env.look(); s = bpy.context.scene; s.view_settings.exposure = exp; s.cycles.use_light_tree = True; s.cycles.volume_bounces = 0; s.cycles.transparent_max_bounces = 12
+WIDE = [12.9, 420]                     # half-size and resolution of the finely modelled ground
 AIR = [(.030, .045, .078), .10]
 def air(g, b, D):
     d = g.n('CameraData', 2); f = g.math('SUBTRACT', 1., g.math('EXPONENT', g.math('DIVIDE', d, -D))); return g.surf(g.n('MixShader', 0, None, i0=f, i1=b, i2=g.n('Emission', 0, None, Color=AIR[0], Strength=AIR[1])))
@@ -33,7 +34,7 @@ def height(x, y, hills=1., path=None):
     if path is not None: d = np.abs(y - path * np.sin(x * .10)); w = ss((2.6 - d) / 1.4); z = z * (1 - .55 * w * (r < 70)) - .09 * w + .055 * w * R.sn(p * [2.1, 2.9, 1]).reshape(np.shape(x)) + .030 * w * R.sn(p * [6.5, 7.5, 1]).reshape(np.shape(x))
     return z
 def land(hills=1., path=None, wet=.6, flat=None):
-    q = np.concatenate([-np.geomspace(1800, 13, 110), np.linspace(-12.9, 12.9, 420), np.geomspace(13, 1800, 110)]); X, Y = np.meshgrid(q, q, indexing='ij'); Z = height(X, Y, hills, path)
+    w0, n0 = WIDE; q = np.concatenate([-np.geomspace(1800, w0 + .1, 110), np.linspace(-w0, w0, n0), np.geomspace(w0 + .1, 1800, 110)]); X, Y = np.meshgrid(q, q, indexing='ij'); Z = height(X, Y, hills, path)
     if flat: Z = Z * ss((np.hypot(X, Y) - flat) / 5)
     P = np.stack([X, Y, Z], -1); g = G('mud'); p = g.n('NewGeometry', 0); n = g.noise(p, 1.7, 9, .64); n2 = g.noise(p, 11, 8, .68); n3 = g.noise(p, .06, 5); tr = g.attr('path', 'Fac'); c = g.mix(n, (.030, .019, .011), (.105, .066, .038)); c = g.mix(g.ramp(n3, .4, .62), c, (.052, .047, .022)); c = g.mix(tr, c, g.mix(n2, (.016, .011, .008), (.060, .038, .023))); pud = g.math('MULTIPLY', g.ramp(g.math('ADD', n, g.math('MULTIPLY', tr, .16)), .60, .66), wet); c = g.mix(pud, c, (.012, .010, .009)); h = g.math('MULTIPLY', g.math('ADD', g.math('MULTIPLY', n2, .8), g.math('MULTIPLY', g.noise(p, 60, 4), .25)), g.math('SUBTRACT', 1., pud)); b = g.bsdf(False, Base_Color=c, Roughness=g.mix(pud, (.78, .78, .78), (.05, .05, .05)), Normal=g.bump(h, .8, .035), Specular_IOR_Level=.5)
     o = pv.mesh('land', P.reshape(-1, 3), tack.grid_faces(len(q), len(q))[:, ::-1], air(g, b, 420.)); pv.attr(o, 'path', (ss((2.4 - np.abs(Y - path * np.sin(X * .10))) / 1.2) * (np.hypot(X, Y) < 80)).ravel() if path is not None else np.zeros(X.size)); return lambda x, y: height(np.asarray(x, float), np.asarray(y, float), hills, path) * (ss((np.hypot(x, y) - flat) / 5) if flat else 1)

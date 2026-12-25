@@ -8,7 +8,13 @@ POSES = dict(
     Tup=lambda: extras.Pose((0, 0, .150), -.12, .0, .0, lw=(.40, .23, .60), rw=(.40, -.36, .14), la=(.46, .17, .09), ra=(.93, -.17, .10), lk=(.35, .25, 1), rk=(.1, -.2, 1), rt=(.45, -.25, 1), le=(-.4, .8, -.5), re=(-.5, -.8, .1), hl=((.75, -.25, -.55), (.2, -.9, .3)), hr=((1, -.15, -.05), (0, .2, 1)), head=(-.10, -.16, -.02)),
     Tstand=lambda: extras.Pose((0, 0, 1.05), .03, .12, .0, lw=(.16, .37, 1.08), rw=(.26, -.42, 1.12), la=(-.10, .18, .09), ra=(.22, -.17, .09), hr=((.80, -.10, -.35), (.35, .1, .9)), hl=((.35, -.1, -1), (1, 0, .3)), head=(-.06, .05, 0)),
     Tride=lambda: extras.Pose((.02, 0, 1.66), .30, -.02, .03, lw=(.50, .07, 1.86), rw=(.50, -.08, 1.83), la=(.19, .375, .905), ra=(.19, -.375, .905), lk=(1, .55, .25), rk=(1, -.55, .25), lt=(1, .12, -.05), rt=(1, -.12, -.05), le=(-.5, .8, -.5), re=(-.5, -.8, -.5), head=(.30, -.22, .0)))
-def cloak(P, kind, steps=70):
+def moving(kind, t):
+    """wind gain and the inertia felt in the wearer's own frame"""
+    s = np.sin; w = 2 * np.pi / .48; r = min(max(t + 1.2, 0) / .8, 1.)
+    if kind == 'ride': return 1 + .30 * s(3.1 * t) + .18 * s(7.7 * t + 1), A(-3.0 * np.cos(w * t - 1.2), 1.6 * s(w * t / 2), .072 * w * w * np.cos(w * t - .25)) * r
+    if kind == 'stand': return 1 + .65 * s(1.3 * t) + .35 * s(3.7 * t + 1), A(.8 * s(1.1 * t), .5 * s(.9 * t), 0) * r
+    return 1 + 1.2 * s(1.1 * t) + .5 * s(2.9 * t), A(0, 0, .25 * s(2 * t)) * r
+def cloak(P, kind, steps=70, rec=0):
     """a travelling cloak draped by position-based dynamics on the actual body, the ground and (sitting) the wall"""
     import cloth
     s = Sculpt(); extras.torso(s, P, .030)
@@ -21,16 +27,21 @@ def cloak(P, kind, steps=70):
     x = top[None] + D * v[:, None, None] + lat * (a[None] * (wd[:, None] / 2 - .21))[..., None] + bk * .06 * np.minimum(v / .1, 1)[:, None, None]; X = x.reshape(-1, 3).copy(); w = np.ones(nu * nv); w[I[0]] = 0; E, L, cp = [], [], []
     def add(p, q, l, c): E.append(np.c_[p.ravel(), q.ravel()]); L.append(np.broadcast_to(l, p.shape).ravel()); cp.append(np.full(p.size, c))
     hu = (wd / (nu - 1))[:, None]; dv = v[1]; add(I[:, :-1], I[:, 1:], hu, 1e-9); add(I[:-1], I[1:], dv, 1e-9); add(I[:-1, :-1], I[1:, 1:], np.hypot(hu[1:], dv), 5e-7); add(I[1:, :-1], I[:-1, 1:], np.hypot(hu[1:], dv), 5e-7); add(I[:, :-2], I[:, 2:], hu * 2, 2e-5); add(I[:-2], I[2:], dv * 2, 2e-5); E, L, cp = np.concatenate(E), np.concatenate(L).astype(float), np.concatenate(cp); pm = np.random.default_rng(0).permutation(len(E)); E, L, cp = E[pm], L[pm], cp[pm]
-    vel = np.zeros_like(X); g = lambda p: norm(np.stack([eval_pts(p + np.eye(3)[c] * .003, *col) - eval_pts(p, *col) for c in range(3)], 1)); wind = {'sit': A(.0, .3, 0), 'stand': A(-.9, .5, .1), 'ride': A(-5.0, .4, .4)}[kind]; h = 1 / 120.
-    for i in range(steps * 4):
-        G = X.reshape(nv, nu, 3); n = norm(np.cross(np.gradient(G, axis=1), np.gradient(G, axis=0))).reshape(-1, 3); W = wind * (1 + .4 * R.sn(X * 1.6 + [i * .03, 0, 0])[:, None]) + .5 * np.stack([R.sn(X * 2 + k + i * .02) for k in (0, 9, 21)], 1); rv = W - vel; f = n * ((rv * n).sum(1, keepdims=True)) * 2.4 + rv * .15; f[:, 2] -= 9.8; vel = (vel + f * h) * (1 - 1.6 * h); vel *= np.minimum(1, 5 / (np.linalg.norm(vel, axis=1, keepdims=True) + 1e-9)); vel[w == 0] = 0; Y = X + vel * h
+    vel = np.zeros_like(X); g = lambda p: norm(np.stack([eval_pts(p + np.eye(3)[c] * .003, *col) - eval_pts(p, *col) for c in range(3)], 1)); wind = {'sit': A(.0, .3, 0), 'stand': A(-.9, .5, .1), 'ride': A(-5.0, .4, .4)}[kind]; h = 1 / 120.; OUT = []
+    for i in range(steps * 4 + rec * 5):
+        ts = (i - steps * 4) * h; wk, ac = moving(kind, ts) if rec else (1., 0.)
+        G = X.reshape(nv, nu, 3); n = norm(np.cross(np.gradient(G, axis=1), np.gradient(G, axis=0))).reshape(-1, 3); W = wind * wk * (1 + .4 * R.sn(X * 1.6 + [i * .03, 0, 0])[:, None]) + .5 * np.stack([R.sn(X * 2 + k + i * .02) for k in (0, 9, 21)], 1); rv = W - vel; f = n * ((rv * n).sum(1, keepdims=True)) * 2.4 + rv * .15; f[:, 2] -= 9.8; f += ac; vel = (vel + f * h) * (1 - 1.6 * h); vel *= np.minimum(1, 5 / (np.linalg.norm(vel, axis=1, keepdims=True) + 1e-9)); vel[w == 0] = 0; Y = X + vel * h
         for _ in range(3):
             for _ in range(5): cloth.solve(Y, w, E, L, cp, h)
             e = eval_pts(Y, *col); b = np.where((e < .008) & (w > 0))[0]; Y[b] += g(Y[b]) * (.008 - e[b])[:, None] if len(b) else 0; 
             if kind != 'ride': fl = Y[:, 2] < .012; Y[fl, 2] = .012; Y[fl, :2] = X[fl, :2] * .6 + Y[fl, :2] * .4
             if kind == 'sit': Y[:, 0] = np.maximum(Y[:, 0], -.335)
         vel = (Y - X) / h; X = Y
+        if rec and i >= steps * 4 and (i - steps * 4) % 5 == 0: OUT.append(X.astype(np.float32).copy())
+    if rec: return np.array(OUT)
     e = eval_pts(X, *col); print('cloak', kind, 'inside', int((e < -.002).sum())); F = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); U = np.stack([a[None] * wd[:, None] / 2, np.repeat(v[:, None], nu, 1), 0 * x[..., 0]], -1).reshape(-1, 3); return X, F, U, np.minimum(np.repeat(wd / 2, nu) - np.abs(U[:, 0]), Ln - U[:, 1])
+if __name__ == '__main__' and sys.argv[1:2] == ['sim']:
+    k = sys.argv[2]; X = cloak(POSES[k](), {'Tride': 'ride', 'Tstand': 'stand'}.get(k, 'sit'), 70, int(sys.argv[3])); np.save(f'{C}/clk_{k}.npy', X); print(k, X.shape, 'mean step', np.abs(np.diff(X, axis=0)).mean(), 'max', np.abs(np.diff(X, axis=0)).max()); sys.exit()
 if __name__ == '__main__':
     for k in sys.argv[1:] or POSES:
         P = POSES[k](); g = extras.person(P, .0048, seated=k in ('Tsit', 'Tup', 'Tride'), skirt=1.); q = {}
@@ -60,4 +71,5 @@ def add(k, X, gaze=(0., 0.), blink=0., blade=True):
     N.head.data.vertices.foreach_set('co', f(N.lids(N.hw, blink)).astype(np.float32).ravel())
     for o, q in N.hair: o.data.attributes['position'].data.foreach_set('vector', f(N.lids(q, blink) if o.name.startswith('lash') else q).astype(np.float32).ravel())
     for e, c in zip(N.eyes, face.eyes()): Y = norm(np.array([1, gaze[0], gaze[1]])); Xx = norm(np.cross(Y, [0, 0, 1])); Q = np.eye(4); Q[:3, 0] = Xx; Q[:3, 1] = Y; Q[:3, 2] = np.cross(Xx, Y); Q[:3, 3] = R.HF[:3, :3] @ c + R.HF[:3, 3]; e.matrix_world = Matrix(Z @ Q)
-    return T(J('hd'))
+    LAST.update(N=N, k=k, X=X); return T(J('hd'))
+LAST = {}

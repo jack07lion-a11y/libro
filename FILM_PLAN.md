@@ -1,0 +1,12 @@
+# AMIR TEMUR: film ishlab chiqarish rejasi (uzilib qolsa, shu yerdan davom etiladi)
+Foydalanuvchi talabi: 16:9 to'liq ekran (qora chiziqsiz), 2560x1440, 24 k/s, H.264 15 Mbit CBR; har piksel path tracing (Cycles).
+Eng muhimi animatsiya: yerga tegish aniq, go'sht/yol/dum/kiyim/plash/qurol inersiyasi, suv va aks, o't-bulut-olov tirik, har navkar o'zicha,
+yuz mimikasi, barmoqlar, ko'z hissiyoti, lab sinxroni. Imzo (sign.py) har kadrda, k~.75. Oxirida title.py. "Kuch" bir marta (raw/temur_qari 11.3 s dan).
+Savol berilmaydi; foiz, qolgan soat va namunaviy kadrlar yuborib turiladi. To'xtasa: src/run_film.sh qayta ishga tushiriladi.
+
+## Texnik qaror
+- Kadrlar 1280x720 da ~8 spp + OIDN, keyin 2x kattalashtirish + detal; 2736 kadr, ~17-23 soat (4 yadro).
+- `src/film.py`: har sahna = build() + step(t). Harakat t ning funksiyasi (istalgan kadrdan davom ettirsa bo'ladi).
+- Ot: extras.gallop, tezlik v = 2*amp/(S*STRIDE), shuning uchun tuyoq yerda sirg'almaydi; audio/cues.json bilan bir vaqtda.
+- Odamlar: x_*.npz dagi bo'g'imlardan suyak va vazn (LBS), Pose(t) ga o'tkaziladi.
+- Yuz: og'iz choki qirqiladi, jag'/lab/qosh/qovoq maydoni; ovoz to'lqinidan viseme.
