@@ -17,9 +17,9 @@ def lamellar(name, col, lace, metal=1., w=.026, h=.046):
 def mail():
     g = G('mail'); uv = g.attr('uvm', 'Vector'); u, v, _ = g.n('SeparateXYZ', None, None, Vector=uv).outputs; a = g.math('SINE', g.math('MULTIPLY', u, 900.)); b = g.math('SINE', g.math('MULTIPLY', v, 900.)); h = g.math('ABSOLUTE', g.math('MULTIPLY', a, b)); n = g.noise(g.n('TexCoord', 3), 9, 5); g.bsdf(Base_Color=g.mix(g.ramp(h, .1, .5), (.012, .012, .013), g.mix(n, (.13, .125, .12), (.30, .29, .28))), Metallic=.9, Roughness=.36, Normal=g.bump(h, 1., .003)); return g.m
 def horse_mat():
-    g = G('xhorse'); oc = g.n('ObjectInfo', 1); p = g.attr('rest', 'Vector'); n = g.noise(p, 5, 5); c = g.mix(g.ramp(n, .3, .7), g.mix(.35, oc, (0, 0, 0)), oc); c = g.mix(g.attr('dk', 'Fac'), c, (.012, .008, .006)); c = g.mix(g.math('MULTIPLY', g.attr('wh', 'Fac'), g.n('ObjectInfo', 2)), c, (.55, .50, .44)); f = g.noise(g.n('Mapping', 0, None, Vector=p, Scale=(90., 500., 160.)), 1., 3); g.bsdf(Base_Color=c, Roughness=.40, Normal=g.bump(f, .22, .002), Coat_Weight=.35, Coat_Roughness=.22, Sheen_Weight=.15); return g.m
-def flame_mat():
-    g = G('fire_m'); h = g.attr('uvm', 'Vector'); z, r, _ = g.n('SeparateXYZ', None, None, Vector=h).outputs; fw = g.n('LayerWeight', 1, None, Blend=.35); p = g.n('TexCoord', 3); n = g.noise(p, 11, 4, .6, dist=1.2); core = g.math('SUBTRACT', 1., fw); k = g.math('MULTIPLY', g.ramp(core, .25, .8), g.ramp(g.math('ADD', z, g.math('MULTIPLY', n, .5)), 1.25, .55)); c = g.mix(g.ramp(z, .05, .8), (1., .62, .20), (1., .17, .015)); e = g.n('Emission', 0, None, Color=c, Strength=g.math('MULTIPLY', k, 26.)); e.node.name = 'fire'; t = g.n('BsdfTransparent', 0, None); g.surf(g.n('AddShader', 0, None, i0=t, i1=e)); g.m.cycles.emission_sampling = 'NONE'; return g.m
+    g = G('xhorse'); oc = g.n('ObjectInfo', 1); p = g.attr('rest', 'Vector'); n = g.noise(p, 5, 5); c = g.mix(g.ramp(n, .3, .7), g.mix(.35, oc, (0, 0, 0)), oc); c = g.mix(g.attr('dk', 'Fac'), c, (.012, .008, .006)); c = g.mix(g.math('MULTIPLY', g.attr('wh', 'Fac'), g.n('ObjectInfo', 2)), c, (.55, .50, .44)); f = g.noise(g.n('Mapping', 0, None, Vector=p, Scale=(90., 500., 160.)), 1., 3); g.bsdf(Base_Color=c, Roughness=.50, Normal=g.bump(f, .35, .002), Coat_Weight=.14, Coat_Roughness=.35, Sheen_Weight=.2); return g.m
+def flame_mat(st=7.):
+    g = G('fire_m'); h = g.attr('uvm', 'Vector'); z, r, _ = g.n('SeparateXYZ', None, None, Vector=h).outputs; fw = g.n('LayerWeight', 1, None, Blend=.35); p = g.n('TexCoord', 3); n = g.noise(p, 11, 4, .6, dist=1.2); core = g.math('SUBTRACT', 1., fw); k = g.math('MULTIPLY', g.ramp(core, .25, .8), g.ramp(g.math('ADD', z, g.math('MULTIPLY', n, .5)), 1.25, .55)); c = g.mix(g.ramp(z, .05, .8), (1., .62, .20), (1., .17, .015)); e = g.n('Emission', 0, None, Color=c, Strength=g.math('MULTIPLY', g.math('MULTIPLY', k, g.mix(g.ramp(g.noise(g.n('Mapping', 0, None, Vector=p, Scale=(26., 26., 5.)), 1., 4, .6, dist=.6), .38, .62), (.12,) * 3, (1.,) * 3)), st)); e.node.name = 'fire'; t = g.n('BsdfTransparent', 0, None); g.surf(g.n('AddShader', 0, None, i0=t, i1=e)); g.m.cycles.emission_sampling = 'NONE'; return g.m
 def skin_dark():
     g = G('xskin'); p = g.n('TexCoord', 3); b = g.attr('dk', 'Fac'); c = g.mix(g.noise(p, 40, 5), (.22, .10, .055), (.36, .17, .095)); c = g.mix(b, c, (.012, .009, .008)); g.bsdf(Base_Color=c, Roughness=.5, Subsurface_Weight=.12, Subsurface_Scale=.006, Subsurface_Radius=(1., .3, .14), Normal=g.bump(g.noise(p, 260, 4), .4, .0012)); return g.m
 def fur(): g = G('furm'); p = g.n('TexCoord', 3); n = g.noise(p, 160, 5, .7); g.bsdf(Base_Color=g.mix(n, (.012, .008, .005), (.10, .06, .035)), Roughness=.9, Sheen_Weight=.6, Normal=g.bump(n, 1., .008)); return g.m
@@ -28,7 +28,7 @@ COATS = [(.115, .022, .018), (.030, .040, .060), (.055, .045, .030), (.080, .052
 STEEL = [((.36, .35, .34), (.10, .012, .010), 1.), ((.20, .15, .10), (.03, .02, .015), .0), ((.42, .30, .15), (.08, .05, .02), 1.), ((.13, .13, .14), (.12, .02, .015), 1.), ((.12, .055, .03), (.35, .25, .12), 0.)]
 HORSES = [(.17, .062, .026), (.050, .024, .014), (.022, .015, .012), (.27, .14, .060), (.33, .30, .27), (.105, .045, .022), (.20, .105, .05), (.12, .11, .10)]
 def M(k, i=0):
-    f = dict(coat=lambda: mats.fabric(f'xcoat{i}', COATS[i % 10], ('sparse', 'vine')[i % 2], .22 + .03 * (i % 3), .35 * (i % 3 == 0), trim=.0, weave=900., rough=.85, sheen=.25, var=.35), arm=lambda: lamellar(f'lam{i}', *STEEL[i % 5]), mail=mail, fur=fur, wood=wood, flame=flame_mat, skin=skin_dark, horse=horse_mat,
+    f = dict(coat=lambda: mats.fabric(f'xcoat{i}', COATS[i % 10], ('sparse', 'vine')[i % 2], .22 + .03 * (i % 3), .35 * (i % 3 == 0), trim=.0, weave=900., rough=.85, sheen=.25, var=.35), arm=lambda: lamellar(f'lam{i}', *STEEL[i % 5]), mail=mail, fur=fur, wood=wood, flame=flame_mat, blaze=lambda: flame_mat(1.7), skin=skin_dark, horse=horse_mat,
         steel=lambda: mats.metal('xsteel', (.42, .41, .40), .34, 60., .5), brass=lambda: mats.metal('xbrass', (.52, .33, .12), .36, 60., .5), leather=lambda: mats.fabric('xleather', (.060, .028, .014), 'vine', .2, .0, trim=0., leather=True, rough=.55, sheen=.05), hairt=lambda: coat.hair_mat('xhair', .4, .5), banner=lambda: banner_mat(i), cloth=lambda: mats.fabric(f'xsad{i}', COATS[(i * 3 + 2) % 10], 'vine', .16, .8, trim=.02, rough=.85))[k]
     return once((k, i), f)
 def banner_mat(i):
@@ -168,5 +168,13 @@ def mount(i, X, seed, rider=None, **kw):
     """horse in pose i placed by X (z up, facing +x) with its tack and rider"""
     r = np.random.default_rng(seed + 900); X = np.asarray(X, float); s = r.uniform(.94, 1.03); X = X @ np.diag([s, s, s, 1]); c = np.array(HORSES[int(r.integers(8))]) * r.uniform(.8, 1.15); put(('horse', i), horse_body(i), M('horse'), X, c); m = bpy.data.objects.new('mane', mane_mesh(i)); bpy.context.scene.collection.objects.link(m); m.matrix_world = Matrix(X); ci = int(r.integers(10))
     for j, t in enumerate(tackset()): n = t[0]; put(('tack', i, j), tack_mesh(i, j), M('cloth', ci) if n == 'red' else M('brass') if n in ('gld', 'stl', 'stirrup', 'gems') else M('leather'), X)
-    if rider: return soldier(rider, X @ hd_()['P'][i][0], seed, **kw)
+    LAST[:] = [X, i]
+    if rider: d = person_parts(rider); reins(X @ hd_()['P'][i][0], d['J_fl']); return soldier(rider, X @ hd_()['P'][i][0], seed, **kw)
+LAST = []
+def reins(Xr, *hands):
+    """slack leather from both bit rings into the rein hand(s); hands = wrist frames in the rider's space Xr"""
+    X, i = LAST; H = X @ hd_()['P'][i][rig.IX['head']]; q = np.linspace(0, 1, 40); g = tack.Geo(); E = [(Xr @ np.r_[F[:3, :3] @ A(.078, -.030, 0) + F[:3, 3], 1])[:3] for F in hands]
+    for k, s in enumerate((1, -1)): b = (H @ np.r_[globals()['H'].HM[:3, :3] @ A(.500, .056 * s, -.046) + globals()['H'].POLL + [0, .012 * s, -.02], 1])[:3]; e = E[min(k, len(E) - 1)]; C = b + (e - b) * q[:, None]; C[:, 2] -= .09 * np.sin(np.pi * q ** 1.1); C += X[:3, 1] * (s * .165 * np.sin(np.pi * q ** .95) ** .7)[:, None]; g.tube(C, .0065, 8)
+    if len(E) > 1: C = E[0] + (E[1] - E[0]) * q[:, None]; C[:, 2] -= .14 * np.sin(np.pi * q); g.tube(C, .0065, 8)
+    o, _ = g.obj('reins', M('leather')); return o
 def place(x, y, z=0., yaw=0., s=1.): F = np.eye(4); F[:3, :3] = rot('z', yaw) * s; F[:3, 3] = (x, y, z); return F
