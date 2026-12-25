@@ -152,8 +152,20 @@ def tackset():
             f = np.empty(len(o.data.loops), np.int32); o.data.loops.foreach_get('vertex_index', f); uv = np.empty(len(v) * 3, np.float32); o.data.attributes['uvm'].data.foreach_get('vector', uv); td = np.empty(len(v), np.float32); o.data.attributes['trimd'].data.foreach_get('value', td); TK.append((n, v.astype(np.float32), f.reshape(-1, 4) if len(f) % 4 == 0 and len(f) == 4 * len(o.data.polygons) else f.reshape(len(o.data.polygons), -1), W, uv.reshape(-1, 3), td))
         for o in set(bpy.data.objects) - old: bpy.data.objects.remove(o)
     return TK
+KD = {}
+def body(i):
+    if i not in KD:
+        from scipy.spatial import cKDTree
+        Q, f = hd_()['Q'][i], hd_()['f']; n = np.zeros_like(Q); c = np.cross(Q[f[:, 1]] - Q[f[:, 0]], Q[f[:, 2]] - Q[f[:, 0]]); [np.add.at(n, f[:, k], c) for k in range(3)]; KD[i] = cKDTree(Q), Q, n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+    return KD[i]
+def clear(q, i, gap=.001, reach=.03, sel=lambda q: q[:, 0] > .45):
+    """lift neck and head straps that sank into the hide, moving whole cross-sections together"""
+    from scipy.spatial import cKDTree
+    k = np.where(sel(q))[0]
+    if not len(k): return q
+    T, Q, N = body(i); ix = T.query(q[k])[1]; d = ((q[k] - Q[ix]) * N[ix]).sum(1); up = np.where(d > -.22, np.maximum(0, gap - d), 0); nb = cKDTree(q[k]).query(q[k], 24, distance_upper_bound=reach)[1]; up = np.r_[up, 0][nb].max(1); up = np.r_[up, 0][nb]; m = nb < len(k); up = (up * m).sum(1) / m.sum(1); q = q.copy(); q[k] += N[ix] * up[:, None]; return q
 def tack_mesh(i, j):
-    def b(): n, v, f, W, uv, td = tackset()[j]; o = pv.mesh('x', rig.skin(v, W, hd_()['P'][i]), f); pv.attr(o, 'uvm', uv); pv.attr(o, 'trimd', td); pv.attr(o, 'amt', np.ones(len(v))); return o
+    def b(): n, v, f, W, uv, td = tackset()[j]; q = rig.skin(v, W, hd_()['P'][i]); q = clear(q, i) if n != 'red' else q; o = pv.mesh('x', q, f); pv.attr(o, 'uvm', uv); pv.attr(o, 'trimd', td); pv.attr(o, 'amt', np.ones(len(v))); return o
     return b
 def mane_mesh(i):
     """mane, forelock and tail as curves, streaming back at the gallop, hanging when the horse stands"""
@@ -174,7 +186,11 @@ LAST = []
 def reins(Xr, *hands):
     """slack leather from both bit rings into the rein hand(s); hands = wrist frames in the rider's space Xr"""
     X, i = LAST; H = X @ hd_()['P'][i][rig.IX['head']]; q = np.linspace(0, 1, 40); g = tack.Geo(); E = [(Xr @ np.r_[F[:3, :3] @ A(.078, -.030, 0) + F[:3, 3], 1])[:3] for F in hands]
-    for k, s in enumerate((1, -1)): b = (H @ np.r_[globals()['H'].HM[:3, :3] @ A(.500, .056 * s, -.046) + globals()['H'].POLL + [0, .012 * s, -.02], 1])[:3]; e = E[min(k, len(E) - 1)]; C = b + (e - b) * q[:, None]; C[:, 2] -= .09 * np.sin(np.pi * q ** 1.1); C += X[:3, 1] * (s * .165 * np.sin(np.pi * q ** .95) ** .7)[:, None]; g.tube(C, .0065, 8)
+    for k, s in enumerate((1, -1)):
+        b = (H @ np.r_[globals()['H'].HM[:3, :3] @ A(.500, .056 * s, -.046) + globals()['H'].POLL + [0, .012 * s, -.02], 1])[:3]; e = E[min(k, len(E) - 1)]; C = b + (e - b) * q[:, None]; C[:, 2] -= .09 * np.sin(np.pi * q ** 1.1); C += X[:3, 1] * (s * .12 * np.sin(np.pi * q))[:, None]; Xi = np.linalg.inv(X); C = C @ Xi[:3, :3].T + Xi[:3, 3]; T, Q, N = body(i)
+        for _ in range(30):
+            ix = T.query(C)[1]; d = ((C - Q[ix]) * N[ix]).sum(1); w = np.maximum(0, .012 - d) * (d > -.25); w[:2] = 0; C += (N[ix] * [.25, 1, .25] * w[:, None]); C[1:-1] = .5 * C[1:-1] + .25 * (C[2:] + C[:-2])
+        C = C @ X[:3, :3].T + X[:3, 3]; g.tube(C, .0065, 8)
     if len(E) > 1: C = E[0] + (E[1] - E[0]) * q[:, None]; C[:, 2] -= .14 * np.sin(np.pi * q); g.tube(C, .0065, 8)
     o, _ = g.obj('reins', M('leather')); return o
 def place(x, y, z=0., yaw=0., s=1.): F = np.eye(4); F[:3, :3] = rot('z', yaw) * s; F[:3, 3] = (x, y, z); return F
