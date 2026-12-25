@@ -16,3 +16,8 @@ Savol berilmaydi; foiz, qolgan soat va namunaviy kadrlar yuborib turiladi. To'xt
 - To'liq render: `cd src; setsid nohup bash guard.sh &` (tayyor kadrlar o'tkazib yuboriladi). Foiz: `python3 progress.py ../frames`.
 - Harakat tekshiruvi: `python3 motioncheck.py s23`. Chop etish: `python3 print.py ../frames s04 seg/s04.mp4`; bitta kadr: `print.py ../frames s04 still 41 out.jpg`.
 - Oxirida: bosh qism (0-2.5 s, "Rivoyat qilurlarki..."), 29 sahna, title/ (5.8 s dan), listen/5_film_ovozi_toliq.mp3; CBR 15 Mbit. Tugagach soatlik vazifa trig_01XqBurp5pE2kfjkgHeJn9GC o'chiriladi.
+
+## Topshirish (foydalanuvchi buyrug'i)
+- Tayyor film shaxsiy artefakt sahifasida: tepada darhol ochiladigan 360p ko'rish nusxasi, pastda ASL video (2560x1440, 15 Mbit CBR, ~214 MB) uchun bitta "Yuklab olish" tugmasi, 0% dan 100% gacha to'ladi, uzilsa davom etadi.
+- Asl fayl 4 MiB bo'laklarda (bir chaqiruvda 64 MiB gacha, versiya jami 256 MiB gacha). Namuna: 3d-animatsiya-3-versiya skill, assets/page/build_page.py va index.html. Sahifa matni o'zbekcha lotin.
+- Bo'laklar qayta yig'ilganda asl fayl bilan sha256 bir xilligini tekshirish. Foydalanuvchiga savol berilmaydi.
