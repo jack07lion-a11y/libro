@@ -115,7 +115,15 @@ class Rider:
         for g, b, e in ((1, s.bit[0], grip[0]), (-1, s.bit[1], grip[1])):
             a = A(s.h.P[rig.IX['head']], b + [0, .012 * g, -.02]); C = a + (e - a) * q[:, None]; C[:, 2] -= .10 * np.sin(np.pi * q ** 1.1) * (1 + .10 * np.sin(t * 5.23599)); C[:, 1] += g * .10 * np.sin(np.pi * q ** .75); G = tack.Geo(); G.tube(C, .0052, 8); V.append(G.v[0])
         for k in (0, 1): C = grip[k] + (low[k] - grip[k]) * q[:, None] if k == 0 else low[0] + (low[1] - low[0]) * q[:, None] - np.array([-.03, 0, .16]) * np.sin(np.pi * q)[:, None]; G = tack.Geo(); G.tube(C, .0052, 8); V.append(G.v[0])
-        put(s.rein, np.concatenate(V)); X = np.asarray(s.ck.x if cloak is None else cloak, float); put(s.cloak, X); s.yield_tail(X)
+        put(s.rein, np.concatenate(V)); X = np.asarray(s.ck.x if cloak is None else cloak, float); put(s.cloak, X); s.yield_tail(X); s.press(X, put)
+    def press(s, X, put):
+        """the cloak's weight flattens the garment folds beneath it"""
+        G = X.reshape(cloth.NV, cloth.NU, 3); n = norm(np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1))).reshape(-1, 3); k = 40 * cloth.NU + cloth.NU // 2; n = n if n[k] @ np.array([-1, 0, .6]) > 0 else -n; T = cKDTree(X)
+        for o, _, _ in s.parts:
+            if o.name not in ('tunic', 'robe'): continue
+            p = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get('co', p); p = p.reshape(-1, 3).astype(float)
+            for _ in range(2): d, i = T.query(p, distance_upper_bound=.04); ok = np.isfinite(d); i = np.where(ok, i, 0); q = p - X[i]; sd = (q * n[i]).sum(1); lat = np.linalg.norm(q - n[i] * sd[:, None], axis=1); a = np.where(ok & (sd > -.004), 1 - ss((lat - .010) / .008), 0); p -= n[i] * ((sd + .004) * a)[:, None]
+            put(o, p)
     def yield_tail(s, X):
         a = s.h.tail.data.attributes['position']; p = np.empty(len(a.data) * 3, np.float32); a.data.foreach_get('vector', p); p = p.reshape(-1, 3).astype(float); G = X.reshape(cloth.NV, cloth.NU, 3); n = norm(np.cross(np.gradient(G, axis=0), np.gradient(G, axis=1))).reshape(-1, 3); c = X.reshape(cloth.NV, cloth.NU, 3)[40, cloth.NU // 2]; m = n.reshape(cloth.NV, cloth.NU, 3)[40, cloth.NU // 2]; n = n if m @ np.array([-1, 0, .6]) > 0 else -n
         d, i = cKDTree(X).query(p, distance_upper_bound=.10); ok = np.isfinite(d); i = np.where(ok, i, 0); q = p - X[i]; sd = (q * n[i]).sum(1); lat = np.linalg.norm(q - n[i] * sd[:, None], axis=1); m = ok & (sd > -.008) & (lat < .02); s.poke = int((ok & (sd > 0) & (lat < .02)).sum()); p[m] -= n[i][m] * (sd[m] + .008)[:, None]; a.data.foreach_set('vector', p.astype(np.float32).ravel()); s.h.tail.data.update_tag()
