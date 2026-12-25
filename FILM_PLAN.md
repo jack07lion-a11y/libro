@@ -13,6 +13,6 @@ Savol berilmaydi; foiz, qolgan soat va namunaviy kadrlar yuborib turiladi. To'xt
 
 ## Holat (davom ettirish uchun)
 - Harakat: src/film.py (dunyo), scenes.py (rejissura), motion.py, faces.py, antrig.py. Bitta kadr: `python3 render.py s04 1280 8 <papka> 41 42`.
-- To'liq render: `cd src; setsid nohup bash run_film.sh /home/user/libro/frames 0 1 1280 8 &` (tayyor kadrlar o'tkazib yuboriladi). Foiz: `python3 progress.py ../frames`.
+- To'liq render: `cd src; setsid nohup bash guard.sh &` (tayyor kadrlar o'tkazib yuboriladi). Foiz: `python3 progress.py ../frames`.
 - Harakat tekshiruvi: `python3 motioncheck.py s23`. Chop etish: `python3 print.py ../frames s04 seg/s04.mp4`; bitta kadr: `print.py ../frames s04 still 41 out.jpg`.
 - Oxirida: bosh qism (0-2.5 s, "Rivoyat qilurlarki..."), 29 sahna, title/ (5.8 s dan), listen/5_film_ovozi_toliq.mp3; CBR 15 Mbit. Tugagach soatlik vazifa trig_01XqBurp5pE2kfjkgHeJn9GC o'chiriladi.
