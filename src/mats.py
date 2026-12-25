@@ -1,4 +1,4 @@
-import bpy, os
+import bpy, os, numpy as np
 from nodes import G
 C = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'cache')
 GOLD = (.72, .42, .11)
@@ -48,3 +48,28 @@ def silk():
     h = g.math('ADD', g.math('ADD', g.math('MULTIPLY', hg, 1.), g.math('MULTIPLY', m, .9)), g.math('ADD', g.math('MULTIPLY', w, .10), g.math('MULTIPLY', g.noise(um, 26, 5), .5)))
     p = g.bsdf(False, Base_Color=c, Roughness=.46, Metallic=g.math('MULTIPLY', m, .8), Sheen_Weight=.5, Sheen_Roughness=.3, Normal=g.bump(h, .6, .0016), Anisotropic=.3)
     tr = g.n('BsdfTranslucent', 0, None, Color=c); return g.surf(g.n('MixShader', 0, None, i0=.16, i1=p, i2=tr))
+def warboot(name='tboot'):
+    """a worn riding boot over dark wool trousers. sh: metres below the knee along the shin, ca: metres around the leg, rp: rest position"""
+    g = G(name); sh = g.attr('sh', 'Fac'); ca = g.attr('ca', 'Fac'); rp = g.attr('rp', 'Vector'); mt = g.math
+    vec = lambda x, y: g.n('CombineXYZ', 0, None, X=x, Y=y, Z=0.); CUFF = .085; wv = mt('MULTIPLY', mt('SUBTRACT', g.noise(rp, 9, 3), .5), .012); s = mt('ADD', sh, wv); isb = g.ramp(s, CUFF - .0012, CUFF + .0012)
+    band = mt('MULTIPLY', isb, g.ramp(s, CUFF + .046, CUFF + .044)); pat = mt('MULTIPLY', img(g, 'vine', vec(mt('DIVIDE', ca, .062), mt('DIVIDE', mt('SUBTRACT', s, CUFF), .046))), band)
+    line = lambda x, c, w: g.ramp(mt('ABSOLUTE', mt('SUBTRACT', x, c)), w, w * .5); rope = mt('MAXIMUM', line(s, CUFF + .003, .0028), line(s, CUFF + .045, .0022)); dash = g.ramp(g.n('TexWave', 'Fac', None, Vector=vec(mt('ADD', ca, s), 0.), Scale=36.), .35, .5)
+    seam = mt('MULTIPLY', line(mt('ABSOLUTE', ca), .004, .0011), mt('MULTIPLY', isb, dash)); groove = mt('MULTIPLY', line(ca, 0., .0022), isb)
+    # creases: rings that break and wander, deep over the ankle, soft on the calf
+    q = vec(mt('MULTIPLY', ca, 9.), mt('MULTIPLY', s, 46.)); cr = g.noise(q, 1., 5, .55, dist=.8); crease = mt('MULTIPLY', g.ramp(mt('ABSOLUTE', mt('SUBTRACT', cr, .5)), .055, .0), mt('MULTIPLY', isb, g.ramp(s, .10, .34, .45, 1.))); swell = g.noise(q, .45, 2)
+    grain = g.n('TexVoronoi', 0, None, Vector=rp, Scale=330.); pore = g.noise(rp, 900, 2); wear = g.ramp(g.noise(rp, 22, 7, .7), .50, .70); scr = g.ramp(g.noise(g.n('Mapping', 0, None, Vector=rp, Scale=(30, 160, 24), Rotation=(.3, .2, .5)), 3, 4), .66, .74); mud = g.ramp(mt('ADD', g.noise(rp, 13, 8, .72), mt('MULTIPLY', s, .55)), .66, .86)
+    hide = g.mix(g.noise(rp, 7, 4), (.010, .0062, .0040), (.030, .0155, .0085)); hide = g.mix(mt('MULTIPLY', wear, .5), hide, (.070, .038, .020)); hide = g.mix(mt('MULTIPLY', scr, .5), hide, (.10, .062, .036)); hide = g.mix(mt('MULTIPLY', crease, .8), hide, (.004, .0028, .002)); hide = g.mix(band, hide, (.045, .010, .008))
+    metal = mt('MULTIPLY', mt('MAXIMUM', pat, rope), .85); hide = g.mix(metal, hide, GOLD); hide = g.mix(seam, hide, (.24, .17, .09)); hide = g.mix(mt('MULTIPLY', mud, .85), hide, g.mix(g.noise(rp, 60, 4), (.030, .021, .014), (.075, .054, .036)))
+    fold = g.noise(vec(mt('MULTIPLY', ca, 26.), mt('MULTIPLY', s, 7.)), 1., 3, .5, dist=.6); weave = mt('MULTIPLY', g.n('TexWave', 'Fac', None, Vector=vec(ca, 0.), Scale=260.), g.n('TexWave', 'Fac', None, Vector=vec(s, 0.), Scale=260.)); wool = g.mix(g.noise(rp, 40, 5), (.016, .015, .018), (.040, .036, .036)); col = g.mix(isb, wool, hide)
+    H = mt('ADD', mt('MULTIPLY', grain, .10), mt('MULTIPLY', pore, .04)); H = mt('SUBTRACT', H, mt('MULTIPLY', crease, .9)); H = mt('ADD', H, mt('MULTIPLY', swell, 1.6)); H = mt('ADD', H, mt('MULTIPLY', mt('ADD', band, mt('ADD', pat, rope)), .55)); H = mt('SUBTRACT', H, mt('MULTIPLY', groove, .7)); H = mt('ADD', H, mt('MULTIPLY', mt('MULTIPLY', mud, g.noise(rp, 120, 5)), .8)); Hc = mt('ADD', mt('MULTIPLY', fold, 3.2), mt('MULTIPLY', weave, .12)); h = g.n('Mix', 0, None, Factor=isb, A=Hc, B=H)
+    rg = mt('ADD', .30, mt('ADD', mt('MULTIPLY', wear, .16), mt('MULTIPLY', mud, .22))); rg = g.n('Mix', 0, None, Factor=isb, A=.92, B=rg)
+    g.bsdf(Base_Color=col, Metallic=mt('MULTIPLY', metal, isb), Roughness=rg, Normal=g.bump(h, .75, .0028), Coat_Weight=mt('MULTIPLY', isb, .25), Coat_Roughness=.22, Sheen_Weight=g.n('Mix', 0, None, Factor=isb, A=.5, B=0.)); return g.m
+def legcoord(v, J):
+    """(sh, ca) of every boot vertex from the joints of its own leg"""
+    v = np.asarray(v, float); sh = np.zeros(len(v)); ca = np.zeros(len(v)); best = np.full(len(v), 1e9); nz = lambda x: x / np.linalg.norm(x, axis=-1, keepdims=True)
+    for s in 'LR':
+        H, K, A_ = (np.asarray(J(j + s), float) for j in 'HKA')
+        for P0, P1, off in ((H, K, None), (K, A_, 0.)):
+            e = P1 - P0; L = np.linalg.norm(e); e = e / L; t = (v - P0) @ e; tc = np.clip(t, 0, L * (1.4 if off == 0. else 1.)); r = v - P0 - tc[:, None] * e; d = np.linalg.norm(r, axis=1); m = d < best; best[m] = d[m]; sh[m] = (tc if off == 0. else tc - L)[m]
+            back = nz(np.cross(np.cross(e, nz(np.cross(H - K, A_ - K))), e)); fw = nz(np.cross(back, e)); ca[m] = (np.arctan2(r @ back, r @ fw) * .058)[m]
+    return sh, ca
