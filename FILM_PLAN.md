@@ -29,3 +29,6 @@ Har navbat oxirida `bash src/awake.sh` ni run_in_background bilan, timeout 72000
 ## Sayqal (100 % dan keyin, yig'ishdan oldin)
 - s14: qo'l dastani to'liq o'rasin, tirnoqlar ko'rinsin.
 - s29: podshoh terisi biroz silliq (mumdek); teri g'ovagi va ko'proq namuna (spp) bilan qayta chizish; yoqa yonidagi teri bo'lagini tekshirish.
+
+## Foydalanuvchi buyrug'i (26-dekabr): JIM ishlash, limit tejash
+50 % (1338 kadr) bo'lguncha hech narsa yozma, tekshirma. Kuzatuvchi tugasa, faqat `awake.sh 1338` ni qayta yoq. 50 % da bir marta yoz.
