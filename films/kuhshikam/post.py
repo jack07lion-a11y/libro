@@ -80,11 +80,11 @@ def comp(rgb,Z,f,shake=True):
         d=(t-tb-.05)%18
         if d<1.5:
             r=BR(int(tb*10))
-            for i in range(46):
+            for i in range(22):
                 e=r.normal(0,1,3);b=d-.02*r.random();p0=np.array([mx_+e[0]*.45,-2.75,6.6]);v0=np.array([e[1]*.75,-1.3-abs(e[2])*.9,r.uniform(-.2,1.9)]);q=lambda b:p0+v0*b+np.array([0,0,-4.9*b*b])
                 if b<=0 or q(b)[2]<.1: continue
                 a_,b_=project(q(b)),project(q(b+.017));s1,s2=(int((w/2+a_[0]*F)*16),int((h/2-a_[1]*F)*16)),(int((w/2+b_[0]*F)*16),int((h/2-b_[1]*F)*16));X,Y=s1[0]//16,s1[1]//16
-                if 0<=X<w and 0<=Y<h and D[Y,X]>a_[2]-.4: cv2.line(img,s1,s2,(.020,.0035,.003),max(1,int(round(w/1080*r.uniform(1.5,4.5)))),cv2.LINE_AA,4)
+                if 0<=X<w and 0<=Y<h and D[Y,X]>a_[2]-.4: cv2.line(img,s1,s2,(.030,.012,.010),max(1,int(round(w/1080*r.uniform(.8,2.0)))),cv2.LINE_AA,4)
     # lens: bloom, vignette
     lum=np.minimum(img,6.);b=np.maximum(lum-.75,0);k=w/1080
     small=cv2.resize(b,(w//4,h//4),interpolation=cv2.INTER_AREA);bl=.10*cv2.GaussianBlur(small,(0,0),2.2*k)+.07*cv2.GaussianBlur(small,(0,0),8*k)+.05*cv2.GaussianBlur(small,(0,0),28*k);img=img+cv2.resize(bl,(w,h),interpolation=cv2.INTER_LINEAR)

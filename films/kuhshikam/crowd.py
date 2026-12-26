@@ -47,9 +47,11 @@ def runners():
     L=pickle.load(open(S_+'people.pkl','rb'));nper=len(L)-6;q=np.random.default_rng(5);J=[]
     for i in range(5200): hs=i%16==6;k=nper+int(q.integers(6)) if hs else int(q.integers(nper));J.append((k,hs,L[k]['stride']*PS/L[k]['n']))
     with ProcessPoolExecutor(4) as ex: XS=list(ex.map(path,[(1000+i,hs,v) for i,(k,hs,v) in enumerate(J)],chunksize=20))
-    out=[];pos=np.zeros((0,T,2));Vs=np.zeros((0,T),bool);RR=np.zeros(0);vc=np.zeros(T,int);print('paths',sum(x is not None for x in XS),flush=True)
+    out=[];pos=np.zeros((0,T,2));Vs=np.zeros((0,T),bool);nn=0;RR=np.zeros(0);vc=np.zeros(T,int);print('paths',sum(x is not None for x in XS),flush=True)
     for (k,hs,v),X0 in zip(J,XS):
         if X0 is None or len(out)>=340: continue
+        near=bool((X0[vis(X0),1]<-10).any())
+        if near and nn>=9: continue
         rr=.80 if hs else .30;best=None
         for sh in q.permutation(T)[:36]:
             X=np.roll(X0,int(sh),0);V=vis(X);bad=False
@@ -61,7 +63,7 @@ def runners():
             sc=(vc*V).sum()
             if best is None or sc<best[0]: best=(sc,int(sh),X,V)
         if best is None: continue
-        _,sh,X,V=best;pos=np.r_[pos,X[None]];RR=np.r_[RR,rr];vc+=V;d=np.diff(np.r_[X,X[:1]],axis=0);hd=np.arctan2(d[:,0],-d[:,1]);j=(sh-1)%T;hd[j]=hd[(j-1)%T]
+        _,sh,X,V=best;nn+=near;pos=np.r_[pos,X[None]];RR=np.r_[RR,rr];vc+=V;d=np.diff(np.r_[X,X[:1]],axis=0);hd=np.arctan2(d[:,0],-d[:,1]);j=(sh-1)%T;hd[j]=hd[(j-1)%T]
         out.append(dict(k=k,X=X.astype(np.float32),Z=H(X[:,0],X[:,1]).astype(np.float32),h=hd.astype(np.float32),ph=((np.arange(T)-sh)%L[k]['n']).astype(int),s=PS,v=v,sh=sh))
     seen=np.array([vis(o['X'],0) for o in out]);print('people',len(out),'visible at once',seen.sum(0).min(),round(seen.sum(0).mean()),seen.sum(0).max(),'horses',sum(o['k']>=nper for o in out));return out
 def main():
@@ -82,41 +84,43 @@ def main():
             px,py=hx+dx*S[i],hy+dy*S[i];g=float(H(px,py))/PS/sc;Rz=np.eye(4);Rz[:3,:3]=P.rotz(hd);Rz[:3,3]=(px/PS/sc,py/PS/sc,g-z);M={n_:Rz@m for n_,m in M.items()};Ms.append(M);Vb.append(F.skin(M))
         Gm,Fg,Cg=P.dress(F,Ms,700+j,periodic=False,wind=(0,0,0),floor=float(min(H(hx,hy),H(hx+dx,hy+dy)))/PS/sc+.01);q_=MK.pack(F,Vb,Gm,Fg,Cg,sc*PS);q_.update(f0=tf-pre,N=N,kind='fall');clips.append(q_)
     print('fallers',len(clips),flush=True)
-    # ---------------- the ones in the fist
-    RG=pickle.load(open(S_+'rig.pkl','rb'));vict=[]
-    for sd,tg,tb,ks in(('R',act.GR,act.BR,[1,13,10]),('L',act.GL,act.BL,[4,26,14])):
-        gr=int(round(tg*24))+3;bi=int(round(tb*24));HM=RG['hand.'+sd][:,:16].reshape(-1,4,4);HD=RG['head'][:,:16].reshape(-1,4,4)
-        tip=np.mean([RG[f'finger{i}_2.{sd}'][:,19:22] for i in(1,2,3,4)],0);kn=np.mean([RG[f'finger{i}_1.{sd}'][:,16:19] for i in(1,2,3,4)],0);pal=RG['hand.'+sd][:,19:22]
-        spread=RG[f'finger1_1.{sd}'][:,16:19]-RG[f'finger4_1.{sd}'][:,16:19];grip=.55*tip+.45*pal
-        # grip point behind the fingers (palm side): from knuckles towards the back of the body at the grab
-        back=np.array([0,.42,0.]);loc=[]
-        for i,k in enumerate(ks):
-            import mkpeople as MK
-            kd,fat,arm,sc,n,amp=MK.S[k];F=P.human(kd,fat,seed=900+k,arm=arm,h=.0125);v=L[k]['stride']*PS/L[k]['n'];end=bi+(30 if i==0 else 6);st=gr-78;N=end-st;u=(i-1)*.36
-            gi=np.linalg.inv(HM[gr])@np.r_[grip[gr]+spread[gr]*u+back*.55+np.array([0,0,.10]),1];gx=(HM[gr]@gi)[:3];Ms=[];Vb=[];r=np.random.default_rng(k)
-            ang=(1.25 if sd=='R' else -1.25)*(1 if i%2 else -1)+.35*(i-1);dirv=np.array([np.sin(ang),-np.cos(ang)*.30]);dirv/=np.linalg.norm(dirv);hd=np.arctan2(dirv[0],-dirv[1]);cm=np.array([0,0,1.02]);up=np.array([0,0,1.]);vel=np.zeros(3);c_prev=None;swing=np.array([0,0,1.]);sv=np.zeros(3)
-            for j in range(N):
-                f=st+j;fl=f%T
-                if f<gr:
-                    Q=P.runpose(F,(f-gr)/L[k]['n'],amp);M=F.mats(Q);V=F.skin(M);z=V[:,2].min()-.045*max(0,np.sin(4*np.pi*((f-gr)/L[k]['n'])-2.0));x=gx[:2]+dirv*v*(f-gr);G=np.eye(4);G[:3,:3]=P.rotz(hd);G[:3,3]=(x[0]/PS/sc,x[1]/PS/sc,float(H(x[0],x[1]))/PS/sc-z);M={a:G@m for a,m in M.items()}
-                    c_prev=np.array([x[0],x[1],0]);cz=float(H(x[0],x[1]))+(cm[2]-z)*PS*sc;c_prev[2]=cz
-                else:
-                    e=(f-gr);a=min(e/5,1);a=a*a*(3-2*a);c=(HM[fl]@gi)[:3]
-                    # into the mouth : the fist passes them on to the throat
-                    mt=(HD[fl]@np.array([-.95+.42*(i-1),-1.75+.0*i,6.93,1]))[:3];inn=(HD[fl]@np.array([-.85,-.85,6.80,1]))[:3]
-                    b=np.clip((f-(bi-9))/8,0,1);b=b*b*(3-2*b);c=c*(1-b)+mt*b
-                    if f>bi-1: g=np.clip((f-bi+1)/(27 if i==0 else 5),0,1);c=c*(1-g)+(inn+(0,0,-.1))*g
-                    c=c_prev*(1-a)+c*a if e<6 else c;ac=c-c_prev;c_prev=c.copy()
-                    # pendulum: the free ends of the body lag behind the fist
-                    wantv=np.array([.30*np.sin(f*.42+k),.25*np.cos(f*.37+k*2),1.])-ac*3.2
-                    if b>0: d_=(HD[fl][:3,:3]@np.array([.12*(i-1),1.,-.10]));wantv=wantv*(1-b)+d_*b*1.5
-                    sv=.80*sv+.16*(wantv/np.linalg.norm(wantv)-swing);swing=swing+sv;swing/=np.linalg.norm(swing);t0=np.array([np.sin(hd),-np.cos(hd),0]);fw=t0-(t0@swing)*swing
-                    if np.linalg.norm(fw)<.2: fw=np.array([0,0,1.])-swing[2]*swing
-                    fw/=np.linalg.norm(fw);Rm=np.stack([np.cross(-fw,swing)*-1,-fw,swing],1);Rm[:,0]=np.cross(Rm[:,1],Rm[:,2])
-                    Qr=P.runpose(F,(f-gr)/L[k]['n'],amp);Qf=P.flail(F,(f-gr)/21.,k);slerp=lambda A,B,x:(Ro.from_matrix(A)*Ro.from_rotvec((Ro.from_matrix(A).inv()*Ro.from_matrix(B)).as_rotvec()*x)).as_matrix();Q={n_:slerp(Qr.get(n_,np.eye(3)),Qf.get(n_,np.eye(3)),a) for n_ in F.b};M=F.mats(Q);R0=P.rotz(hd);Rm=slerp(R0,Rm,a);G=np.eye(4);G[:3,:3]=Rm;G[:3,3]=c/PS/sc-Rm@cm;M={n_:G@m for n_,m in M.items()}
-                Ms.append(M);Vb.append(F.skin(M))
-            Gm,Fg,Cg=P.dress(F,Ms,800+k,periodic=False,wind=(0,0,0),floor=-1.);q_=MK.pack(F,Vb,Gm,Fg,Cg,sc*PS);q_.update(f0=st,N=N,kind='victim',side=sd);vict.append(q_)
-    print('victims',len(vict),[np.isnan(v['V']).any() for v in vict]);pickle.dump(clips+vict,open(S_+'clips.pkl','wb'))
+    fall=clips;pickle.dump(fall,open(S_+'fall.pkl','wb'))
+def victim(a):
+    sd,tg,tb,i,k=a;L=pickle.load(open(S_+'people.pkl','rb'));RG=pickle.load(open(S_+'rig.pkl','rb'));gr=int(round(tg*24))+3;bi=int(round(tb*24));HD=RG['head'][:,:16].reshape(-1,4,4)
+    import mkpeople as MK
+    kd,fat,arm,sc,n,amp=MK.S[k];F=P.human(kd,fat,seed=900+k,arm=arm,h=.0125);v=L[k]['stride']*PS/L[k]['n'];PV=PS*1.2;XO=[-.15,-.45,.30,.42][i];LONG=i in(0,3);end=bi+([56,0,0,44][i] if LONG else 6);st=gr-78;N=end-st;u=(i-1)*.36
+    # the hole of the closed fist : its axis runs from the little finger to the index finger
+    K=lambda n:RG[n+'.'+sd];hub=np.mean([K(f'finger{m}_1')[:,16:19]*.5+K(f'finger{m}_2')[:,19:22]*.5 for m in(1,2,3,4)],0);ax=K('finger1_1')[:,16:19]-K('finger4_1')[:,16:19];ln=np.linalg.norm(ax,axis=1,keepdims=True);ax=ax/ln;out=hub-K('hand')[:,16:19];out-=(out*ax).sum(1,keepdims=True)*ax;out/=np.linalg.norm(out,axis=1,keepdims=True);sdv=np.cross(ax,out)
+    HX=[1,-1,-1,1][i];SW=[1,-1,1,-1][i];SPL=[-.30,-.32,.42,.45][i];tgt=hub+ax*HX*(ln*.5+[.66,.52,.60,.50][i])+sdv*[-.20,-.20,.30,.30][i]+out*[.05,.0,-.05,-.05][i]
+    gx=tgt[gr].copy();Ms=[];Vb=[];r=np.random.default_rng(k)
+    ang=(1.25 if sd=='R' else -1.25)*(1 if i%2 else -1)+.35*(i-1);dirv=np.array([np.sin(ang),-np.cos(ang)*.30]);dirv/=np.linalg.norm(dirv);hd=np.arctan2(dirv[0],-dirv[1]);cm=np.array([0,0,1.02]);up=np.array([0,0,1.]);vel=np.zeros(3);c_prev=None;swing=np.array([0,0,1.]);sv=np.zeros(3)
+    for j in range(N):
+        f=st+j;fl=f%T
+        if f<gr:
+            Q=P.runpose(F,(f-gr)/L[k]['n'],amp);M=F.mats(Q);V=F.skin(M);z=V[:,2].min()-.045*max(0,np.sin(4*np.pi*((f-gr)/L[k]['n'])-2.0));x=gx[:2]+dirv*v*(f-gr);G=np.eye(4);G[:3,:3]=P.rotz(hd);G[:3,3]=(x[0]/PV/sc,x[1]/PV/sc,float(H(x[0],x[1]))/PV/sc-z);M={a:G@m for a,m in M.items()}
+            c_prev=np.array([x[0],x[1],0]);cz=float(H(x[0],x[1]))+(cm[2]-z)*PV*sc;c_prev[2]=cz
+        else:
+            e=(f-gr);a=min(e/7,1);a=a*a*(3-2*a);c=tgt[fl].copy()
+            # into the mouth : the fist passes them on to the throat
+            mt=(HD[fl]@np.array([-.90+XO,-3.05 if LONG else -2.0,6.53 if LONG else 6.9,1]))[:3];inn=(HD[fl]@np.array([-.85,-.85,6.80,1]))[:3]
+            b=np.clip((f-(bi-9))/8,0,1);b=b*b*(3-2*b);c=c*(1-b)+mt*b
+            if f>bi-1: x=f-bi+1;g=np.clip(x/5,0,1) if not LONG else float(np.interp(x,[0,22,26,34,38,46,50,56] if i==0 else [0,14,18,26,30,38,42,45],[0,.0,.10,.11,.21,.22,.42,.6]));c=c*(1-g)+(inn+(0,0,-.1))*g
+            c=c_prev*(1-a)+c*a if e<8 else c;ac=c-c_prev;c_prev=c.copy()
+            # pendulum: the free ends of the body lag behind the fist
+            wantv=ax[fl]*SW*HX+sdv[fl]*SPL*SW+np.array([.22*np.sin(f*.42+k),.20*np.cos(f*.37+k*2),.12*np.sin(f*.31+k)])-ac*SW*HX*1.6
+            if b>0: d_=(HD[fl][:3,:3]@np.array([-.35*XO,1.,.30 if LONG else -.1]));wantv=wantv*(1-b)+d_*b*1.5
+            sv=.66*sv+.30*(wantv/np.linalg.norm(wantv)-swing);swing=swing+sv;swing/=np.linalg.norm(swing);t0=np.array([np.sin(hd),-np.cos(hd),0]);bb=np.clip((f-(bi-9))/8,0,1) if f>=gr else 0.;t0=t0*(1-bb)+np.array([0,-.15,-1.])*bb;t0/=np.linalg.norm(t0);fw=t0-(t0@swing)*swing
+            if np.linalg.norm(fw)<.2: fw=np.array([0,0,1.])-swing[2]*swing
+            fw/=np.linalg.norm(fw);Rm=np.stack([np.cross(-fw,swing)*-1,-fw,swing],1);Rm[:,0]=np.cross(Rm[:,1],Rm[:,2])
+            Qr=P.runpose(F,(f-gr)/L[k]['n'],amp);Qf=P.flail(F,(f-gr)/21.,k);slerp=lambda A,B,x:(Ro.from_matrix(A)*Ro.from_rotvec((Ro.from_matrix(A).inv()*Ro.from_matrix(B)).as_rotvec()*x)).as_matrix();Q={n_:slerp(Qr.get(n_,np.eye(3)),Qf.get(n_,np.eye(3)),a) for n_ in F.b};M=F.mats(Q);R0=P.rotz(hd);Rm=slerp(R0,Rm,a);G=np.eye(4);G[:3,:3]=Rm;G[:3,3]=c/PV/sc-Rm@cm;M={n_:G@m for n_,m in M.items()}
+        Ms.append(M);Vb.append(F.skin(M))
+    Gm,Fg,Cg=P.dress(F,Ms,800+k,periodic=False,wind=(0,0,0),floor=-1.);q_=MK.pack(F,Vb,Gm,Fg,Cg,sc*PV);q_.update(f0=st,N=N,kind='victim',side=sd);return q_
+VJ=[('R',act.GR,act.BR,i,k) for i,k in enumerate([1,13,10,3])]+[('L',act.GL,act.BL,i,k) for i,k in enumerate([4,26,14,8])]
+def victims():
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(4) as ex: v=list(ex.map(victim,VJ))
+    fall=pickle.load(open(S_+'fall.pkl','rb'));pickle.dump(fall+v,open(S_+'clips.pkl','wb'));print('fall',len(fall),'victims',len(v),[bool(np.isnan(x['V']).any()) for x in v],[(x['f0'],x['N'],np.abs(np.diff(x['V'],axis=0)).max().round(2)) for x in v])
 if __name__=='__main__':
+    if 'vic' in sys.argv: victims()
     if 'run' in sys.argv: pickle.dump(runners(),open(S_+'runners.pkl','wb'))
     if 'clips' in sys.argv: main()

@@ -33,7 +33,7 @@ def build(spp,pct):
     globals()['DROP']=[]
     for me,t,p,v in((hel,act.BR+.10,(-1.5,-2.9,6.5),(-.9,-1.5,.6)),(shd,act.BR+.22,(-.4,-3.0,6.4),(.7,-1.8,.3)),(boo,act.BR+.9,(-1.0,-3.0,6.5),(-.2,-1.2,.2)),(hel,act.BL+.12,(-.2,-3.0,6.5),(.9,-1.6,.6)),(boo,act.BL+.35,(-1.1,-3.0,6.4),(-.5,-1.3,.4))): o=bpy.data.objects.new('drop',me);sc.collection.objects.link(o);DROP.append((o,t,np.array(p),np.array(v)))
     m=np.array(env.MOON);light('SUN',tuple(m*40),(0,0,0),1.7,(.60,.73,1.),.02);light('AREA',(9.5,9,15.5),(0,0,6),5200,(.62,.76,1.),5);light('AREA',(-10,7,12),(0,0,6),1500,(.60,.74,1.),5);light('AREA',(-6,-15,10),(-.5,0,5.),900,(.62,.74,1.),7)
-    fl=light('AREA',(.4,-9.5,.8),(-.4,-1,5.2),420,(1.,.55,.24),3.5);co=bpy.data.collections.new('fill_only');[co.objects.link(o) for o,_,_ in CREA];fl.light_linking.receiver_collection=co;bl=bpy.data.collections.new('fill_block');[bl.objects.link(o) for o,_,_ in CREA];fl.light_linking.blocker_collection=bl
+    fl=light('AREA',(.4,-9.5,.8),(-.4,-1,5.2),420,(1.,.55,.24),3.5);co=bpy.data.collections.new('fill_only');[co.objects.link(o) for o,_,_ in CREA];[co.objects.link(o) for o,c in CL if c['kind']=='victim'];fl.light_linking.receiver_collection=co;bl=bpy.data.collections.new('fill_block');[bl.objects.link(o) for o,_,_ in CREA];fl.light_linking.blocker_collection=bl
     LFIRE=[(light('POINT',p,None,1,(1.,.42,.13),.35),700*k,i) for i,(p,k) in enumerate(env.FIRES)]
     cam(env.CAM,env.TGT,env.HF);r=sc.render;r.resolution_percentage=pct;r.use_motion_blur=not CLAY;r.motion_blur_shutter=.42;vl=sc.view_layers[0];vl.use_pass_z=True;r.film_transparent=False
     try: r.image_settings.media_type='MULTI_LAYER_IMAGE'

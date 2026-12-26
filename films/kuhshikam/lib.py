@@ -55,4 +55,4 @@ def light(t,loc,tgt,e,col,size=1.):
     else: l.shadow_soft_size=size
     return o
 def setup(spp):
-    sc=bpy.context.scene;r=sc.render;r.engine='CYCLES';sc.cycles.samples=spp;sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.03;sc.cycles.use_denoising=True;sc.cycles.max_bounces=5;sc.cycles.diffuse_bounces=2;sc.cycles.glossy_bounces=2;sc.cycles.transparent_max_bounces=12;sc.cycles.sample_clamp_indirect=3;sc.cycles.caustics_reflective=False;sc.cycles.caustics_refractive=False;r.use_persistent_data=True;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';return sc
+    sc=bpy.context.scene;r=sc.render;r.engine='CYCLES';sc.cycles.samples=spp;sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.03;sc.cycles.use_denoising=True;sc.cycles.max_bounces=3;sc.cycles.diffuse_bounces=2;sc.cycles.glossy_bounces=2;sc.cycles.transparent_max_bounces=6;sc.cycles.sample_clamp_indirect=3;sc.cycles.caustics_reflective=False;sc.cycles.caustics_refractive=False;r.use_persistent_data=True;sc.view_settings.view_transform='AgX';sc.view_settings.look='AgX - Medium High Contrast';return sc
