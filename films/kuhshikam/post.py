@@ -44,10 +44,10 @@ def particles(f):
     for i in range(26):      # low mist creeping over the meadow and the river
         k=r.integers(1,3)*(-1 if i%2 else 1);u=(t/18*k+r.random())%1;y=r.uniform(-7.5,16);hw=(y+14.2)*.42+4;L.append((-hw+2*hw*u,y,.25+r.random()*.35,1.5+r.random()*1.8,.13*math.sin(math.pi*u),np.array([.075,.092,.122])*r.uniform(.8,1.2),i%8,r.random()*6))
     d=(t-11.42)%18             # hot breath towards the lens while it stares
-    if d<2.4:
+    if d<1.5:
         for i in range(22):
-            b=d-i*.022
-            if 0<b<1.9: a=r.normal(0,.22);L.append((-.75+a*1.2+.2*b,-3.0-2.6*(1-math.exp(-1.7*b)),6.0-.45*b+r.normal(0,.25),.30+1.05*b,.17*(1-b/1.9)*min(b*8,1),np.array([.12,.12,.125]),i%8,r.random()*6+b))
+            b=d-i*.018
+            if 0<b<1.05: a=r.normal(0,.22);L.append((-.75+a*1.3+.3*b,-3.6-3.2*(1-math.exp(-1.9*b)),5.55-1.5*b+r.normal(0,.2),.28+1.1*b,.15*(1-b/1.05)*min(b*8,1),np.array([.12,.12,.125]),i%8,r.random()*6+b))
     return L
 def project(p): v=np.asarray(p,float)-CAM;z=v@fw;return v@rt/z,v@up/z,z
 def comp(rgb,Z,f,shake=True):
