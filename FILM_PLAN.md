@@ -32,3 +32,6 @@ Har navbat oxirida `bash src/awake.sh` ni run_in_background bilan, timeout 72000
 
 ## Foydalanuvchi buyrug'i (26-dekabr): JIM ishlash, limit tejash
 50 % (1338 kadr) bo'lguncha hech narsa yozma, tekshirma. Kuzatuvchi tugasa, faqat `awake.sh 1338` ni qayta yoq. 50 % da bir marta yoz.
+
+## Holat (26-dek, 15:45)
+s14 (qoʻl) va s29 (teri) tuzatildi, qayta chizilyapti; eskisi frames/old da. Sahifa: src/page/build.py + template.html (sinalgan). Bosib chiqarish: assemble.py print ../frames (fonda, seg/print.log).
