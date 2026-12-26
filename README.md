@@ -27,3 +27,15 @@ python3 post.py ../cache/frames ../cache/graded
 ```
 
 `anim.py` to'xtab qolsa, xuddi shu buyruq tayyor kadrlarni o'tkazib yuborib davom etadi.
+
+## "Amir Temur" filmi (tayyor: 114 s, 2560x1440, 24 kadr/s, 15 Mbit CBR)
+
+Render qilingan 2676 kadr `store/` ichida, oxirgi miks `audio/final.flac`.
+
+```bash
+cd src
+bash run_film.sh ../frames 0 1 1280 8          # path tracing, to'xtasa davom etadi
+python3 assemble.py print ../frames            # har sahnani 2K qilib chiqaradi
+python3 assemble.py film ../seg/Amir_Temur_2K.mp4
+python3 page/build.py film.mp4 preview.mp4 poster.jpg ../seg/page kalit   # yuklab olish sahifasi
+```
