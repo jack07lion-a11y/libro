@@ -28,10 +28,16 @@ def gem(name, col):
     g = G(name); g.bsdf(Base_Color=col, Roughness=.04, IOR=1.76, Transmission_Weight=.55, Coat_Weight=1., Coat_Roughness=.01); return g.m
 def pearl():
     g = G('pearl'); g.bsdf(Base_Color=(.82, .76, .68), Roughness=.18, Coat_Weight=1., Coat_Roughness=.06, Subsurface_Weight=.4, Subsurface_Scale=.003); return g.m
+DEEPSKIN = [0]                      # 1: weathered close-up skin (pores, fine lines, mottling, oily zones)
 def skin():
     g = G('hskin'); r = g.attr('rest', 'Vector'); c = g.attr('col', 'Vector'); v = g.n('TexVoronoi', 0, None, Vector=r, Scale=620.); n = g.noise(r, 240, 5); m = g.noise(r, 60, 5, .65); big = g.noise(r, 900, 2)
     c = g.mix(g.math('MULTIPLY', g.ramp(m, .45, .75), .22), c, (.34, .105, .06)); c = g.mix(g.math('MULTIPLY', g.ramp(n, .62, .74), .22), c, (.16, .06, .03))
     h = g.math('ADD', g.math('MULTIPLY', g.ramp(v, 0., .55), .7), g.math('ADD', g.math('MULTIPLY', n, .8), g.math('MULTIPLY', big, .3)))
+    if DEEPSKIN[0]:
+        mt = g.math; blot = g.noise(r, 34, 6, .7); fine = g.noise(r, 170, 4, .6); pr = g.ramp(g.n('TexVoronoi', 0, None, Vector=r, Scale=330.), .0, .42); ln = g.noise(g.n('Mapping', 0, None, Vector=r, Scale=(90, 60, 420)), 1., 4, .6); ln = g.ramp(mt('ABSOLUTE', mt('SUBTRACT', ln, .5)), .0, .05)
+        c = g.mix(mt('MULTIPLY', g.ramp(blot, .46, .66), .42), c, (.40, .115, .065)); c = g.mix(mt('MULTIPLY', g.ramp(blot, .50, .34), .38), c, (.20, .090, .050)); c = g.mix(mt('MULTIPLY', g.ramp(g.noise(r, 120, 3), .64, .72), .40), c, (.13, .050, .026)); c = g.mix(mt('MULTIPLY', mt('SUBTRACT', 1., pr), .30), c, (.17, .065, .035))
+        h = mt('ADD', mt('MULTIPLY', pr, .55), mt('ADD', mt('MULTIPLY', fine, 1.3), mt('MULTIPLY', ln, .10))); rg = mt('ADD', mt('ADD', g.attr('rgh', 'Fac'), -.10), mt('ADD', mt('MULTIPLY', blot, .22), mt('MULTIPLY', fine, .16)))
+        g.bsdf(Base_Color=c, Roughness=rg, Subsurface_Weight=.16, Subsurface_Radius=(1., .30, .14), Subsurface_Scale=.005, Normal=g.bump(h, .52, .0009), Coat_Weight=.10, Coat_Roughness=.32); return g.m
     g.bsdf(Base_Color=c, Roughness=g.math('ADD', g.attr('rgh', 'Fac'), g.math('MULTIPLY', m, .14)), Subsurface_Weight=.22, Subsurface_Radius=(1., .30, .14), Subsurface_Scale=.007, Normal=g.bump(h, .38, .00055), Coat_Weight=.06, Coat_Roughness=.35); return g.m
 def eye():
     g = G('reye'); l = g.attr('loc', 'Vector'); x, y, z = g.n('SeparateXYZ', None, None, Vector=l).outputs; q = g.math('SQRT', g.math('ADD', g.math('POWER', x, 2), g.math('POWER', z, 2))); ang = g.math('ARCTAN2', x, z)

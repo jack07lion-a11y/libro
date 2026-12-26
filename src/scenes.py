@@ -1,6 +1,6 @@
 """Direction: what happens in every shot, second by second, and how the camera moves. W is the world built by film.py."""
 import numpy as np, bpy, json, os
-import film as F_, motion as mo, sets, faces, tack, army, anim, rig, face, board
+import film as F_, motion as mo, sets, faces, tack, army, anim, rig, face, board, mats
 from motion import A, TAU, ss, rot, about, sn1, mat, putv, tr, norm
 V = mo.SPEED
 P = army.place
@@ -85,7 +85,7 @@ def pain(t, a=1.): return dict(frown=.55 * a + .20 * a * sn1(.9 * t, 2), brow=.3
 def s12(W): shades(W); W.hero.mood = pain; rig_cam(W, (4.3, 2.2, .85), (.45, -.45, .98), 24, (.3, 0, .8), move=lambda t: (-.10 * t, -.10 * t, .02 * t)); onface(W, None)
 def s13(W): shades(W, .9, .55); W.hero.mood = pain; W.hero.gaze = lambda t: (-.25 + .55 * bump(t, 1.2, 2.4, .12), -.05 + .1 * bump(t, 1.2, 2.4, .12)); rig_cam(W, (2.9, 1.75, .74), (.05, -.02, .66), 46, (.05, .1, .85), move=lambda t: (-.11 * t, -.07 * t, 0)); onface(W, 4)
 def s14(W):
-    h = W.hero; old = h.act
+    W.wrap = 1; h = W.hero; old = h.act
     def grip(h, t): F, p, hd = old(h, t); g = bump(t, .5, 1.5, .25) + .8 * bump(t, 2.6, 3.9, .3); return F, dict(p, grip=.35 + .65 * g, wr=p['wr'] + g * A(0, 0, .012) + .0016 * g * A(np.sin(61 * t), np.sin(53 * t), np.sin(67 * t))), hd
     h.act = grip; W.hero.mood = pain; k = lambda t: ss(t / W.T); rig_cam(W, (1.12, -1.22, .36), (.44, -.34, .27), 44, (.42, -.38, .16), move=lambda t: A(-.10, .06, .10) * k(t), aim=lambda t: A(-.06, 0, .07) * (k(t) - .35))
 def s15(W): W.hero.mood = lambda t: faces.merge(pain(t, 1 - .75 * ss((t - 3.1) / .5)), dict(brow=.45 * ss((t - 3.2) / .5), **{'raise': .5 * ss((t - 3.25) / .4)})); W.hero.gaze = lambda t: (-.12 + .30 * ss((t - 3.15) / .12), -.28 + .30 * ss((t - 3.15) / .12) + .08 * ss((t - 3.7) / .2)); rig_cam(W, (1.36, .66, .93), (-.10, .05, .875), 82, (-.02, .05, .90), move=lambda t: (-.012 * t, 0, 0)); onface(W, 4)
@@ -175,5 +175,5 @@ def s28_pre(W):
         o['legs'] = L; return mo.solve(o)[1] if w < 1 else o
     W.kstate = st; W.kx = lambda t: WS * (tau(t) - 1.25)
 def s28(W): W.king.prm = lambda t: dict(frown=.3, squint=.25); a = lambda t: .30 * (t / W.T - .5); W.salute = lambda t: 0.; c = A(.2, 0, 0); R0 = A(3.7, 3.6, .34); rig_cam(W, R0 + c, (.2, 0, 1.72), 28, (.2, 0, 2), move=lambda t: rot('z', a(t)) @ R0 - R0, aim=lambda t: (W.kx(t) * .6, 0, 0), foc=lambda t: (W.kx(t), 0, 0))
-def s29_pre(W): pre(0, 0, 9)(W); sets.RAIN[0] = .0; W.kstate = lambda t: kstand(t + 2.0, -.03 + .22 * ss((t - .1) / .7) - .17); W.kx = lambda t: 0.
-def s29(W): v = F_.Voice('s29_temur_qari', "Kuch... adolatdadir."); W.king.prm = lambda t: faces.merge(v(t), dict(frown=.45 - .2 * ss((t - 2.4) / 1), squint=.30 + .06 * sn1(t), press=.3 * ss((t - 2.6) / .5))); rig_cam(W, (1.45, 1.70, 2.33), (.02, 0, 2.385), 88, (.08, .05, 2.4), move=lambda t: A(-.032, -.038, 0) * t); onface(W, 4.5)
+def s29_pre(W): pre(0, 0, 9)(W); mats.DEEPSKIN[0] = 1; sets.RAIN[0] = .0; W.kstate = lambda t: kstand(t + 2.0, -.03 + .22 * ss((t - .1) / .7) - .17); W.kx = lambda t: 0.
+def s29(W): r = W.king.r; q = r.headv[:, 2]; r.hw = r.hw.copy(); r.hw[:, 0] -= .035 * ss((-.128 - q) / .022); v = F_.Voice('s29_temur_qari', "Kuch... adolatdadir."); W.king.prm = lambda t: faces.merge(v(t), dict(frown=.45 - .2 * ss((t - 2.4) / 1), squint=.30 + .06 * sn1(t), press=.3 * ss((t - 2.6) / .5))); rig_cam(W, (1.45, 1.70, 2.33), (.02, 0, 2.385), 88, (.08, .05, 2.4), move=lambda t: A(-.032, -.038, 0) * t); onface(W, 4.5)

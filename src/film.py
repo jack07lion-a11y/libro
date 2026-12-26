@@ -197,9 +197,13 @@ class Hero:
 def clw(s):
     if getattr(s, '_cw', None) is None: W_ = np.zeros((s.d['cl_v'].shape[0], len(mo.BN)), np.float32); z = tr(s.R.Mi, s.d['cl_v'].astype(float))[:, 2]; w = ss((z - 1.35) / .6) if s.k != 'Tride' else 1 + 0 * z; W_[:, 1] = w; W_[:, 0] = 1 - w; s._cw = W_
     return s._cw
+def wrap(d):
+    """close-up: every finger lies on the hilt and its last joint carries on round it"""
+    r = np.hypot(d[:, 0], d[:, 1]); th = np.arctan2(d[:, 1], d[:, 0]); ri = np.interp(d[:, 2], [-.038, -.012, .012, .038], [.014, .020, .026, .032]); fg = (r > ri * .82) * (th > -1.75) * (th < 1.6)
+    u = fg * ss((1.1 - th) / 1.5); r2 = r - u * (ri - .0145); th2 = np.where(th < .1, .1 + (th - .1) * (1 + .95 * fg), th); o = d.copy(); o[:, 0] = r2 * np.cos(th2); o[:, 1] = r2 * np.sin(th2); return o
 def v0grip(s, v, q, B, g):
     """fingers of the right hand close round the hilt"""
-    F = s.R.J['fr']; l = (v - F[:3, 3]) @ F[:3, :3]; c = A(.078, -.030, 0); m = ss((l[:, 0] - .055) / .03) * (np.linalg.norm(v - F[:3, 3], axis=1) < .25) * (np.linalg.norm(v - s.R.J['WL'], axis=1) > .14); d = l - c; k = 1 - .10 * g * m[:, None] * A(1, 1, 0); l2 = c + d * k; l2[:, 2] += .003 * g * m * np.sin(9 * l[:, 2] * 30); w = (l2 @ F[:3, :3].T + F[:3, 3]).astype(np.float32); M = B[mo.BI['haR']]; o = tr(M, w); return np.where(m[:, None] > 0, o, q)
+    F = s.R.J['fr']; l = (v - F[:3, 3]) @ F[:3, :3]; c = A(.078, -.030, 0); m = ss((l[:, 0] - .055) / .03) * (np.linalg.norm(v - F[:3, 3], axis=1) < .25) * (np.linalg.norm(v - s.R.J['WL'], axis=1) > .14); d = l - c; d = wrap(d) if getattr(W, 'wrap', 0) else d; k = 1 - .10 * g * m[:, None] * A(1, 1, 0); l2 = c + d * k; l2[:, 2] += .003 * g * m * np.sin(9 * l[:, 2] * 30); w = (l2 @ F[:3, :3].T + F[:3, 3]).astype(np.float32); M = B[mo.BI['haR']]; o = tr(M, w); return np.where(m[:, None] > 0, o, q)
 def sacc(t, s):
     """tiny jumps of a living gaze: hold, dart, hold"""
     i = np.floor(t * 2.3 + s * .37); r = lambda n: np.modf(np.sin(n * 127.1 + s * 311.7) * 43758.5453)[0] % 1. * 2 - 1; u = ss(((t * 2.3 + s * .37) - i) / .10); return r(i - 1) * (1 - u) + r(i) * u
