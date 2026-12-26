@@ -50,6 +50,11 @@ def particles(f):
             if 0<b<1.05: a=r.normal(0,.22);L.append((-.75+a*1.3+.3*b,-3.6-3.2*(1-math.exp(-1.9*b)),5.55-1.5*b+r.normal(0,.2),.28+1.1*b,.15*(1-b/1.05)*min(b*8,1),np.array([.12,.12,.125]),i%8,r.random()*6+b))
     return L
 def project(p): v=np.asarray(p,float)-CAM;z=v@fw;return v@rt/z,v@up/z,z
+def camM(f,w,h):
+    """2D camera motion : handheld drift, slam shake, slow push during the stare"""
+    t=f/24;k=w/1080
+    s0=act.shake(t);w0=2*math.pi*f/432;tx=(5.5*math.sin(2*w0)+3*math.sin(5*w0+1)+1.2*math.sin(17*w0)+15*s0)*k;ty=(4*math.sin(3*w0+.6)+2*math.sin(7*w0)+1.*math.sin(19*w0+2)+24*act.shake(t-.012))*k;push=1.032+.022*math.exp(-(((t-10.9+9)%18-9)/1.25)**2)+.004*s0;ro=.12*math.sin(2*w0+.5)+.35*s0
+    M=cv2.getRotationMatrix2D((w/2-0.04*w,h*.40),ro,push);M[0,2]+=tx;M[1,2]+=ty;return M
 def comp(rgb,Z,f,shake=True):
     Z=cv2.medianBlur(cv2.medianBlur(Z,5),5)
     h,w=Z.shape;F=w/2/math.tan(math.radians(HF/2));t=f/24;v,u=np.mgrid[0:h,0:w].astype(np.float32);dx=(u-w/2)/F;dy=-(v-h/2)/F;ln=np.sqrt(1+dx*dx+dy*dy);D=Z;hgt=CAM[2]+(D*(fw[2]+dx*rt[2]+dy*up[2]))        # Z is planar depth
@@ -91,8 +96,7 @@ def comp(rgb,Z,f,shake=True):
     img*=(1-.42*np.clip(((dx/.424)**2*.55+(dy/.754)**2*.75),0,1.4)**1.5)[...,None];img*=EXPO
     img=np.ascontiguousarray(np.maximum(img,0),np.float32);PR.applyRGB(img);img=np.clip(img,0,1)
     if shake:
-        s0=act.shake(t);w0=2*math.pi*f/432;tx=(5.5*math.sin(2*w0)+3*math.sin(5*w0+1)+1.2*math.sin(17*w0)+15*s0)*k;ty=(4*math.sin(3*w0+.6)+2*math.sin(7*w0)+1.*math.sin(19*w0+2)+24*act.shake(t-.012))*k;push=1.032+.022*math.exp(-(((t-10.9+9)%18-9)/1.25)**2)+.004*s0;ro=.12*math.sin(2*w0+.5)+.35*s0
-        M=cv2.getRotationMatrix2D((w/2-0.04*w,h*.40),ro,push);M[0,2]+=tx;M[1,2]+=ty;img=cv2.warpAffine(img,M,(w,h),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT);img=np.clip(img,0,1)
+        M=camM(f,w,h);img=cv2.warpAffine(img,M,(w,h),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT);img=np.clip(img,0,1)
     if w>=1000: img=np.clip(img+.35*(img-cv2.GaussianBlur(img,(0,0),1.1)),0,1)
     g=BR(9000+f).normal(0,1,(h,w)).astype(np.float32);g=cv2.GaussianBlur(g,(0,0),.7*k+.01)*1.5;img=img+(.011*g*(1-.5*img.mean(2)))[...,None];return np.clip(img*255+.5,0,255).astype(np.uint8)
 EXPO=1.9
