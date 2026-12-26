@@ -39,3 +39,6 @@ python3 assemble.py print ../frames            # har sahnani 2K qilib chiqaradi
 python3 assemble.py film ../seg/Amir_Temur_2K.mp4
 python3 page/build.py film.mp4 preview.mp4 poster.jpg ../seg/page kalit   # yuklab olish sahifasi
 ```
+
+## Kutubxona va xotira
+`CLAUDE.md` (yangi sessiya uchun), `docs/TEMUR.md` (film pasporti), `docs/KUTUBXONA.md` (3D modellar), `library/` (modellarning o'zi).
