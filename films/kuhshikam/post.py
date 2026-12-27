@@ -57,11 +57,13 @@ def camM(f,w,h):
     M=cv2.getRotationMatrix2D((w/2-0.04*w,h*.40),ro,push);M[0,2]+=tx;M[1,2]+=ty;return M
 def comp(rgb,Z,f,shake=True):
     Z=cv2.medianBlur(cv2.medianBlur(Z,5),5)
+    # moving, blurred people : their depth edge is hard and too wide, which left a dark saw-tooth rim against the dust
+    kz=max(3,int(round(Z.shape[1]/1080*5))|1);ZD=cv2.dilate(Z,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(kz,kz)));near=(Z<24)&(ZD<400)&(ZD>Z*1.12);Z=np.where(near,ZD,Z);ed=cv2.GaussianBlur(cv2.dilate(near.astype(np.float32),np.ones((5,5))),(0,0),1.5)[...,None]
     h,w=Z.shape;F=w/2/math.tan(math.radians(HF/2));t=f/24;v,u=np.mgrid[0:h,0:w].astype(np.float32);dx=(u-w/2)/F;dy=-(v-h/2)/F;ln=np.sqrt(1+dx*dx+dy*dy);D=Z;hgt=CAM[2]+(D*(fw[2]+dx*rt[2]+dy*up[2]))        # Z is planar depth
     # aerial perspective + valley fog, thicker low down, drifting with a period of the loop
     s=(f%432)/432;px=((np.arctan2(dx,1)*260+w)%512).astype(np.float32);sample=lambda N,ax,ay,sc:cv2.remap(N,((dx*sc*512+ax*512)%512).astype(np.float32),((dy*sc*512*1.8+ay*512)%512).astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_WRAP)
     n=.55*sample(N1,s,.1,1.)+.45*sample(N2,-s*1.,.5+0*s,1.);dist=np.minimum(D,700.);hh=np.clip(hgt,-1,200)
-    od=np.maximum(dist-10,0)*.0052+np.maximum(dist-15,0)*.021*np.exp(-hh/7.)*(.35+1.3*n);od=np.where(D>5e3,.0,od);A=1-np.exp(-od);A=cv2.GaussianBlur(np.minimum(A,.93).astype(np.float32),(0,0),.9)
+    od=np.maximum(dist-10,0)*.0052+np.maximum(dist-15,0)*.021*np.exp(-hh/7.)*(.35+1.3*n);od=np.where(D>5e3,.0,od);A=1-np.exp(-od);A=np.minimum(A,.93).astype(np.float32);A=cv2.GaussianBlur(A,(0,0),.9)*(1-ed[...,0])+cv2.GaussianBlur(A,(0,0),2.2)*ed[...,0]
     moon=np.array([.262,.80,.80]);mx,my,_=project(CAM+moon*100);g=np.exp(-((dx-mx)**2+(dy-my)**2)/.18);fog=np.array([.030,.041,.060])[None,None]*(1+1.9*g[...,None])*(.85+.4*n[...,None])
     wl=np.exp(-((dx-.30)**2/.02+(dy+.18)**2/.03))+.6*np.exp(-((dx+.33)**2/.012+(dy+.17)**2/.02));fog=fog+wl[...,None]*np.array([.060,.022,.006]);img=rgb*(1-A[...,None])+fog*A[...,None]
     hor=np.where(D>5e3,np.exp(-np.maximum(dy+.02,0)*4.2)*.55*(.6+.8*n),0)[...,None];img=img*(1-hor)+fog*1.15*hor
@@ -70,7 +72,7 @@ def comp(rgb,Z,f,shake=True):
         if z<1.: continue
         R=p[3]/z*F;cx,cy=w/2+x*F,h/2-y*F;x0,x1,y0,y1=int(max(cx-R,0)),int(min(cx+R,w)),int(max(cy-R,0)),int(min(cy+R,h))
         if x1-x0<2 or y1-y0<2: continue
-        c,s_=math.cos(p[7]),math.sin(p[7]);M=np.array([[c,-s_,0],[s_,c,0]],np.float32)*(R/64);M[:,2]=(cx-x0-(M[0,0]+M[0,1])*64,cy-y0-(M[1,0]+M[1,1])*64);a=cv2.warpAffine(PUFF[p[6]],M,(x1-x0,y1-y0),flags=cv2.INTER_LINEAR);a=a*p[4]*np.clip((D[y0:y1,x0:x1]-z)/(p[3]*.8)+.5,0,1)*min(max(z-1.5,0)/2,1);img[y0:y1,x0:x1]=img[y0:y1,x0:x1]*(1-a[...,None])+p[5]*a[...,None]
+        c,s_=math.cos(p[7]),math.sin(p[7]);M=np.array([[c,-s_,0],[s_,c,0]],np.float32)*(R/64);M[:,2]=(cx-x0-(M[0,0]+M[0,1])*64,cy-y0-(M[1,0]+M[1,1])*64);a=cv2.warpAffine(PUFF[p[6]],M,(x1-x0,y1-y0),flags=cv2.INTER_LINEAR);q=np.clip((D[y0:y1,x0:x1]-z)/(p[3]*.8)+.5,0,1).astype(np.float32);qe=ed[y0:y1,x0:x1,0];q=q*(1-qe)+cv2.GaussianBlur(q,(0,0),2.2)*qe;a=a*p[4]*q*min(max(z-1.5,0)/2,1);img[y0:y1,x0:x1]=img[y0:y1,x0:x1]*(1-a[...,None])+p[5]*a[...,None]
     # embers
     r=BR(3);em=np.zeros_like(img)
     for i in range(230):
