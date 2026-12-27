@@ -60,14 +60,14 @@ class Film:
         [calib(a) for a in (s.J, s.C) if a]; getattr(s, 'setup' + k)()
     # A: Jason on the path looks for his cat and calls
     def setupA(s):
-        s.cam = camera((.35, -5.6, .92), (.02, 0, .80), 78, 5.4, 3.2); s.turn = tr((0, -24), (.35, -26), (.75, -22), (1.15, 20), (1.6, 27), (2.1, 25), (2.7, 24)); s.lag = spring(lambda t: float(s.turn(t)), 60, 11)
+        s.cam = camera((.35, -5.6, .94), (.02, 0, .835), 92, 5.4, 3.2); s.turn = tr((0, -24), (.35, -26), (.75, -22), (1.15, 20), (1.6, 27), (2.1, 25), (2.7, 24)); s.lag = spring(lambda t: float(s.turn(t)), 60, 11)
     def poseA(s, t):
         J = s.J; h = float(s.turn(t)); b = float(s.lag(t)); up = float(tr((0, 0), (.1, .1), (.26, 1), (.80, 1), (1.12, .45), (1.4, 1), (2.2, 1), (2.7, .9))(t)); call = float(tr((0, 0), (.20, 1), (.75, .6), (1.15, .1), (1.42, 1.15), (2.0, .9), (2.7, .2))(t))
         J.place((0, 0, 0), b * .35); J.rot('hips', 0, 1.5 * np.sin(t * 2.2)); J.rot('spine', 3 * call); J.rot('chest', 4 * call, 0, b * .25); J.rot('head', -4 + 5 * call + 1.5 * np.sin(t * 5), 5 * np.sin(h / 25), h * .55)
         s.weight(J, t); bpy.context.view_layer.update(); M = J.arm.matrix_world @ J.arm.pose.bones['head'].matrix @ J.arm.data.bones['head'].matrix_local.inverted()
         for sd, g in (('.L', 1), ('.R', -1)): dn = J.root.matrix_world @ Vector((g * .27, -.05, .35)); m = M @ Vector((g * .235, -.335, .775)); J.hand(sd, dn.lerp(m, up), J.root.matrix_world @ Vector((g * .75, .05, .20)))
         for sd, g in (('.L', 1), ('.R', -1)): J.rot('hand' + sd, -20 * up, g * 25 * up, g * 20 * up)
-        w = merge(say(t, .20, .65), say(t, 1.45, .56), dict(browInnerUp=.75, browOuterUp=.15, mouthFrown=.55 * (1 - .5 * call), eyeWide=.25 * call, eyeBlink=blink(t, .98, 2.42)), look(h / 27 * .9, .05)); w['mouthSmile'] = -.45; J.face(**w)
+        w = merge(say(t, .20, .65), say(t, 1.45, .56), dict(browInnerUp=.75, browOuterUp=.15, mouthFrown=1.25 * (1 - .72 * min(call, 1)), eyeWide=.25 * call, eyeBlink=blink(t, .98, 2.42)), look(h / 27 * .9, .05)); w['mouthSmile'] = -.5; J.face(**w)
     def weight(s, J, t): pass
     # B: ears, then the head pop out of the grass
     def setupB(s):
@@ -90,14 +90,14 @@ class Film:
     def poseC(s, t):
         t = t - SHOTS['C'][0] / FPS; J = s.J; p = float(s.pop(t)); o = float(np.clip(p, 0, 1.3)); hd = float(tr((0, 22), (.12, 20), (.34, -16), (1.7, -14))(t)); sq = float(np.clip(-p, -1.2, 1)); J.place((0, 0, .030 * max(p, 0) * abs(np.sin(t * 9)) * (t > .62)), -10, 0, 0, (1 + .035 * sq, 1 + .035 * sq, 1 - .045 * sq)); J.rot('spine', -5 * p); J.rot('chest', -5 * p, 0, 0); J.rot('head', -3 - 5 * o + 7 * max(-p, 0), 6 * np.sin(t * 7) * o * .6, hd); up = o
         for sd, g in (('.L', 1), ('.R', -1)): J.hand(sd, J.root.matrix_world @ Vector((g * .27, -.05, .35)).lerp(Vector((g * (.36), -.20, .60 + .02 * np.sin(t * 12 + g))), up), J.root.matrix_world @ Vector((g * .6, .25, .15))); J.rot('hand' + sd, 0, -g * 30 * up, 0)
-        gasp = float(tr((0, 0), (.22, 0), (.42, .75), (.62, .5), (.70, 0), (2, 0))(t)); J.face(**merge(say(t, .74, .66), dict(jawOpen=gasp * .6 + .55 * float(sm(1.40, 1.6, t)), mouthFunnel=gasp * .5, mouthSmile=1.0 * o, browOuterUp=.65 * abs(np.clip(p, -1, 1)) + .1, browInnerUp=.85 * float(sm(.2, .4, t)), eyeWide=.8 * float(sm(.25, .4, t)) * (1 - .6 * o), cheekSquint=.4 * o, eyeBlink=blink(t, .16)), look(-.6 * float(sm(.2, .35, t)), 0)))
+        gasp = float(tr((0, 0), (.22, 0), (.42, .75), (.62, .5), (.70, 0), (2, 0))(t)); J.face(**merge(say(t, .74, .66), dict(jawOpen=gasp * .7 + .55 * float(sm(1.40, 1.6, t)), mouthFunnel=gasp * .9, mouthSmile=1.0 * o - .5 * (1 - min(o, 1)), mouthFrown=1.1 * (1 - min(o, 1)) * (1 - min(1.25 * gasp, 1)), browOuterUp=.65 * abs(np.clip(p, -1, 1)) + .1, browInnerUp=.85 * float(sm(.2, .4, t)), eyeWide=.8 * float(sm(.25, .4, t)) * (1 - .6 * o), cheekSquint=.4 * o, eyeBlink=blink(t, .16)), look(-.6 * float(sm(.2, .35, t)), 0)))
     # D: the leap and the hug
     def setupD(s):
         s.cam = camera((-.30, -5.2, .86), (-.12, 0, .74), 80, 5.0, 3.2); s.hit = .50; h = s.hit; s.rock = spring(lambda t: float(np.interp(t, [0, h, h + .02, h + .20, h + .30, 9], [0, 0, 1, 1, 0, 0])), 90, 8); s.sq = spring(lambda t: float(np.interp(t, [0, h, h + .01, h + .10, h + .12, 9], [0, 0, 1, 1, 0, 0])), 260, 14)
     def poseD(s, t):
         t = t - SHOTS['D'][0] / FPS; J, C, h = s.J, s.C, s.hit; rk = float(s.rock(t)); sq = float(s.sq(t)); hug = float(sm(h - .10, h + .22, t)); cud = float(sm(h + .5, h + 1.3, t)); sway = 2.6 * np.sin((t - h) * 2.3) * float(sm(h + .5, h + 1.2, t))
         J.place((.10 + .055 * rk, .02 + .02 * rk, 0), -16 * (1 - .3 * hug), 0, sway * .35 + 5 * rk); J.rot('spine', 2 * hug, 3 * rk + sway * .5); J.rot('chest', 3 * hug - 5 * (1 - hug), 3 * rk + sway * .5); J.rot('head', 3 * hug - 6 * (1 - hug) - 4 * rk, -13 * hug * (.55 + .45 * cud) + 8 * rk + 2.0 * np.sin((t - h) * 4.6) * cud, -14 * (1 - hug) + 14 * hug)
-        u = float(np.clip(t / h, 0, 1)); hold = J.root.matrix_world.to_translation(); bpy.context.view_layer.update(); hold = J.root.matrix_world @ Vector((-.315, -.225, .262)); st = Vector((-1.85, -.35, .10)); e = u ** .92; p = st.lerp(hold, e); p.z += .42 * 4 * e * (1 - e) * (1 - .15 * e); air = 1 - float(sm(h - .10, h + .10, t))
+        u = float(np.clip(t / h, 0, 1)); hold = J.root.matrix_world.to_translation(); bpy.context.view_layer.update(); hold = J.root.matrix_world @ Vector((-.315, -.225, .262)); st = Vector((-1.85, -.35, .10)); e = u ** .92; p = st.lerp(hold, e); p.z += .42 * 4 * e * (1 - e) * (1 - .15 * e); p.y -= .34 * 4 * e * (1 - e); air = 1 - float(sm(h - .10, h + .10, t))
         pitch = float(np.interp(u, [0, .5, .9, 1], [-38, 8, 28, 0])) * (t < h + .001) ; q = float(np.interp(t, [0, h, h + .16, h + .35, 9], [0, 0, 1, 1, 1])); yaw = 62 * air + 34 * (1 - air); lean = 13 * (1 - air)
         C.place(p, yaw, (float(np.interp(u, [0, .35, .85, 1], [58, 62, 30, 0])) if t < h else 0), -lean + sway * .4 - 6 * rk, (1 + .10 * sq - .05 * air, 1 + .10 * sq - .05 * air, 1 - .10 * sq + .10 * air))
         C.rot('head', -46 * air * (1 - .5 * u) + 2 * (1 - air), 14 * (1 - air) * (.6 + .4 * cud) + 2.2 * np.sin((t - h) * 4.6 + .5) * cud, -30 * (1 - air) + 6 * cud)

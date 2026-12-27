@@ -10,10 +10,15 @@ class Sculpt(Sculpt0):
         if mir: super().ell(np.array(c) * [-1, 1, 1], r, axes, op, k, amp, False)
     def mesh(s, lo, hi, h, half=False):
         from skimage.measure import marching_cubes; lo = np.array(lo, float); n = np.ceil((np.array(hi, float) - lo) / h).astype(int) + 1; g = np.stack(np.meshgrid(*[lo[i] + h * np.arange(n[i]) for i in range(3)], indexing='ij'), -1)
-        v, f, _, _ = marching_cubes(s.eval(g), 0.); v = v * h + lo; a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]; return v, f[:, ::-1] if np.einsum('ij,ij->', a, np.cross(b, c)) < 0 else f
+        v, f, _, _ = marching_cubes(s.eval(g), 0.); v = v * h + lo; v, f = weld(v, f, .22 * h); a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]; return v, f[:, ::-1] if np.einsum('ij,ij->', a, np.cross(b, c)) < 0 else f
     def tube(s, pts, w, hu=None, hd=None, lat=(1, 0, 0), op=UNION, k=.02, amp=0, mir=False, n=40, cap=None):
         P = np.asarray(pts, float); super().tube(P, w, hu, hd, lat, op, k, amp, False, n, cap)
         if mir: super().tube(P * [-1, 1, 1], w, hu, hd, lat, op, k, amp, False, n, cap)
+def weld(v, f, r):
+    """needle triangles from marching cubes shade as dark specks: join points that nearly coincide"""
+    from scipy.spatial import cKDTree; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    p = cKDTree(v).query_pairs(r, output_type='ndarray'); n = len(v); m, l = connected_components(coo_matrix((np.ones(len(p)), (p[:, 0], p[:, 1])), (n, n)), directed=False); c = np.bincount(l, minlength=m)[:, None]
+    q = np.stack([np.bincount(l, v[:, i], m) for i in range(3)], 1) / c; g = l[f]; return q, g[(g[:, 0] != g[:, 1]) & (g[:, 1] != g[:, 2]) & (g[:, 0] != g[:, 2])]
 rng = np.random.default_rng(7)
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 L, R = 'Left', 'Right'
@@ -48,7 +53,7 @@ class Head:
     def __init__(s, sc, c, m, a, rest, lines=.014, nth=256, nmu=130, depth=.15):
         s.S = sc; s.c = np.array(c, float); s.m = norm(np.array(m, float)); s.X = np.array([1., 0, 0]); s.Z = np.cross(s.X, s.m) * -1
         if s.Z[2] < 0: s.Z = -s.Z
-        s.a = a; s.rest = rest; s.nth = nth; s.nmu = nmu; s.lw = lines; s.depth = depth; s.arr = sc.arrays()
+        s.a = a; s.rest = rest; s.ck = 1.; s.nth = nth; s.nmu = nmu; s.lw = lines; s.depth = depth; s.arr = sc.arrays()
         th = np.linspace(0, 2 * np.pi, nth, endpoint=False) + np.pi / nth; mu = np.linspace(0, 1, nmu) ** 1.25 * np.arccosh(np.pi / a)
         M, T = np.meshgrid(mu, th, indexing='ij'); u, v = a * np.cosh(M) * np.cos(T), a * np.sinh(M) * np.sin(T)
         rho = np.hypot(u, v); k = sm(.75, 1, np.linspace(0, 1, nmu))[:, None]; tgt = (a * np.cosh(M)); f = 1 + k * (tgt / np.maximum(rho, 1e-6) - 1); u *= f; v *= f
@@ -99,7 +104,7 @@ class Head:
         crease = np.exp(-(far / .028) ** 2) * .007 if lipw is None else 0
         for g in (1, -1):
             n = L if g > 0 else R; C = lambda cu, cv, r: np.exp(-((U - g * cu * s.a / .36) ** 2 + (V - cv * s.a / .36) ** 2) / (r * s.a / .36) ** 2)
-            h = h + w.get('cheekPuff', 0) * .045 * C(.46, .02, .25) + w.get('cheekSquint' + n, 0) * .018 * C(.44, .30, .15) + w.get('mouthSmile' + n, 0) * .016 * C(.50, .20, .15) - w.get('mouthDimple' + n, 0) * .01 * C(.46, .05, .05)
+            h = h + w.get('cheekPuff', 0) * .045 * C(.46, .02, .25) + s.ck * w.get('cheekSquint' + n, 0) * .018 * C(.44, .30, .15) + s.ck * w.get('mouthSmile' + n, 0) * .016 * C(.50, .20, .15) - w.get('mouthDimple' + n, 0) * .01 * C(.46, .05, .05)
         p = s.c + d * (P + h - crease - dp)[:, None]
         for g in (1, -1):                                       # nose wrinkle: a real 3D pull
             a = w.get('noseSneer' + (L if g > 0 else R), 0)
@@ -141,14 +146,19 @@ def doteye(name, H, face, arm, mat, side, c, r, th, slide=(.085, .075), hh=.0045
     nr, na = 9, 40; R_ = np.linspace(0, 1, nr)[1:]; A = np.linspace(0, 2 * np.pi, na, endpoint=False); rr = np.r_[0, np.repeat(R_, na)]; aa = np.r_[0, np.tile(A, nr - 1)]; x, y = rr * np.cos(aa), rr * np.sin(aa); sg = 1 if side == L else -1; dome = np.sqrt(np.clip(1 - rr ** 2, 0, 1))
     def fn(w):
         g = lambda k: w.get(k + side, 0.); b, s, wd, q = g('eyeBlink'), g('eyeSquint'), g('eyeWide'), g('cheekSquint'); U = x * r[0] * (1 + .10 * wd); V = y * r[1] * (1 + .28 * wd - .35 * s - .12 * q)
-        lw = 2.0 * r[0]; U = U + b * (x * lw - x * r[0]); U = U + (1 - b) * sg * lean * V; V = V + b * (y * th * np.sqrt(np.clip(1.02 - x ** 6, 0, 1)) - .20 * r[1] * (1 - x ** 2) - .10 * r[1] - y * r[1]) + q * .55 * r[1] * (1 - x ** 2) * (1 if w.get('_happy') else 0)
+        lw = 2.5 * r[0]; U = U + b * (x * lw - x * r[0]); U = U + (1 - b) * sg * lean * V; V = V + b * (y * th * np.sqrt(np.clip(1.02 - x ** 6, 0, 1)) - .20 * r[1] * (1 - x ** 2) - .10 * r[1] - y * r[1]) + q * .55 * r[1] * (1 - x ** 2) * (1 if w.get('_happy') else 0)
         U = U + c[0] + sg * slide[0] * (g('eyeLookOut') - g('eyeLookIn')); V = V + c[1] + slide[1] * (g('eyeLookUp') - g('eyeLookDown')); return lift(H, U, V, hh * dome - .0008 + hb)
     f = [(0, 1 + j, 1 + (j + 1) % na) for j in range(na)] + [(1 + i * na + j, 1 + (i + 1) * na + j, 1 + (i + 1) * na + (j + 1) % na, 1 + i * na + (j + 1) % na) for i in range(nr - 2) for j in range(na)]
     v = fn({}); o = mesh(name, v, f, mat); keys(o, fn, v, [k + side for k in ('eyeBlink', 'eyeSquint', 'eyeWide', 'cheekSquint', 'eyeLookUp', 'eyeLookDown', 'eyeLookIn', 'eyeLookOut')]); follow(o, face)
     hk = o.shape_key_add(name='happyLine'); q = v + fn({'eyeBlink' + side: 1., 'cheekSquint' + side: 1., '_happy': 1}) - fn({'eyeBlink' + side: 1., 'cheekSquint' + side: 1.}); hk.data.foreach_set('co', q.astype(np.float32).ravel()); hk.value = 0       # closed + cheek up = happy arch
     d = hk.driver_add('value').driver; d.type = 'SCRIPTED'
     for vn, k in (('b', 'eyeBlink'), ('q', 'cheekSquint')): z = d.variables.new(); z.name = vn; z.targets[0].id_type = 'KEY'; z.targets[0].id = face.data.shape_keys; z.targets[0].data_path = f'key_blocks["{k}{side}"].value'
-    d.expression = 'b*q'; setw(o, arm, {'head': 1.}); return o
+    d.expression = 'b*q'; setw(o, arm, {'head': 1.})
+    if side == L:                                                               # a closed eye is a matt pen line, not a wet bead
+        for x in mat.node_tree.nodes:
+            if x.type == 'BSDF_PRINCIPLED':
+                for i, v0 in (('Coat Weight', 1.), ('Specular IOR Level', .5)): d = x.inputs[i].driver_add('default_value').driver; d.type = 'SCRIPTED'; z = d.variables.new(); z.name = 'b'; z.targets[0].id_type = 'KEY'; z.targets[0].id = face.data.shape_keys; z.targets[0].data_path = 'key_blocks["eyeBlinkLeft"].value'; d.expression = f'{v0}*max(0,1-1.6*b)'
+    return o
 
 # ---------- eyes: an ellipsoid socket holds a turning ball and two turning lids
 def shell(r, a0, a1, na=26, nb=40, rim=True, up=1):

@@ -1,6 +1,5 @@
 """python3 look.py jason|cat out.png [w] [spp] [view] [json shapes]"""
 import sys, json, time; from kit import *
-bpy.ops.wm.read_factory_settings(use_empty=True)
 def studio(w, h, spp):
     S = bpy.context.scene; S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = spp; S.cycles.use_denoising = True; S.cycles.denoiser = 'OPENIMAGEDENOISE'; S.cycles.max_bounces = 5; S.render.resolution_x = w; S.render.resolution_y = h; S.view_settings.view_transform = 'AgX'; S.view_settings.look = 'AgX - Medium High Contrast'
     W = bpy.data.worlds.new('w'); S.world = W; W.use_nodes = True; W.node_tree.nodes['Background'].inputs[0].default_value = (.30, .52, .85, 1); W.node_tree.nodes['Background'].inputs[1].default_value = .55
@@ -10,6 +9,7 @@ def studio(w, h, spp):
 def cam(loc, at, lens):
     c = bpy.data.cameras.new('c'); c.lens = lens; o = link(bpy.data.objects.new('c', c)); o.location = loc; o.rotation_euler = (Vector(at) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); bpy.context.scene.camera = o; return o
 if __name__ == '__main__':
+    bpy.ops.wm.read_factory_settings(use_empty=True)
     a = sys.argv; who = a[1]; W = int(a[3]) if len(a) > 3 else 700; spp = int(a[4]) if len(a) > 4 else 24; view = a[5] if len(a) > 5 else 'front'; t0 = time.time()
     m = __import__('jason' if who == 'jason' else 'meowtin'); O = m.build(); print('build', time.time() - t0); studio(W, W, spp); hz = m.HC[2]
     if len(a) > 6 and a[6].startswith('['): poses = json.loads(a[6])

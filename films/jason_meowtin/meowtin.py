@@ -43,7 +43,7 @@ def build(hi=True, dens=1.):
     M = materials(); arm = armature('Meowtin_rig', bones()); O = {'arm': arm}; h = .0034 if hi else .006
     s = Sculpt(); s.ell(HC + [0, .020, .030], (.170, .160, .150), k=.05); s.ell(HC + [0, -.050, -.030], (.172, .150, .122), k=.13); s.ell(HC + [0, -.150, -.055], (.132, .110, .092), k=.13)
     H = Head(s, HC, (0, -.92, -.36), .58, lambda x: .26 * x ** 2 - .045 - .050 * np.abs(np.sin(np.pi * np.clip(x * 1.55, -1, 1))) ** .85 * (np.abs(x) < .645), lines=.021, nth=256, nmu=140 if hi else 90, depth=.10)
-    nd = norm(np.array([[0, -.245, -.006]])); H.nose = (HC + nd * H.rad(nd)[:, None])[0]; H.nr0 = .030; f = H.build('Meowtin_face', M['under'], ['noseTwitch']); O['face'] = f; O['H'] = H; setw(f, arm, {'head': 1.}); v = H.v0; attr(f, 'col', facecol(v)); top = .0050
+    H.ck = .25; nd = norm(np.array([[0, -.245, -.006]])); H.nose = (HC + nd * H.rad(nd)[:, None])[0]; H.nr0 = .030; f = H.build('Meowtin_face', M['under'], ['noseTwitch']); O['face'] = f; O['H'] = H; setw(f, arm, {'head': 1.}); v = H.v0; attr(f, 'col', facecol(v)); top = .0050
     s = Sculpt(); s.ell((0, 0, 0), (.0270, .0165, .0170), k=.01); a, b = s.mesh((-.04,) * 3, (.04,) * 3, .0016); a[:, 0] *= 1 + a[:, 2] * 9; a = a + H.nose + [0, -.006, 0]
     nf = lambda w: a + np.array([w.get('noseTwitch', 0) * .010, 0, .010 * (w.get('noseSneerLeft', 0) + w.get('noseSneerRight', 0)) * .5]); o = mesh('Meowtin_nose', a, b, M['nose']); keys(o, nf, a, ['noseSneerLeft', 'noseSneerRight', 'noseTwitch']); follow(o, f); setw(o, arm, {'head': 1.}); O['nose'] = o
     u0, v0 = H.uvof(H.nose[None] + [0, 0, -.014])
@@ -54,7 +54,7 @@ def build(hi=True, dens=1.):
             if q is not None: dv += q[1][0] * x; du += q[0][0] * x
         return du * t, v0[0] + (vm + dv - v0[0]) * t
     ink('Meowtin_philtrum', H, f, arm, M['ink'], ph, [k for k in ARKIT if k.startswith('mouth') or k == 'jawOpen'], th=.0044, up=.006, taper=(0, 0))
-    dn = sm(.022, .040, H.far) * (H.dp == 0) * sm(.020, .030, np.linalg.norm((v - H.nose) * [.8, 1, 1.2], axis=1)); ED = []
+    dn = sm(.026, .040, H.far) * (H.dp == 0) * sm(.020, .030, np.linalg.norm((v - H.nose) * [.8, 1, 1.2], axis=1)); ED = []
     for g, sd in ((1, L), (-1, R)):
         c = at(H, g * .050, .086); O['eye' + sd] = doteye('Meowtin_eye' + sd, H, f, arm, M['eye'], sd, c, (.062, .130), .026, slide=(.09, .08), hh=.0045, hb=.0112, lean=.22); e = lift(H, np.array([c[0]]), np.array([c[1]]), 0)[0]; ED.append(c)
         cb = at(H, g * .056, .140)
@@ -69,7 +69,8 @@ def build(hi=True, dens=1.):
     def fl(p):
         U, V = H.uvof(p); k = np.ones(len(p))
         for c in ED: k = np.minimum(k, sm(.9, 1.5, np.hypot((U - c[0]) / .115, (V - c[1]) / .19)))
-        return (.0095 + .0045 * sm(-.12, .02, p[:, 1] - HC[1])) * (.72 + .28 * k) * (.55 + .45 * sm(.02, .10, np.abs(np.arange(len(p)) * 0 + np.linalg.norm(p - H.nose, axis=1))))
+        lip = .22 + .78 * sm(.030, .085, nearest(v, H.far + 9. * (H.dp > 0) * 0, p))                      # clipped short along the mouth, so the line stays clean
+        return lip * (.0095 + .0045 * sm(-.12, .02, p[:, 1] - HC[1])) * (.72 + .28 * k) * (.55 + .45 * sm(.02, .10, np.abs(np.arange(len(p)) * 0 + np.linalg.norm(p - H.nose, axis=1))))
     for o in bpy.data.objects:
         if o.name.startswith('Meowtin_eye') and o.type == 'MESH': pass
     O['fur_face'] = fur(f, int(260000 * dens), fl, lambda p: (p - H.nose) * [1, .4, 1] + np.array([0, .10, -.02]), facecol, M['fur'], .00042, dens=dn, seed=5, curl=.07, lift=.62)
@@ -98,7 +99,7 @@ def build(hi=True, dens=1.):
     fl2 = lambda p: .0110 + .0030 * sm(.09, .14, p[:, 1]) - .0035 * sm(.06, .03, p[:, 2])
     O['fur_body'] = fur(o, int(200000 * dens), fl2, cmb, bodycol, M['fur'], .00042, dens=(a[:, 2] > .003).astype(float), seed=8, curl=.10, lift=.58)
     HF = handframe(); pt = lambda q: WR + HF @ np.array(q, float); rd = {'hand.L': .025}; rd.update({f'{n}_{i:02d}.L': TO[n][2] for n in TO for i in (1, 2, 3)})
-    s = Sculpt(); s.tube([SH - [.020, 0, .004], SH, EL, WR], [.029, .032, .0280, .0265], k=.02, cap=[.028, .02]); s.ell(pt((0, 0, -.018)), (.023, .030, .027), axes=(HF[:, 0], HF[:, 2]), k=.022)
+    s = Sculpt(); s.tube([SH, EL, WR], [.032, .0280, .0265], k=.02, cap=[.028, .02]); s.ell(pt((0, 0, -.018)), (.023, .030, .027), axes=(HF[:, 0], HF[:, 2]), k=.022)
     for n, (a, b, r) in TO.items(): s.tube([pt(a), pt(np.array(a) + (np.array(b) - a) * .9)], [r, r], k=.007, cap=[r, r])
     a0, b0 = s.mesh((-.03, -.09, .12), (.24, .09, .45), h * .85)
     for g, sd in ((1, '.L'), (-1, '.R')):
