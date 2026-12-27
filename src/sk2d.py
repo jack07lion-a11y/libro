@@ -3,7 +3,7 @@ import math, numpy as np, skia
 from ink2d import *
 
 def col(c, a=1.0):
-    c = c.lstrip('#'); return skia.Color(int(c[:2], 16), int(c[2:4], 16), int(c[4:6], 16), int(255*max(0, min(1, a))))
+    c = c.lstrip('#'); c = c if len(c) == 6 else ''.join(x*2 for x in c); return skia.Color(int(c[:2], 16), int(c[2:4], 16), int(c[4:6], 16), int(255*max(0, min(1, a))))
 def pathof(g):
     P = skia.Path(); P.setFillType(skia.PathFillType.kEvenOdd)
     for p in polys(g):
