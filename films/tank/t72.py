@@ -1,17 +1,25 @@
 """T-72 to'liq detal bilan, toza 2D vektor rasm (tush + bo'yoq). R(x,y,z) - rassom perspektiva chizg'ichi: x oldinga, y tepaga, z ko'rinadigan yonga (sm)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))+'/../../src')
 from reel2d import *
-from shapely.geometry import Polygon, MultiPoint
+from shapely.geometry import Polygon, MultiPoint, Point as skPoint
 from shapely.ops import unary_union as UU
 OL = dict(d='#17190d', s='#343a1f', b='#5b6135', l='#7f8650', h='#b9be84'); ST_ = dict(d='#0d0f12', s='#25292e', b='#4a4f54', l='#7d8286', h='#d3d6d2'); RU = dict(d='#0b0b0d', s='#1b1c1f', b='#323437', l='#55575a', h='#8a8b88'); RST = dict(d='#1f0e07', s='#40210f', b='#6d3d1e', l='#96603a', h='#c99767'); GLS = dict(d='#0a1218', s='#1b3340', b='#3f6d7c', l='#8fbfc6', h='#f2fbf5'); WD = dict(d='#2a190c', s='#533519', b='#86602f', l='#b48a50', h='#dcb980')
 class Ruler:
     def __init__(s, th=48, D=1500, eye=265, f=1.62, ox=500, oy=1010, tgt=(20, 95, 0)):
-        c, n = math.cos(math.radians(th)), math.sin(math.radians(th)); s.r = np.array([c, 0, -n]); w = np.array([n, 0, c]); s.t = np.array(tgt, float); s.e = s.t+w*D; s.e[1] = eye; fw = s.t-s.e; fw /= np.linalg.norm(fw); s.fw = fw; s.u = np.cross(s.r, fw)*1.; s.u = s.u if s.u[1] > 0 else -s.u; s.f = f*D; s.o = ox, oy
+        c, n = math.cos(math.radians(th)), math.sin(math.radians(th)); s.r = np.array([c, 0, -n]); w = np.array([n, 0, c]); s.t = np.array(tgt, float); s.e = s.t+w*D; s.e[1] = eye; fw = s.t-s.e; fw /= np.linalg.norm(fw); s.fw = fw; s.u = np.cross(s.r, fw)*1.; s.u = s.u if s.u[1] > 0 else -s.u; s.f = f*D; s.o = ox, oy; s.w = w; s.M = getattr(s, 'M', None)
     def __call__(s, *p):
-        q = np.asarray(p, float).reshape(-1, 3)-s.e; z = q@s.fw; o = np.c_[s.o[0]+s.f*(q@s.r)/z, s.o[1]-s.f*(q@s.u)/z]; return o[0] if len(o) == 1 else o
-    def z(s, *p): return (np.asarray(p, float)-s.e)@s.fw
+        q = np.asarray(p, float).reshape(-1, 3); q = (q if s.M is None else q@s.M[:3, :3].T+s.M[:3, 3])-s.e; z = q@s.fw; o = np.c_[s.o[0]+s.f*(q@s.r)/z, s.o[1]-s.f*(q@s.u)/z]; return o[0] if len(o) == 1 else o
+    def z(s, *p): p = np.asarray(p, float); return ((p if s.M is None else s.M[:3, :3]@p+s.M[:3, 3])-s.e)@s.fw
+    def at(s, M): return _At(s, M)
     def sees(s, p, n): return np.dot(np.asarray(n, float), s.e-np.asarray(p, float)) > 0
-R = Ruler(); LW = 1.
+class _At:
+    def __init__(s, r, M): s.r, s.m = r, M
+    def __enter__(s): s.o = s.r.M; s.r.M = s.m if s.o is None else s.o@s.m
+    def __exit__(s, *a): s.r.M = s.o
+def Mt(x=0, y=0, z=0, k=1.): M = np.eye(4); M[:3, :3] *= k; M[:3, 3] = x, y, z; return M
+def Mr(ax, deg, p=(0, 0, 0)):
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg)); M = np.eye(4); i, j = {'x': (1, 2), 'y': (2, 0), 'z': (0, 1)}[ax]; M[i, i] = M[j, j] = c; M[i, j] = -s; M[j, i] = s; p = np.array(p, float); M[:3, 3] = p-M[:3, :3]@p; return M
+R = Ruler(); LW = 1.; ANC = [0., 0.]
 def sp(pts, close=True):
     P = skia.Path(); P.addPoly([skia.Point(float(a), float(b)) for a, b in pts], close); return P
 def cat(pts, close=True, n=8):
@@ -24,26 +32,27 @@ def cat(pts, close=True, n=8):
     if not close: o.append(p[-1])
     return np.array(o)
 _N = {}
-def noise(fx, fy, seed, oct=3):
-    k = (fx, fy, seed, oct)
+def _tile(seed, oct):
+    k = (seed % 6, oct)
     if k not in _N:
-        cm = skia.ColorFilters.Matrix([0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  0, 0, 0, 0, 0,  5.5, 0, 0, 0, -2.75]); _N[k] = skia.PerlinNoiseShader.MakeFractalNoise(fx, fy, oct, seed), cm
+        n = 512; u = skia.Surface(n, n); u.getCanvas().drawPaint(skia.Paint(Shader=skia.PerlinNoiseShader.MakeFractalNoise(.1, .1, oct, seed % 6+1, skia.ISize(n, n)))); a = u.makeImageSnapshot().toarray(alphaType=skia.kUnpremul_AlphaType)[..., 3].astype(np.float32)/255; v = np.uint8(np.clip(7*a-3.75, 0, 1)*255); _N[k] = skia.Image.fromarray(np.dstack([v]*4), skia.kRGBA_8888_ColorType, skia.kPremul_AlphaType)
     return _N[k]
 def grain(cv, c, a, fx, fy, seed, oct=3, mode=None):
-    """bo'yoq donasi: shovqin -> dog'lar"""
-    sh, _ = noise(fx, fy, seed, oct); r, g, b = (int(c[i:i+2], 16)/255 for i in (1, 3, 5)); cm = skia.ColorFilters.Matrix([0, 0, 0, 0, r,  0, 0, 0, 0, g,  0, 0, 0, 0, b,  7*a, 0, 0, 0, -3.75*a]); cv.drawPaint(skia.Paint(Shader=sh, ColorFilter=cm))
+    """bo'yoq donasi: tayyor shovqin rasmi, qism bilan birga siljiydi"""
+    m = skia.Matrix(); m.setScale(.1/fx, .1/fy); m.postTranslate(float(ANC[0]), float(ANC[1])); cv.drawPaint(skia.Paint(Shader=_tile(seed, oct).makeShader(skia.TileMode.kRepeat, skia.TileMode.kRepeat, LINS, m), ColorFilter=skia.ColorFilters.Blend(col(c), skia.BlendMode.kSrcIn), Alphaf=min(1, a)))
 def lg(a, b, cs, ps=None): return skia.GradientShader.MakeLinear([skia.Point(*map(float, a)), skia.Point(*map(float, b))], [col(c) if isinstance(c, str) else col(*c) for c in cs], ps)
 def ink(cv, pts, w=2.2, c='#0c0e0a', a=1., close=False, v=.35):
     """bosimi o'zgaradigan tush chiziq"""
     p = np.asarray(pts, float); p = np.vstack([p, p[:1]]) if close else p; d = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]; L = d[-1]
     if L < .5: return
-    n = max(24 if close else 5, int(L/1.6)); s = np.linspace(0, L, n); q = np.c_[np.interp(s, d, p[:, 0]), np.interp(s, d, p[:, 1])]; g = np.gradient(q, axis=0); g /= np.hypot(*g.T)[:, None]+1e-9; k = p[0][0]*.7+p[0][1]; ww = w*LW*.5*(1-v+v*(.5+.5*np.sin(s*.021+k))+v*.3*np.sin(s*.13+k*2))
+    n = max(24 if close else 5, int(L/1.6)); s = np.linspace(0, L, n); q = np.c_[np.interp(s, d, p[:, 0]), np.interp(s, d, p[:, 1])]; g = np.gradient(q, axis=0); g /= np.hypot(*g.T)[:, None]+1e-9; k = len(p)*1.7+w*9; ww = w*LW*.5*(1-v+v*(.5+.5*np.sin(s*.021+k))+v*.3*np.sin(s*.13+k*2))
     if not close: ww = ww*np.clip(np.minimum(s, L-s)/(w*2.5)+.35, 0, 1)
     m = np.c_[-g[:, 1], g[:, 0]]*ww[:, None]; cv.drawPath(sp(np.vstack([q+m, (q-m)[::-1]])), pt(c, a))
 def plate(cv, pts, C=OL, k=0., g=None, ol=2.4, rough=.5, wear=.5, streak=0., seed=1, top=True, shade=None):
     """bir tekislik: bo'yoq + dona + eskirish + qirra yorug'i + tush. k: -1 soya .. 1 yorug'"""
     pts = np.asarray(pts, float); P = sp(pts); x0, y0 = pts.min(0); x1, y1 = pts.max(0); m = lambda k: hx(C['s'], C['b'], k+1) if k < 0 else hx(C['b'], C['l'], k); a, b = g if g else ((x0, y0), (x0+(x1-x0)*.25, y1)); S = max(x1-x0, y1-y0)
     cv.save(); cv.clipPath(P, True); cv.drawPaint(skia.Paint(Shader=lg(a, b, [m(min(1, k+.22)), m(k), m(max(-1, k-.30))], [0, .45, 1])))
+    ANC[:] = pts.mean(0)
     if rough: grain(cv, C['d'], .30*rough, .020, .026, seed, 3); grain(cv, C['h'], .20*rough, .034, .03, seed+7, 3); grain(cv, C['d'], .30*rough, .30, .32, seed+3, 2); grain(cv, C['h'], .16*rough, .42, .40, seed+5, 2)
     if streak:
         for i in range(int((x1-x0)/9)+1):
@@ -68,12 +77,13 @@ def disc(cv, c, r, ax='z', C=OL, k=0, w=1.8, **q): plate(cv, circ(c, r, ax), C, 
 def tub(cv, a, b, ra, rb=None, C=OL, w=2.2, n=26, cap=True, seed=1, rough=.5, k=0.):
     """dumaloq quvur: soya, asos, yorug' va yaltiroq tasmalar"""
     rb = ra if rb is None else rb; a, b = np.array(a, float), np.array(b, float); d = (b-a)/np.linalg.norm(b-a); u = np.array([0, 1., 0]) if abs(d[1]) < .9 else np.array([1., 0, 0]); x = np.cross(u, d); x /= np.linalg.norm(x); y = np.cross(d, x)
-    if x@(R.e-a) < 0: x = -x
+    ea = R.e-a if R.M is None else np.linalg.solve(R.M, np.r_[R.e, 1])[:3]-a
+    if x@ea < 0: x = -x
     ring = lambda c, r, t0=0, t1=360, n=n: R(c+r*np.cos(np.radians(np.linspace(t0, t1, n)))[:, None]*x+r*np.sin(np.radians(np.linspace(t0, t1, n)))[:, None]*y)
     H_ = hull(ring(a, ra), ring(b, rb)); st = lambda t0, t1: np.vstack([ring(a, ra, t0, t1, 7), ring(b, rb, t0, t1, 7)[::-1]])
-    cv.save(); cv.clipPath(sp(H_), True); cv.drawPaint(pt(hx(C['s'], C['b'], .25+k))); cv.drawPath(sp(st(-28, 130)), pt(hx(C['b'], C['l'], .1+k))); cv.drawPath(sp(st(12, 88)), pt(hx(C['b'], C['l'], .75+k))); cv.drawPath(sp(st(38, 58)), pt(C['h'], .85)); cv.drawPath(sp(st(-90, -52)), pt(C['d'], .75))
+    ANC[:] = R(*a); cv.save(); cv.clipPath(sp(H_), True); cv.drawPaint(pt(hx(C['s'], C['b'], .25+k))); cv.drawPath(sp(st(-28, 130)), pt(hx(C['b'], C['l'], .1+k))); cv.drawPath(sp(st(12, 88)), pt(hx(C['b'], C['l'], .75+k))); cv.drawPath(sp(st(38, 58)), pt(C['h'], .85)); cv.drawPath(sp(st(-90, -52)), pt(C['d'], .75))
     if rough: grain(cv, C['d'], .34*rough, .05, .05, seed, 3); grain(cv, C['d'], .3*rough, .3, .3, seed+2, 2)
-    cv.restore(); ink(cv, H_, w, close=True); e, r_, s = (b, rb, 1) if d@(R.e-b) > 0 else (a, ra, -1)
+    cv.restore(); ink(cv, H_, w, close=True); e, r_, s = (b, rb, 1) if d@(ea-(b-a)) > 0 else (a, ra, -1)
     if cap: plate(cv, ring(e, r_), C, -.1+k, ol=w*.8, rough=rough, wear=0)
     return ring(e, r_)
 def bolt(cv, p, ax, r=1.6, C=OL, w=1.1):
@@ -93,10 +103,14 @@ def path_track(n=96):
     from shapely.geometry import Point
     g = UU([Point(a, b).buffer(r+1.2, 40) for a, b, r in c]).convex_hull; q = np.array(g.exterior.coords)[::-1]; d = np.r_[0, np.cumsum(np.hypot(*np.diff(q, axis=0).T))]; return q, d
 TQ, TD = path_track(); TN = 100; TL = TD[-1]/TN
-def tpt(s): s = s % TD[-1]; return np.array([np.interp(s, TD, TQ[:, 0]), np.interp(s, TD, TQ[:, 1])])
-def link(cv, s, z0, z1, side=1, lod=1):
-    a, b = tpt(s-TL*.46), tpt(s+TL*.46); d = (b-a)/np.hypot(*(b-a)); n = np.array([-d[1], d[0]]); c = (a+b)/2; n = n if n@(c-np.array([0, 60])) > 0 or abs(c[0]) < 230 and (n[1] > 0) == (c[1] > 60) else -n; T_ = 5.; A, B = a+n*T_, b+n*T_; v = lambda q, z: (q[0], q[1], z)
-    see = R.sees(v((A+B)/2, (z0+z1)/2), (n[0], n[1], 0)); i = int(s/TL) % TN; ze = z1 if side > 0 else z0
+BUMP = np.zeros(6); PATH = [None]
+def tpt(s):
+    if PATH[0] is not None: q, d = PATH[0]; return np.array([np.interp(s, d, q[:, 0]), np.interp(s, d, q[:, 1])])
+    s = s % TD[-1]; x, y = np.interp(s, TD, TQ[:, 0]), np.interp(s, TD, TQ[:, 1]); return np.array([x, y+np.interp(x, WX, BUMP)*(1-smooth((y-8)/60))])
+SGN = -1. if (lambda k: TQ[(k+1) % len(TQ), 0]-TQ[k-1, 0])(int(np.argmin(np.hypot(TQ[:, 0], TQ[:, 1]*3)))) > 0 else 1.
+def link(cv, s, z0, z1, side=1, lod=1, i=0, sgn=None):
+    a, b = tpt(s-TL*.46), tpt(s+TL*.46); d = (b-a)/np.hypot(*(b-a)); n = np.array([-d[1], d[0]]); c = (a+b)/2; n = (n if n@(c-np.array([0, 60])) > 0 or abs(c[0]) < 230 and (n[1] > 0) == (c[1] > 60) else -n) if sgn is None else n*sgn; T_ = 5.; A, B = a+n*T_, b+n*T_; v = lambda q, z: (q[0], q[1], z)
+    see = R.sees(v((A+B)/2, (z0+z1)/2), (n[0], n[1], 0)); ze = z1 if side > 0 else z0
     if see:   # tashqi yuzi: ikki yostiq, o'rta qovurg'a, barmoqlar
         lt = n[0]*.35+n[1]*.8; plate(cv, F(v(A, z0), v(B, z0), v(B, z1), v(A, z1)), ST_, lt*.8-.25, ol=1.8, rough=1., wear=.6, seed=i % 7+20); m = (z0+z1)/2; e = lambda t, z, h=1.6: v(A+(B-A)*t+n*h, z)
         for za, zb in ((z0+7, m-4), (m+4, z1-7)): plate(cv, F(e(.2, za), e(.2, zb), e(.8, zb), e(.8, za)), dict(d='#1b120c', s='#33261d', b='#57463a', l='#7d6a58', h='#c4b199') if (i+int(za)) % 3 == 0 else ST_, lt*.8+.15, ol=1.5, rough=1., seed=i % 5+3); ink(cv, F(e(.5, za+2, 1.8), e(.5, zb-2, 1.8)), 1.4, a=.8)
@@ -113,23 +127,25 @@ def wheel(cv, x, y, z=164, a=0.):
     [bolt(cv, (x+12.6*math.cos(math.radians(a+i*30+8)), y+12.6*math.sin(math.radians(a+i*30+8)), z-1.5), 'z', 1.0) for i in range(12)]
     plate(cv, hull(circ((x, y, z-2), 10), circ((x, y, z+4), 9)), OL, -.1, ol=2.); disc(cv, (x, y, z+4), 8.8, k=.4, w=1.8); disc(cv, (x, y, z+4.6), 4.6, C=ST_, k=.3, w=1.3); [bolt(cv, (x+6.9*math.cos(i*1.047), y+6.9*math.sin(i*1.047), z+4.4), 'z', .8) for i in range(6)]
     cv.save(); cv.clipPath(sp(circ((x, y, z), 30)), True); [cv.drawPath(sp(circ((x+18*math.cos(j*2.1+x), y-24+7*rnd(j, int(x)), z), 4+7*rnd(j, 3), n=9)), pt('#a08355', .16)) for j in range(12)]; cv.restore()
-def idler(cv, x, y, r, z=160, sprocket=False):
+def idler(cv, x, y, r, z=160, sprocket=False, rot=0.):
     plate(cv, hull(circ((x, y, z-34), r), circ((x, y, z), r)), ST_, -.6, ol=2.2)
-    if sprocket: q = np.vstack([circ((x, y, z), r+(5 if (i//2) % 2 else 0), a0=i*360/56, a1=i*360/56+.1, n=1) for i in range(56)]); plate(cv, q, ST_, .1, ol=2.)
+    if sprocket: q = np.vstack([circ((x, y, z), r+(5 if (i//2) % 2 else 0), a0=rot+i*360/56, a1=rot+i*360/56+.1, n=1) for i in range(56)]); plate(cv, q, ST_, .1, ol=2.)
     else: disc(cv, (x, y, z), r, C=ST_, k=.1, w=2.2)
     disc(cv, (x, y, z), r-5, C=OL, k=.1, w=1.9)
-    for i in range(8): t = i*45; plate(cv, cat(np.vstack([circ((x, y, z), r-7, a0=t-13, a1=t+13, n=5), circ((x, y, z), r*.42, a0=t-8, a1=t+8, n=3)[::-1]]), n=3), dict(d='#050604', s='#0c0d09', b='#15170f', l='#22261a', h='#3a4028'), 0, ol=1.5, rough=0, wear=0); ink(cv, circ((x, y, z), r*.42, a0=t-9, a1=t+9, n=4), 1.6, OL['h'], .7)
+    for i in range(8): t = rot+i*45; plate(cv, cat(np.vstack([circ((x, y, z), r-7, a0=t-13, a1=t+13, n=5), circ((x, y, z), r*.42, a0=t-8, a1=t+8, n=3)[::-1]]), n=3), dict(d='#050604', s='#0c0d09', b='#15170f', l='#22261a', h='#3a4028'), 0, ol=1.5, rough=0, wear=0); ink(cv, circ((x, y, z), r*.42, a0=t-9, a1=t+9, n=4), 1.6, OL['h'], .7)
     disc(cv, (x, y, z+3), r*.33, k=.35, w=1.8); [bolt(cv, (x+r*.24*math.cos(i*1.047), y+r*.24*math.sin(i*1.047), z+3.4), 'z', .9) for i in range(6)]
-def run_gear(cv, z0, z1, near=True, a=0., off=0.):
-    S = [off+i*TL for i in range(TN)]; C_ = [(s, tpt(s)) for s in S]; bot = [s for s, p in C_ if p[1] < 30 and -240 < p[0] < 222]; rest = [s for s, p in C_ if not (p[1] < 30 and -240 < p[0] < 222)]; dz = lambda s: -R.z(*tpt(s), (z0+z1)/2)
-    top = [s for s in rest if tpt(s)[1] > 70 and -300 < tpt(s)[0] < 268]; fr = [s for s in rest if s not in top and tpt(s)[0] > 0]; rr_ = [s for s in rest if s not in top and tpt(s)[0] < 0]
-    [link(cv, s, z0, z1, 1 if near else 1) for s in sorted(rr_, key=dz)]; [link(cv, s, z0, z1) for s in sorted(top, key=dz)]
+def run_gear(cv, z0, z1, near=True, off=0., dy=None, hide=(), wheels=True, glow=0.):
+    """off: yurgan yo'l (sm, oldinga +); dy: 6 g'ildirak ko'tarilishi; hide: ko'rinmaydigan bo'g'inlar"""
+    BUMP[:] = 0 if dy is None else dy; a = -math.degrees(off/WR); S = [((SGN*off+i*TL) % TD[-1], i) for i in range(TN)]; S = [q for q in S if not any(h(*tpt(q[0])) for h in hide)]; bt = lambda p: p[1]-np.interp(p[0], WX, BUMP) < 30 and -240 < p[0] < 222
+    bot = [q for q in S if bt(tpt(q[0]))]; rest = [q for q in S if not bt(tpt(q[0]))]; dz = lambda q: -R.z(*tpt(q[0]), (z0+z1)/2); L = lambda Q: [link(cv, q[0], z0, z1, i=q[1]) for q in sorted(Q, key=dz)]
+    top = [q for q in rest if tpt(q[0])[1] > 70 and -300 < tpt(q[0])[0] < 268]; fr = [q for q in rest if q not in top and tpt(q[0])[0] > 0]; rr_ = [q for q in rest if q not in top and tpt(q[0])[0] < 0]; L(rr_); L(top)
     if near:
-        idler(cv, *SPR[:2], SPR[2]-3, z1-6, True); [link(cv, s, z0, z1) for s in sorted(bot, key=dz)]
-        cv.save(); cv.clipPath(sp(F((-250, 60, z0), (240, 60, z0), (240, 5, z1), (-250, 5, z1))), True); cv.drawPaint(pt('#07080a', .45)); cv.restore()
-        [wheel(cv, x, WY, z1-3, a+i*17) for i, x in enumerate(WX)]; idler(cv, *IDL[:2], IDL[2]-1, z1-6)
-    [link(cv, s, z0, z1) for s in sorted(fr+([] if near else bot), key=dz)]
-
+        idler(cv, *SPR[:2], SPR[2]-3, z1-6, True, a); L(bot); cv.save(); cv.clipPath(sp(F((-250, 60, z0), (240, 60, z0), (240, 5, z1), (-250, 5, z1))), True); cv.drawPaint(pt('#07080a', .45)); cv.restore()
+        if glow > 0: [cv.drawPath(sp(F((p[0]-6, p[1]-1, z1+.4), (p[0]+6, p[1]-1, z1+.4), (p[0]+6, p[1]+5, z1+.4), (p[0]-6, p[1]+5, z1+.4))), pt('#ffb23e', glow*.75)) for p in (tpt(q[0]) for q in bot)]
+        if wheels: [wheel(cv, x, WY+BUMP[i], z1-3, a+i*17) for i, x in enumerate(WX)]; idler(cv, *IDL[:2], IDL[2]-1, z1-6, False, a)
+        L(fr)
+    else: L(fr+bot)
+    BUMP[:] = 0
 # ---------- korpus
 DK = dict(d='#0b0c08', s='#14160e', b='#23271a', l='#31361f', h='#4a5030')
 def rivets(cv, a, b, n, ax, r=1.5, C=OL): a, b = np.array(a, float), np.array(b, float); [bolt(cv, a+(b-a)*(i+.5)/n, ax, r, C) for i in range(n)]
@@ -197,7 +213,7 @@ def tp(a, t):
     i = min(int(t), 8); f = t-i; y = PRO[i][0]*(1-f)+PRO[i+1][0]*f; k = PRO[i][1]*(1-f)+PRO[i+1][1]*f; q = tr(np.array(float(a)), k); return np.array([q[0], y, q[1]])
 def tn(a, t): p = tp(a, t); d1 = tp(a+2, t)-tp(a-2, t); d2 = tp(a, min(t+.3, 9))-tp(a, max(t-.3, 0)); n = np.cross(d1, d2); n /= np.linalg.norm(n)+1e-9; return n if n@(p-np.array([TC, 150, 0])) > 0 else -n
 def turret(cv):
-    A = np.arange(0, 360, 5); T_ = np.arange(0, 9.01, .5); Gd = np.array([[tp(a, t) for t in T_] for a in A]); G2 = R(Gd.reshape(-1, 3)).reshape(len(A), len(T_), 2) if 0 else np.array([[R(*p) for p in r] for r in Gd]); nr = np.array([[tn(a+2.5, min(t+.25, 8.9)) for t in T_[:-1]] for a in A]); L = -.55*R.r+np.array([0, .62, 0])+.55*np.array([-R.fw[0], 0, -R.fw[2]]); L /= np.linalg.norm(L)
+    A = np.arange(0, 360, 5); T_ = np.arange(0, 9.01, .5); Gd = np.array([[tp(a, t) for t in T_] for a in A]); G2 = R(Gd.reshape(-1, 3)).reshape(len(A), len(T_), 2) if 0 else np.array([[R(*p) for p in r] for r in Gd]); nr = np.array([[tn(a+2.5, min(t+.25, 8.9)) for t in T_[:-1]] for a in A]); L = np.array([.02, .62, .86]); L /= np.linalg.norm(L)
     sil = UU([Polygon(hull(*[G2[:, j]])) for j in range(len(T_))]+[Polygon(hull(G2[:, j], G2[:, j+1])) for j in range(len(T_)-1)]).buffer(3).buffer(-3); P = sp(np.array(sil.exterior.coords)); x0, y0, x1, y1 = sil.bounds
     def zone(th):
         q = []
@@ -211,7 +227,7 @@ def turret(cv):
         g = zone(th); 
         if not g.is_empty: cv.drawPath(pathof(g), pt(c, a, 0, 2.2))
     # quyma zirh g'adir-budurligi
-    grain(cv, OL['d'], .34, .055, .06, 5, 3); grain(cv, OL['h'], .22, .07, .07, 12, 3); grain(cv, OL['d'], .40, .22, .22, 6, 2); grain(cv, OL['h'], .22, .26, .26, 15, 2)
+    ANC[:] = R(TC, 185, 100); grain(cv, OL['d'], .34, .055, .06, 5, 3); grain(cv, OL['h'], .22, .07, .07, 12, 3); grain(cv, OL['d'], .40, .22, .22, 6, 2); grain(cv, OL['h'], .22, .26, .26, 15, 2)
     for i in range(150):   # quyma chuqurchalari
         a, t = 360*rnd(i, 31), .6+7.4*rnd(i, 32); p = tp(a, t)
         if tn(a, t)@(R.e-p) > 60: x, y = R(*p); r = 1+1.7*rnd(i, 33); cv.drawCircle(float(x), float(y), r, pt(OL['d'], .55)); cv.drawCircle(float(x+.8), float(y+1), r*.7, pt(OL['h'], .5))
@@ -242,10 +258,14 @@ def roof(cv):
     # NSVT pulemyoti
     tub(cv, (22, 222, 62), (22, 238, 62), 4, seed=3, w=1.8); bx(cv, -18, 40, 238, 249, 57, 67, ST_, w=1.9, seed=70); bx(cv, -4, 26, 232, 250, 68, 84, OL, w=1.9, seed=71); tub(cv, (40, 244, 62), (128, 247, 62), 2.6, 2.1, ST_, w=1.7); tub(cv, (40, 244, 62), (70, 245, 62), 4., C=ST_, w=1.7); tub(cv, (124, 247, 62), (138, 247.5, 62), 3.6, 4.4, ST_, w=1.7); tub(cv, (-18, 244, 58), (-30, 242, 58), 2, C=ST_, w=1.4); tub(cv, (-18, 244, 66), (-30, 242, 66), 2, C=ST_, w=1.4)
     q = cat(F((-70, 205, -30), (-76, 290, -30), (-88, 370, -34)), False); ink(cv, q, 3.6, v=0); ink(cv, q, 1.2, ST_['l'], v=0)
-def gun(cv, x0=132, x1=590, y=180):
+def gun(cv, x0=132, x1=590, y=180, el=0., rec=0.):
     plate(cv, np.array([R(*onT(a, t, 1)) for a, t in ((-24, 5.4), (24, 5.4), (26, 1.8), (-26, 1.8))]), OL, -.35, ol=2.2, rough=1.4, seed=80); [bolt(cv, onT(a, t, 1.5), tn(a, t), 1.4) for a, t in ((-21, 5.1), (-7, 5.1), (7, 5.1), (21, 5.1), (22, 3.5), (22, 2.1), (-22, 3.5), (-22, 2.1))]
-    CV = dict(d='#1b1b12', s='#3b3a27', b='#6a6745', l='#918d63', h='#c4bf92'); tub(cv, (118, y, 0), (152, y, 0), 29, 20, CV, seed=81, rough=1.6, w=2.4, cap=False)
+    CV = dict(d='#1b1b12', s='#3b3a27', b='#6a6745', l='#918d63', h='#c4bf92')
+    with R.at(Mr('z', el, (105, y, 0))): _gun(cv, y, x1, CV, rec)
+def _gun(cv, y, x1, CV, rec):
+    tub(cv, (118, y, 0), (152, y, 0), 29, 20, CV, seed=81, rough=1.6, w=2.4, cap=False)
     for i in range(6): e = circ((122+i*6, y, 0), 28-1.5*i, 'x', a0=-40, a1=215); ink(cv, e, 2.4 if i % 2 else 1.4, a=.75)
+    ctx = R.at(Mt(-rec)); ctx.__enter__()
     Q = [(150, 160, 17, 17, ST_)]
     for a, b in ((160, 222), (226, 288), (292, 354), (358, 392)): Q += [(a, b, 11.5, 11.3, OL)]+[(x-1.6, x+1.6, 12.6, 12.6, ST_) for x in (a+9, b-9)]+[(b, b+4, 10.2, 10.2, ST_)]
     Q += [(392, 400, 12, 16.5, OL), (400, 458, 16.5, 16.5, OL), (408, 411, 17.6, 17.6, ST_), (446, 449, 17.6, 17.6, ST_), (458, 468, 16.5, 11, OL), (468, 520, 10.9, 10.8, OL), (476, 479, 12, 12, ST_), (510, 513, 12, 12, ST_), (520, 524, 9.8, 9.8, ST_), (524, 574, 10.8, 10.7, OL), (532, 535, 11.9, 11.9, ST_), (563, 566, 11.9, 11.9, ST_)]
@@ -253,41 +273,82 @@ def gun(cv, x0=132, x1=590, y=180):
     for a, b, r0, r1, C in Q:   # halqalar ostidagi quvur bo'laklarga bo'linadi
         cut = sorted(x for (c0, c1, *_) in Q if c1-c0 < 3.5 and a < c0 and c1 < b for x in (c0, c1)); e = [a]+cut+[b]; E += [(e[k], e[k+1], r0+(r1-r0)*(e[k]-a)/(b-a), r0+(r1-r0)*(e[k+1]-a)/(b-a), C) for k in range(0, len(e), 2)] if cut else [(a, b, r0, r1, C)]
     for k, (a, b, r0, r1, C) in enumerate(sorted(E)): tub(cv, (a, y, 0), (b, y, 0), r0, r1, C, seed=82+k, w=2.1, rough=.9)
-    tub(cv, (574, y, 0), (x1, y, 0), 9.6, C=ST_, seed=95, w=2.4); disc(cv, (x1+.4, y, 0), 6.4, 'x', dict(d='#020203', s='#050506', b='#0b0c0e', l='#1a1c20', h='#2a2d33'), 0, w=2., rough=0, wear=0); ink(cv, circ((x1+.6, y, 0), 8.2, 'x', a0=60, a1=230), 2, ST_['h'], .9)
+    tub(cv, (574, y, 0), (x1, y, 0), 9.6, C=ST_, seed=95, w=2.4); disc(cv, (x1+.4, y, 0), 6.4, 'x', dict(d='#020203', s='#050506', b='#0b0c0e', l='#1a1c20', h='#2a2d33'), 0, w=2., rough=0, wear=0); ink(cv, circ((x1+.6, y, 0), 8.2, 'x', a0=60, a1=230), 2, ST_['h'], .9); ctx.__exit__()
 def luna(cv):
     p = np.array([140., 184, 40]); bx(cv, 118, 140, 160, 168, 32, 50, w=1.8); tub(cv, p+[-12, 0, 0], p+[14, 0, 0], 17, 19, seed=101, w=2.4, rough=.8); d = circ(p+[14.6, 0, 0], 16.6, 'x'); plate(cv, d, dict(d='#1c0808', s='#3a1210', b='#6a201a', l='#a5463a', h='#f0b8a0'), 0, ol=2, rough=0, wear=0); c = d.mean(0); cv.save(); cv.clipPath(sp(d), True); cv.drawPath(sp([(c[0]-16, c[1]+16), (c[0]-3, c[1]-26), (c[0]+5, c[1]-26), (c[0]-5, c[1]+16)]), pt('#ffd9c4', .5)); cv.restore(); [bolt(cv, p+[14.6, 18*math.sin(a), 18*math.cos(a)], 'x', 1.) for a in np.radians(np.arange(0, 360, 45))]
-def tank34(cv, a=0., off=0.):
-    run_gear(cv, -168, -110, False, off=off); fender(cv, -1); hulls(cv)
-    g = hull(circ((TC+4, 151.5, 4), 118, 'y')); cv.drawPath(sp(g), pt(OL['d'], .65, 0, 4)); turret(cv); roof(cv); tdet(cv); gun(cv); luna(cv); run_gear(cv, 110, 168, True, a, off); fender(cv, 1)
-def ground(cv, hy):
-    """dasht: qatlamli rang, tosh, o't, zanjir izi"""
-    cv.save(); cv.clipRect(skia.Rect.MakeLTRB(0, hy, W, H)); cv.drawPaint(skia.Paint(Shader=lg((0, hy), (0, H), ['#cdb48a', '#b8965f', '#a37d48', '#7c5a32'], [0, .16, .5, 1]))); cv.save(); cv.translate(0, hy); cv.scale(1, .5); grain(cv, '#6e4f2b', .40, .006, .012, 3, 5); grain(cv, '#e2c793', .34, .009, .017, 9, 5); cv.restore(); grain(cv, '#5d4224', .3, .09, .15, 4, 3); grain(cv, '#ecd4a2', .22, .12, .19, 14, 3)
-    for z0, z1 in ((-168, -110), (110, 168)):
-        for i in range(70):
-            x = -240-i*13.7; q = F((x, 0, z0), (x, 0, z1), (x-8, 0, z1), (x-8, 0, z0)); cv.drawPath(sp(q), pt('#5a3f22', .55*(1-i/70)))
-    for i in range(520):
-        y = hy+(H-hy)*rnd(i, 51)**1.5; k = (y-hy)/(H-hy); x = W*rnd(i, 52); r = (1.2+9*k)*(.4+rnd(i, 53)); q = cat([(x+r*math.cos(a)*(1+.3*rnd(i, 54+j)), y+r*.55*math.sin(a)*(1+.3*rnd(i, 60+j))) for j, a in enumerate(np.linspace(0, 6.28, 7)[:-1])], n=4); cv.drawPath(sp(q+[r*.5, r*.35]), pt('#3d2a16', .45)); cv.drawPath(sp(q), pt(('#7a6545', '#8f7750', '#66533a')[i % 3])); cv.drawPath(sp(q*.55+np.array([x-r*.22, y-r*.2])*.45), pt('#c9b081', .55)); (ink(cv, q, .7+k*1., '#2a1c0f', .75, close=True) if r > 3 else None)
-    for i in range(120):
-        y = hy+20+(H-hy)*rnd(i, 71)**1.3; k = (y-hy)/(H-hy); x = W*rnd(i, 72); h = 7+52*k
-        for j in range(7): b = (rnd(i*9+j, 73)-.5)*h*1.1; q = cat([(x+(j-3)*h*.06, y), (x+(j-3)*h*.06+b*.3, y-h*.55*(.6+rnd(j, i))), (x+b, y-h*(.6+.5*rnd(j, i)))], False, 5); ink(cv, q, 1.4+3*k, '#4a4420', v=.6); ink(cv, q+[-.8, 0], .7+1.6*k, ('#a39a4d', '#c2b468')[j % 2], v=.6)
+def body(pitch=0., dy=0., dx=0.): return Mt(dx, dy)@Mr('z', pitch, (0, 60, 0))
+def tank34(cv, off=0., dy=None, pitch=0., by=0., el=0., rec=0., offL=None, no=(), mid=None, hide=(), glow=0., dx=0.):
+    """to'liq tank. no: chizilmaydigan qismlar {'skirt','near','far'}; mid(cv): korpus ichidan chiqqan narsa"""
+    B = body(pitch, by, dx)
+    if 'far' not in no: run_gear(cv, -168, -110, False, off if offL is None else offL, dy)
+    with R.at(B):
+        if 'far' not in no: fender(cv, -1)
+        hulls(cv); g = hull(circ((TC+4, 151.5, 4), 118, 'y')); cv.drawPath(sp(g), pt(OL['d'], .65, 0, 4)); turret(cv); roof(cv); tdet(cv); gun(cv, el=el, rec=rec); luna(cv)
+        if mid: mid(cv)
+    if 'near' not in no: run_gear(cv, 110, 168, True, off, dy, hide, glow=glow)
+    with R.at(B):
+        if 'skirt' not in no and 'near' not in no: fender(cv, 1)
+# ---------- dunyo: yer, osmon
+_r7 = np.random.default_rng(7); GW = _r7.random((900, 6)); GX = 2700.
+def world(off=0., head=0.):
+    w = GW[:, :2]*GX; w = (w-np.array([off, 0])+GX/2) % GX-GX/2; a = math.radians(head); c, s_ = math.cos(a), math.sin(a); return np.c_[w[:, 0]*c+w[:, 1]*s_, -w[:, 0]*s_+w[:, 1]*c]
+def horizon(): v = R.e-R.w*1e7; q = v-R.e; return float(R.o[1]-R.f*((np.r_[q[0], 0, q[2]])@R.u)/((np.r_[q[0], 0, q[2]])@R.fw))
+def ground(cv, off=0., head=0., mud=0., ruts=True, dark=0.):
+    hy = horizon(); m = lambda a, b: hx(a, b, mud); BG = 3000; cv.save(); cv.clipRect(skia.Rect.MakeLTRB(-BG, hy, BG, BG)); cv.drawPaint(skia.Paint(Shader=lg((0, hy), (0, hy+1150), [m('#d6bd90', '#b59a72'), m('#bd9a62', '#7d5a38'), m('#a67f49', '#634427'), m('#7c5a32', '#452e1a')], [0, .18, .5, 1]))); ANC[:] = 0, hy; grain(cv, '#5d4224', .26, .10, .15, 4, 3); grain(cv, '#ecd4a2', .20*(1-mud), .12, .18, 14, 3)
+    P = world(off, head); q3 = np.c_[P[:, 0], np.zeros(len(P)), P[:, 1]]; dep = (q3-R.e)@R.fw; o = np.argsort(-dep); M = R.M; R.M = None
+    for i in o:
+        z = dep[i]
+        if z < 260: continue
+        x, y = R(*q3[i]); k = R.f/z; r = GW[i]; fl = max(.16, min(.95, (R.e[1])/z*1.1))
+        if abs(x) > 1500: continue
+        if i < 110:   # dog'
+            a = 45+130*r[2]; b = cat([(x+a*k*math.cos(u)*(1+.35*math.sin(3*u+i)), y+a*k*fl*math.sin(u)*(1+.3*math.cos(2*u+i))) for u in np.linspace(0, 6.283, 9)[:-1]], n=4); cv.drawPath(sp(b), pt(m(('#8a6336', '#dcc08a', '#94703f')[i % 3], ('#3f2917', '#8a6a48', '#4c321c')[i % 3]), .30, 0, 5*k))
+            if mud > .5 and i % 4 == 0: b = b*[.6, .6]+np.array([x, y])*.4; cv.drawPath(sp(b), pt('#2c1c10', .8)); cv.drawPath(sp(b*[.92, .82]+np.array([x*.08, y*.18-1.5])), pt('#8fa0a0', .4))
+    for i in range(70):   # zanjir izi
+        if not ruts: break
+        x = -240-i*13.7+(off*1. % 13.7)*0
+        for z0, z1 in ((-168, -110), (110, 168)): cv.drawPath(sp(F((x-(off % 13.7), .1, z0), (x-(off % 13.7), .1, z1), (x-(off % 13.7)-8, .1, z1), (x-(off % 13.7)-8, .1, z0))), pt(m('#5a3f22', '#28180c'), .55*(1-i/70)))
+    for i in o:
+        z = dep[i]
+        if z < 260 or i < 110: continue
+        x, y = R(*q3[i]); k = R.f/z; r = GW[i]
+        if abs(x) > 1400: continue
+        if i < 640:   # tosh
+            a = (2+8*r[2]**4+1.6*r[3])*k; q = cat([(x+a*math.cos(u)*(1+.3*r[2+j % 4]), y-a*.3+a*.62*math.sin(u)*(1+.3*r[5-j % 4])) for j, u in enumerate(np.linspace(0, 6.283, 7)[:-1])], n=4); cv.drawPath(sp(q+[a*.5, a*.3]), pt('#3d2a16', .45)); cv.drawPath(sp(q), pt(m(('#7f6a4a', '#94805f', '#6b583e')[i % 3], '#4f3c28'))); cv.drawPath(sp(q*.55+np.array([x-a*.22, y-a*.5])*.45), pt(m('#cbb48a', '#8a7050'), .6)); ink(cv, q, 1.1*k, '#2a1c0f', .75, close=True)
+        elif mud < .5:
+            h = (13+17*r[2])*k
+            for j in range(7): b = (r[2+j % 4]-.5)*h*1.1*(1 if j % 2 else -1); q = cat([(x+(j-3)*h*.06, y), (x+(j-3)*h*.06+b*.3, y-h*.55*(.6+r[3])), (x+b, y-h*(.6+.5*r[2+j % 3]))], False, 4); ink(cv, q, 2.1*k, '#4a4420', v=.6); ink(cv, q+[-.8, 0], 1.1*k, ('#a39a4d', '#c2b468')[j % 2], v=.6)
+    R.M = M
+    if dark: cv.drawPaint(pt('#0a0c12', dark))
     cv.restore()
-def cast(cv):
-    """soya: yerga tushgan"""
-    v = np.array([.62, 0, -.30]); L = []; [L.append((x+v[0]*y, 0, z+v[2]*y)) for x, y, z in [(-300, 0, 176), (-300, 0, -170), (320, 0, 168), (320, 0, -168), (-300, 150, 176), (330, 100, 176), (330, 100, -176), (130, 215, 60), (130, 215, -90), (-60, 215, -110)]]; q = hull(F(*L)); g = hull(F((130+110, 0, -60), (590+110, 0, -54), (590+110, 0, -42), (130+110, 0, -44))); P = UU([Polygon(q), Polygon(g)]).buffer(4); cv.drawPath(pathof(P), pt('#2b1c12', .62, 0, 2.5)); cv.drawPath(sp(hull(F((-240, 0, 172), (225, 0, 172), (225, 0, -172), (-240, 0, -172)))), pt('#150d08', .7, 0, 5))
-def sky34(cv, hy):
-    cv.drawPaint(skia.Paint(Shader=lg((0, 0), (0, hy), ['#2f6f9e', '#6fa9c4', '#d9dcc3', '#f3dfb4'], [0, .45, .85, 1])))
-    for i, (x, y, s) in enumerate(((190, 420, 1.2), (860, 300, 1.5), (600, 560, .8), (1010, 610, .8))):
-        q = [(x+s*(-190+38*j), y-s*(34+52*rnd(j, i+80)*math.sin(j/10*3.14)), s*(30+34*rnd(j, i+81))*(.45+math.sin(j/10*3.14))) for j in range(11)]; cv.save(); cv.clipRect(skia.Rect.MakeLTRB(-99, 0, 1200, y+8*s)); blob(cv, q, ('#a9c6d3', '#cfdedd', '#e9ece0')); cv.restore()
+def cast(cv, dx=0., gun_=True):
+    v = np.array([.62, 0, -.30]); P = [Polygon(hull(F(*[(x+v[0]*y, 0, z+v[2]*y) for x, y, z in [(-300, 0, 176), (-300, 0, -170), (320, 0, 168), (320, 0, -168), (-300, 150, 176), (330, 100, 176), (330, 100, -176), (130, 215, 60), (130, 215, -90), (-60, 215, -110)]])))]
+    if gun_: P.append(Polygon(hull(F((240-dx, 0, -60), (700-dx, 0, -54), (700-dx, 0, -42), (240-dx, 0, -44)))))
+    cv.drawPath(pathof(UU(P).buffer(4)), pt('#2b1c12', .62, 0, 2.5)); cv.drawPath(sp(hull(F((-240, 0, 172), (225, 0, 172), (225, 0, -172), (-240, 0, -172)))), pt('#150d08', .7, 0, 5))
+PANW, PANH = 3400, 1300; _PAN = {}
+def _pan():
+    s = skia.Surface(PANW, PANH); cv = s.getCanvas(); hy = PANH; cv.drawPaint(skia.Paint(Shader=lg((0, 0), (0, hy), ['#2a6796', '#5d9cbd', '#a9cbcb', '#ecdfb9'], [0, .45, .75, 1])))
+    def cloud(x, y, w, sd):
+        q = [(x+w*(j/11-.5), y-w*.05-w*.13*rnd(j, sd)*math.sin(j/11*3.14), w*(.05+.075*rnd(j, sd+1))*(.5+math.sin(j/11*3.14))) for j in range(12)]; cv.save(); cv.clipRect(skia.Rect.MakeLTRB(-99, 0, PANW+99, y+w*.035)); 
+        for c, d, k in (('#8fb4c6', 0, 1.), ('#cadcdd', .10, .92), ('#f3f0e2', .22, .72)): cv.drawPath(pathof(UU([skPoint(a-r*d, b-r*d*1.1).buffer(r*k, 20) for a, b, r in q]).buffer(3)), pt(c))
+        cv.restore()
+    for i in range(13): cloud(PANW*(i+.5)/13+60*rnd(i, 3), 330+520*rnd(i, 80), 260+330*rnd(i, 81), 90+i)
     def rng(base, amp, sd, n, cs, snow, hz):
-        X = np.linspace(-20, W+20, 220); Y = sum(amp*(.62, .2, .1, .05, .025)[o]*np.abs(np.interp(X*(n*(1, 2.3, 5.1, 11, 23)[o])/W, np.arange(400), [rnd(k, sd+o) for k in range(400)])*2-1) for o in range(5)); Y = base-amp*.92+Y; P = sp(np.vstack([np.c_[X, Y], [(W+20, hy+9), (-20, hy+9)]])); cv.save(); cv.clipPath(P, True); cv.drawPaint(skia.Paint(Shader=lg((0, base-amp), (0, hy), cs)))
-        for k in range(2, 218):   # qirralar: soya tomoni
+        X = np.linspace(-20, PANW+20, 700); Y = sum(amp*(.62, .2, .1, .05, .025)[o]*np.abs(np.interp(X*(n*(1, 2.3, 5.1, 11, 23)[o])/W, np.arange(400), [rnd(k, sd+o) for k in range(400)])*2-1) for o in range(5)); Y = base-amp*.92+Y; P = sp(np.vstack([np.c_[X, Y], [(PANW+20, hy+9), (-20, hy+9)]])); cv.save(); cv.clipPath(P, True); cv.drawPaint(skia.Paint(Shader=lg((0, base-amp), (0, hy), cs)))
+        for k in range(2, 698):
             if Y[k] < Y[k-1] and Y[k] <= Y[k+1]:
                 d = min(200, (base-Y[k])*.95); q = [(X[k], Y[k]), (X[k]+d*.20, Y[k]+d*.35), (X[k]+d*.10, Y[k]+d*.6), (X[k]+d*.5, Y[k]+d), (X[k]+d*1.1, Y[k]+d), (X[k]+d*.55, Y[k]+d*.35)]; cv.drawPath(sp(q), pt('#24405a', .32*hz))
                 if snow: cv.drawPath(sp([(X[k], Y[k]-3), (X[k]-d*.42, Y[k]+d*.36), (X[k]-d*.24, Y[k]+d*.30), (X[k]-d*.2, Y[k]+d*.46), (X[k]-d*.06, Y[k]+d*.30), (X[k]+d*.02, Y[k]+d*.5), (X[k]+d*.09, Y[k]+d*.28), (X[k]+d*.25, Y[k]+d*.34)]), pt('#fbfaf0', .95)); cv.drawPath(sp([(X[k], Y[k]-3), (X[k]+d*.02, Y[k]+d*.5), (X[k]+d*.09, Y[k]+d*.28), (X[k]+d*.25, Y[k]+d*.34)]), pt('#9fb9cc', .8))
-        grain(cv, '#1d3548', .22*hz, .03, .05, sd, 3); cv.restore(); ink(cv, np.c_[X, Y], 2.6*hz, '#1c2c3a', .8*hz)
-    rng(hy-40, 330, 5, 5, ['#86a4b8', '#b9c4bd'], True, .75); rng(hy-4, 120, 23, 7, ['#8c8a72', '#c0a878'], False, .9)
+        ANC[:] = 0, 0; grain(cv, '#1d3548', .22*hz, .03, .05, sd, 3); cv.restore(); ink(cv, np.c_[X, Y], 2.6*hz, '#1c2c3a', .8*hz)
+    rng(hy-20, 300, 5, 5, ['#86a4b8', '#b9c4bd'], True, .75); rng(hy+2, 95, 23, 7, ['#8c8a72', '#c0a878'], False, .9); return s.makeImageSnapshot()
+def sky(cv, shift=0., blur=False):
+    if not _PAN: a = _pan(); b = skia.Surface(PANW, PANH); b.getCanvas().drawImage(a, 0, 0, LINS, skia.Paint(ImageFilter=skia.ImageFilters.Blur(4, 4, skia.TileMode.kClamp))); _PAN.update(a=a, b=b.makeImageSnapshot())
+    hy = horizon(); cv.drawRect(skia.Rect.MakeLTRB(-3000, -4000, 3000, hy), pt('#2a6796'))
+    if hy > -1500: cv.drawImageRect(_PAN['b' if blur else 'a'], skia.Rect.MakeXYWH(-PANW/2+shift, hy-PANH+2, PANW, PANH), LINS, None)
+def cam(cv, th=61, eye=265, z=1., tgt=(20, 95, 0), roll=0., ax=540, ay=830, D=1350):
+    """kamera: tank atrofida th burchak, eye balandlik, tgt nuqtaga z marta yaqinlashadi"""
+    global LW
+    M = R.M; R.__init__(th=th, D=D, eye=eye, f=1.36, ox=0, oy=0, tgt=(20, 95, 0)); R.M = None; q = R(*tgt); cv.translate(ax, ay); cv.rotate(roll); cv.scale(z, z); cv.translate(-float(q[0]), -float(q[1])); LW = max(1., z)**-.38
+def scene(cv, th, z, off=0., head=0., mud=0., blur=None, dark=0.): sky(cv, (45-th)*16-(head)*0, z > 1.7 if blur is None else blur); ground(cv, off, head, mud, dark=dark)
 if __name__ == '__main__':
-    # python3 t72.py chiqish.png [x y zoom]
-    R.__init__(th=61, D=1350, eye=265, f=1.36, ox=425, oy=1090); s = skia.Surface(W, H); c = s.getCanvas(); hy = float(R(-9e6*R.fw[0]*-1, 250, 9e6*R.fw[2])[1])
-    if len(sys.argv) > 4: x, y, z = map(float, sys.argv[2:5]); c.translate(540, 960); c.scale(z, z); c.translate(-x, -y)
-    sky34(c, hy); ground(c, hy); cast(c); tank34(c); a = s.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[..., :3]; cv2.imwrite(sys.argv[1], post(a, 0), [1, 95])
+    s = skia.Surface(W, H); c = s.getCanvas(); t = time.time(); cam(c, 61, 265, 1., (120, 95, 0), ay=1090); scene(c, 61, 1); cast(c); tank34(c); print(time.time()-t); a = s.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[..., :3]; cv2.imwrite(sys.argv[1], post(a, 0), [1, 95])
