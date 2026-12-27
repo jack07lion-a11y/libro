@@ -37,7 +37,7 @@ def one(f):
     if pl>.05: M=cv2.getRotationMatrix2D((W/2,H/2),0,1+.014*pl);x=cv2.warpAffine(x,M,(W,H),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT_101)*(1+.07*pl)
     x=np.clip(x,0,1)
     # --- colour: clean contrast, clear edges, no grain (Instagram siqqanda xira qilmasin)
-    l=(x@np.array([.0722,.7152,.2126],np.float32))[:,:,None];x=x+.20*(x*x*(3-2*x)-x);x=l+(x-l)*1.06;x=x+(1-l)**2*np.array([.010,.002,-.005])+l**2*np.array([-.012,.001,.010])
+    l=(x@np.array([.0722,.7152,.2126],np.float32))[:,:,None];x=x+.20*(x*x*(3-2*x)-x);x=l+(x-l)*.98;x=x+(1-l)**2*np.array([.010,.002,-.005])+l**2*np.array([-.012,.001,.010])
     s1=cv2.GaussianBlur(x,(0,0),1.1);s2=cv2.GaussianBlur(x,(0,0),14);x=x+(x-s1)*.55*(1-min(1,e*1.4))+(x-s2)*.10
     q=cv2.resize(np.clip(x,0,1),(W//4,H//4),interpolation=cv2.INTER_AREA);b=q*np.clip((q.max(2,keepdims=True)-.80)/.2,0,1)**1.5;b=cv2.resize(cv2.GaussianBlur(b,(0,0),12),(W,H));x=1-(1-np.clip(x,0,1.3))*(1-b*.22)
     if e>.03: x=np.clip(x,0,1.3)*(1+1.15*e)+np.array([.16,.15,.12])*e

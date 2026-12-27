@@ -30,7 +30,7 @@ SH=[
  S('blue',-30,C(28,2.15,3.5,(0,-.4,2.05),60,-20),C(-10,2.05,3.1,(0,-.4,2.05),60,-9),'cool','gc',L=.9,fs=3.6),    # 14 ko'zoynak yaqin
  S('gold',120,C(-20,7.4,2.9,(0,-.1,1.7),36,-12),C(18,6.0,2.5,(0,-.15,1.9),36,6),'lookup','',L=.9,fs=4.),         # 15 kalla tepasidan
  S('dusk',14,C(26,2.4,24,(0,0,.6),40),C(-16,1.6,18,(0,0,1.0),40),'hips','',L=.9,fs=8.),                          # 16 keng manzara
- S('gold',-28,C(16,.34,2.6,(0,-.05,.30),42),C(-8,1.5,5.0,(0,0,1.72),42),'fists','gc',.13,3,.70,L=.9,fs=3.6),      # 17 panjadan tepaga
+ S('gold',-28,C(16,.34,2.6,(0,-.05,.30),42),C(-8,1.5,5.0,(0,0,1.72),42),'fists','gc',.13,3,.80,L=.9,fs=3.6),      # 17 panjadan tepaga
  S('blue',24,C(-70,1.5,6.0,(0,0,1.7),50),C(8,1.95,3.7,(0,-.2,1.98),50),'smile','gc',L=1.,fs=3.2),                # 18 yuzga aylanib
  S('gold',12,C(20,1.3,9.5,(0,0,1.5),46),OPEN,'hips','',.10,3,.38,L=.5,fs=3.2),                                   # 19 boshiga qaytish
 ]
@@ -57,7 +57,7 @@ def pose(t,k):
     elif n=='p2': crossed(P);face(P,.3,.4,.4,.03);P.rot('head','y',7);P.rot('hips','z',-10);P.gaze=cm
     elif n=='p3': arms(P,(22,-6,24,0),(30,70,86,0));fingers(P,'L',62,0,50);fingers(P,'R',(8,70,74),6,55);face(P,.6,.4,.2,.14);P.rot('head','z',-38);P.rot('head','x',-3);P.rot('hips','z',30);P.rot('chest','z',14);P.gaze=cm
     elif n=='p4': wide(P);face(P,.95,.1,.0,.55);P.rot('head','x',-15);P.rot('chest','x',-6);P.gaze=cm
-    elif n=='turn': fists(P);face(P,.25,.35,.45,.03);P.rot('head','z',float(key(u,[(.12,4),(.70,-58)])));P.rot('head','x',float(key(u,[(.1,-4),(.4,3),(.8,-1)])));P.gaze=V3(0,-8,2.2)*(1-float(ez((u-.05)/.4)))+cm*float(ez((u-.05)/.4));bl=(.30,)
+    elif n=='turn': fists(P);face(P,.25,.35,.45,.03);P.rot('head','z',float(key(u,[(.12,4),(.70,-58)])));P.rot('head','x',float(key(u,[(.1,-4),(.4,3),(.8,-1)])));P.gaze=V3(0,-8,2.2)*(1-float(ez((u-.05)/.4)))+cm*float(ez((u-.05)/.4))
     elif n=='lookout': hips_hands(P);face(P);tailp(P,t,9,16,1.3);P.rot('head','z',float(key(u,[(0,-14),(1,16)])))
     elif n=='cool': fists(P);face(P,.5,.55,.25,.08);P.rot('head','x',float(key(u,[(0,9),(.6,-3)])));P.rot('head','y',float(key(u,[(0,-7),(.8,5)])));P.k['brow_up.L']=.8*float(ez((u-.3)/.3));P.gaze=cm
     elif n=='lookup': fists(P);face(P,.5,.3,.35,.10,.10,.10);P.rot('neck','x',-10);P.rot('head','x',float(key(u,[(0,-10),(.6,-26)])));P.gaze=cm
