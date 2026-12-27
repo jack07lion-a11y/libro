@@ -13,3 +13,5 @@ frames/
 *.mp4
 __pycache__/
 audio/*.wav
+out/site/
+out/poster.jpg

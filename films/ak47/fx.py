@@ -80,40 +80,74 @@ def counter(cv, t, on, off, act):
 # ---------- karaoke
 import json
 SUBS = json.load(open(HERE+'/audio/subs.json'))
-def _chunks():
-    """gapni teng bo'laklarga bo'ladi; yordamchi so'z qator oxirida qolmaydi"""
+YORD = ('ва', 'дар', 'ки', 'то', 'аз', 'ба', 'чӣ', 'ин', 'он', 'як', 'ду', 'агар', 'вале', 'дохили', 'гилзаи', 'фишанги', 'қуттии', 'фанари', 'даҳяки', 'саволи', 'хатҳои', 'сӯрохии', 'асои')
+SF, SS, SY, SMAX, LH = 900, 74, 1425, 800, 88   # subtitr: vazn, o'lcham, markaz y, eng katta en, qator balandligi
+def _w(s): return font(SF, SS).measureText(s)
+def _wd(w): return w[0].rstrip('.:' if not w[-1] is True else '.,:')
+def _dp(W, cost):
     from functools import lru_cache
+    @lru_cache(None)
+    def best(i):
+        if i == len(W): return 0, ()
+        r = (1e9, ())
+        for j in range(i+1, len(W)+1):
+            c = cost(i, j)
+            if c is None: break
+            q = best(j)
+            if c+q[0] < r[0]: r = (c+q[0], (j,)+q[1])
+        return r
+    o = []; i = 0
+    for j in best(0)[1]: o.append(W[i:j]); i = j
+    return o
+def _lines(c):
+    """bir yoki ikki teng qator"""
+    if _w(' '.join(map(_wd, c))) <= SMAX*.92: return [c]
+    m = min(range(1, len(c)), key=lambda k: max(_w(' '.join(map(_wd, c[:k]))), _w(' '.join(map(_wd, c[k:]))))+(170 if _wd(c[k-1]).lower() in YORD else 0)) if len(c) > 1 else 1
+    return [c[:m], c[m:]] if m < len(c) else [c]
+def _chunks():
     out = []; sent = []
-    def split(W):
-        n = len(W); ln = lambda i, j: len(' '.join(w[0] for w in W[i:j]))
-        @lru_cache(None)
-        def best(i):
-            if i == n: return 0, ()
-            r = (1e9, ())
-            for j in range(i+1, n+1):
-                L = ln(i, j)
-                if L > 29 and j > i+1: break
-                c = (24-L)**2*(1 if L < 24 else .4)+90
-                if j < n and W[j-1][0].strip(',').lower() in ('ва', 'дар', 'ки', 'то', 'аз', 'ба', 'чӣ', 'ин', 'он', 'як', 'ду', 'дохили', 'гилзаи', 'фишанги', 'қуттии'): c += 260
-                if j < n and W[j-1][0][-1] == ',': c -= 110
-                q = best(j)
-                if c+q[0] < r[0]: r = (c+q[0], (j,)+q[1])
-            return r
-        i = 0
-        for j in best(0)[1]: out.append(W[i:j]); i = j
+    def cost_(W):
+        def cost(i, j):
+            L = len(' '.join(w[0] for w in W[i:j])); c = (26-L)**2*(1 if L < 26 else .5)+120
+            if L > 34 and j > i+1: return None
+            if j < len(W): c += 400 if _wd(W[j-1]).lower() in YORD else -160 if W[j-1][0][-1] == ',' else 60
+            return c
+        return cost
     for w in SUBS:
         sent.append(w)
-        if w[0][-1] in '.?!:': split(sent); sent = []
+        if w[0][-1] in '.?!:': out += _dp(sent, cost_(sent)); sent = []
     return out
-CH = _chunks()
+CH = [c[:-1]+[list(c[-1])+[True]] for c in _chunks()]; LN = [_lines(c) for c in CH]
 def karaoke(cv, t, T):
+    """qutisiz multfilm subtitri: so'z aytilganda sakrab chiqadi, aytilayotgani sariq, qolgani oq"""
     for i, c in enumerate(CH):
-        a, b = T(c[0][1])-.06, min(T(c[-1][2])+.12, T(CH[i+1][0][1])-.06 if i+1 < len(CH) else 1e9)
-        if a <= t < b:
-            s = ' '.join(w[0] for w in c); f = font(800, 58); L = f.measureText(s); k = min(1, 830/L); k0 = .92+.08*eout((t-a)/.12); cv.save(); cv.translate(500, 1190); cv.scale(k0*k, k0*k); rr(cv, -L/2-38, -56, L/2+38, 50, 50, pt('#080d16', .72)); x = -L/2
-            for w in c:
-                on = T(w[1])-.03 <= t; cur = on and t < T(w[2])+.06; wl = f.measureText(w[0]+' '); cv.drawString(w[0], x, 20, f, pt('#ffa53a' if cur else '#ffffff' if on else '#dfe6ee', 1)); x += wl
-            cv.restore(); return
+        a = T(c[0][1])-.07; nx = T(CH[i+1][0][1])-.07 if i+1 < len(CH) else 1e9; b = min(T(c[-1][2])+.45, nx)
+        if not a <= t < b: continue
+        q = cl((b-t)/.10); L = LN[i]; fw = font(SF, SS); sp = fw.measureText(' ')*1.4
+        W = [[fw.measureText(_wd(w)) for w in l] for l in L]; tot = [sum(x)+sp*(len(x)-1) for x in W]; k = min(1, SMAX/max(tot)); vis = smooth((t-a)/.15)*q
+        cv.save(); cv.translate(540, SY-10*(1-q)); cv.scale(k, k); hw = max(tot)/2+40; hh = LH*len(L)/2+6
+        cv.drawRoundRect(skia.Rect.MakeLTRB(-hw, -hh, hw, hh), 60, 60, pt('#060a12', .50*vis, 0, 38))
+        for ps in (0, 1):   # avval hamma kontur, keyin harflar: qo'shni so'z konturi harfni yopmaydi
+            for li, l in enumerate(L):
+                u = cl((t-a-.05*li)/.22); e = back(u, 1.5); al = cl(u*3)*q; ln_ = .80+.20*e; x = -tot[li]/2; y = (li-(len(L)-1)/2)*LH
+                cv.save(); cv.translate(0, y+26*(1-e)); cv.scale(ln_, ln_)
+                for w, ww in zip(l, W[li]):
+                    t0, t1 = T(w[1])-.03, max(T(w[2]), T(w[1])+.16); on = cl((t-t0)/.07)*(1-cl((t-t1)/.12)); j = t-t0; z = 1+on*(.07+(.10*math.exp(-j/.07)*math.sin(min(j, .4)*22) if j > 0 else 0)); cc = tuple(int(p+(q_-p)*on) for p, q_ in zip((255, 255, 255), (255, 184, 48)))
+                    cv.save(); cv.translate(x+ww/2, -5*on); cv.scale(z, z); st = _wd(w); by = SS*.355
+                    if ps == 0: g = pt(INK, al, 20); cv.drawString(st, -ww/2, by+6, fw, g); cv.drawString(st, -ww/2, by, fw, g)
+                    else: cv.drawString(st, -ww/2, by, fw, pt('#%02x%02x%02x' % cc, al))
+                    cv.restore(); x += ww+sp
+                cv.restore()
+        cv.restore(); return
+# ---------- Ilm Afzo belgisi: butun video davomida, imzodek xira
+_IA = skia.Image.fromarray(__import__('cv2').cvtColor(__import__('cv2').imread(os.path.dirname(os.path.abspath(__file__))+'/assets/ilmafzo_white.png', -1), __import__('cv2').COLOR_BGRA2RGBA), skia.kRGBA_8888_ColorType)
+IAX, IAY, IAK = 62, 800, .40
+def ilmafzo(cv):
+    cv.saveLayerAlpha(None, int(255*IAK)); w = 196; h = w*372/800; R = skia.Rect.MakeXYWH(IAX, IAY, w, h); so = skia.SamplingOptions(skia.FilterMode.kLinear, skia.MipmapMode.kLinear)
+    sh = skia.Paint(ColorFilter=skia.ColorFilters.Blend(col('#0a0e16', .55), skia.BlendMode.kSrcIn), MaskFilter=None, ImageFilter=skia.ImageFilters.Blur(4, 4)); cv.drawImageRect(_IA, R.makeOffset(0, 2), so, sh); cv.drawImageRect(_IA, R, so)
+    for k, s in enumerate(('Дар Чин таҳсил кардан мехоҳӣ?', 'Ба Ilm Afzo муроҷиат кун', '@ilmafzo')):
+        y = IAY+h+34+31*k; f = font(700, 24); cv.drawString(s, IAX, y+1, f, pt('#0a0e16', .6, 0, 4)); cv.drawString(s, IAX, y, f, pt('#ffffff'))
+    cv.restore()
 # ---------- narezli stvol ichi (o'q ortidan qarash)
 def tunnel(cv, t, u):
     """u 0..1"""

@@ -241,7 +241,7 @@ def frame(cv, t):
             cv.save(); cv.translate(500, 455); cv.scale(a, a); cv.rotate(1.5*math.sin(t*3)); P = skia.Path(); P.addRoundRect(skia.Rect.MakeLTRB(-330, -150, 330, 120), 60, 60); Q = skia.Path(); Q.addPoly([skia.Point(-190, 100), skia.Point(-90, 100), skia.Point(-215, 205)], True); P = skia.Op(P, Q, skia.kUnion_PathOp); cv.save(); cv.translate(10, 16); cv.drawPath(P, pt('#05080e', .5)); cv.restore(); cv.drawPath(P, pt(INK, 1, 16)); cv.drawPath(P, pt('#f8efd2')); text(cv, 'ДАР ШАРҲҲО', 0, -44, 76, '#1c2230', 900); text(cv, 'НАВИС', 0, 44, 76, '#d23a26', 900)
             for i in range(3): cv.drawCircle(-46+46*i, 84-9*max(0, math.sin(t*7-i*.8)), 12, pt('#30567d'))
             cv.restore()
-    karaoke(cv, t, T)
+    ilmafzo(cv); karaoke(cv, t, T)
 _rg = np.random.default_rng(3)
 GR_ = [cv2.resize(cv2.GaussianBlur(_rg.normal(0, 1, (H//2+8, W//2+8)).astype(np.float32), (0, 0), .6), (W, H), interpolation=cv2.INTER_LINEAR)*9+_rg.normal(0, 2.0, (H, W)).astype(np.float32) for _ in range(6)]
 yy, xx = np.mgrid[0:H, 0:W]; VIG = (1-.40*np.clip((((xx-540)/760)**2+((yy-860)/1250)**2), 0, 1.6)**1.7).clip(.3, 1).astype(np.float32)[..., None]
