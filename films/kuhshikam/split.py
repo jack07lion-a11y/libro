@@ -4,7 +4,7 @@ from PIL import Image,ImageDraw,ImageFont
 W='/tmp/claude-0/s/480294628634/scratchpad/';w,h=1080,1920;Y0=380;PH=960;PY=490;BAR=0;SS=2
 G=pickle.load(open(W+'rigfull.pkl','rb'));N={n:i for i,n in enumerate(G['names'])};F=w/2/math.tan(math.radians(post.HF/2))
 FT='/usr/share/fonts/opentype/inter/InterDisplay-%s.otf'
-OR,OR2,GR=(232,96,40),(190,52,40),(58,58,64)
+OR,OR2,GR=(250,214,84),(214,92,206),(70,70,78)      # yellow and pink controls
 def pr(P,M):
     P=np.atleast_2d(P);x,y,z=post.project(P[:,:3]);p=np.c_[w/2+x*F,h/2-y*F,np.ones(len(P))]@M.T;return p,z
 def panel_rig(f,img):
@@ -50,7 +50,12 @@ def text(im,xy,s,size,wt='Regular',sp=0,right=False):
         for c in s: d.text((X+off[0],y+off[1]),c,font=ft,fill=col);X+=d.textlength(c,font=ft)+sp
 def make(f,clay,ren,label):
     M=post.camM(f,w,h).copy();c=cv2.imread(clay)[...,::-1];T=M.copy();T[:,2]+=M[:,1]*Y0;T[1,2]-=PY;c=cv2.warpAffine(c,T,(w,PH),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE)
-    c=panel_rig(f,np.ascontiguousarray(c));r=cv2.imread(ren)[PY:PY+PH,:,::-1];o=np.zeros((h,w,3),np.uint8);o[BAR:BAR+PH]=c;o[BAR+PH:BAR+2*PH]=r;im=Image.fromarray(o)
+    r=cv2.imread(ren)[PY:PY+PH,:,::-1]
+    # the clay takes the mood of the film : dark, lit where the render is lit, haze in the sky
+    q=cv2.GaussianBlur(cv2.resize(r.astype(np.float32).mean(2)/255,(w//4,PH//4),interpolation=cv2.INTER_AREA),(0,0),9);q=cv2.resize(q,(w,PH),interpolation=cv2.INTER_CUBIC);g=c.astype(np.float32).mean(2)/255
+    g=g**1.25*(.26+1.15*np.clip(q,0,.62))+.10*q;
+    Z=post.load(W+f'fr/{f:04d}.exr')[1];Z=cv2.medianBlur(Z,5);K=M.copy();K[1,2]-=PY;hz=cv2.warpAffine((1-np.exp(-np.maximum(Z-15,0)/26)).astype(np.float32),K,(w,PH),flags=cv2.INTER_LINEAR,borderMode=cv2.BORDER_REPLICATE);hz=cv2.GaussianBlur(hz,(0,0),.8)
+    g=np.maximum(g,0)*1.22;g=g*(1-.9*hz)+hz*(.035+.50*q**1.15);g=np.clip(g,0,1);c=np.stack([g*1.0,g*.985,g*1.0],2);c=np.clip(c*255+.5,0,255).astype(np.uint8);c=panel_rig(f,np.ascontiguousarray(c));o=np.zeros((h,w,3),np.uint8);o[BAR:BAR+PH]=c;o[BAR+PH:BAR+2*PH]=r;im=Image.fromarray(o)
     text(im,(56,BAR+44),'CLAY',50,'Light',7);text(im,(56,BAR+PH+40),'RENDER',50,'Light',7);text(im,(w-50,BAR+PH-66),label,34,'Light',1,True);return np.array(im)
 if __name__=='__main__':
     A=sys.argv;os.makedirs(A[3],exist_ok=True);i,n=(int(A[4]),int(A[5])) if len(A)>5 else(0,1);lab=f'Вақти рендер: {A[6] if len(A)>6 else 6} соат (1080p)'
