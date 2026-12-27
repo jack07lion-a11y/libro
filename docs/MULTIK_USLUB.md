@@ -33,3 +33,13 @@ ffmpeg -framerate 30 -i /tmp/top_out/%04d.png -i audio/mix.wav -crf 16 -pix_fmt 
 ```
 Fayllar: `toon.py` dvigatel, `cast.py` personajlar, `room.py` xona, `film.py` poza/lab/kamera/fizika, `sound.py` tovush.
 Ovoz: ElevenLabs eleven_v4, dada "Abdulloh", bola "Guli" (1.13 baland), jami ~77 kredit.
+
+## 2-versiya: qo'llar (egasi 1-sinovda aynan shundan norozi bo'lgan)
+Yangi ishda `films/osh/cast2.py` dan foydalan (`Fig`, `paw`, `la/ra`, `lerp2`), eski `cast.py` dagi qo'lni ishlatma.
+- **Ikki bo'g'im**: yelka-tirsak va tirsak-bilak uzunligi o'zgarmaydi, tirsak yumaloq va ko'rinib turadi; faqat yetmay qolsa cho'ziladi. `la/ra(kim,dx,dy,burilish)` yelkadan bilakkacha; tirsak o'zi pastga va tashqariga tushadi.
+- **Panja katta** (R = bosh yarim kengligining ~.37 i), barmoqlar kalta, yo'g'on, dumaloq. Turlari: relax, open, fist, point, pinch, flat, grip, thumb. Yalang'och bilak panja bilan bitta shakl.
+- **Yoy**: qo'l pozadan pozaga yelka atrofida aylanib o'tadi, panja bilakdan 1-2 kadr kechikadi, tez harakatda 1 kadr surkalma, so'ng oshib ketib qaytadi.
+- **Buyum** qo'lga bog'lanadi (`pl/pr`): qoshiq, kapgir, tuz idishi. Panja buyumni to'sib qo'ymasin: uni o'q bo'ylab surib chiz.
+- Personaj ustiga muhit nuri: tepadan ko'k, pastdan olov (`lit`).
+- Tekshir: buyum ko'rinadimi, matn boshga tegmaydimi, bug' yuzga tushmaydimi, voqea mantig'i (savol berilganda lagan bo'sh).
+- Bitta buyruq: `bash films/osh/build.sh`. Muqova 9:16, muhim narsa y 240-1680 ichida (`cover.py`).

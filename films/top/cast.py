@@ -91,7 +91,10 @@ class Draw:
         s.cv.drawPath(sl,strokep(LW));s.cv.restore()
     # --- yuz
     def face(s):
-        p=s.p;tu=p['turn'];cx=tu*44;ey=(6 if s.who=='dada' else 9)+p['pitch']*20;dad=s.who=='dada';sp=47 if dad else 45
+        p=s.p;tu=p['turn'];cx=tu*44;ey=(6 if s.who=='dada' else 9)+p['pitch']*20;dad=s.who=='dada';s.eyes_(cx,ey,dad)
+        s.rest_(cx,tu,dad)
+    def eyes_(s,cx,ey,dad,sp=None,brow=None,blw=1.):
+        p=s.p;tu=p['turn'];sp=sp or (47 if dad else 45)
         for i,sg in enumerate((-1,1)):
             x=cx+sg*sp*(1-.16*max(0,sg*tu));k=p['eyes'];k=k[i] if isinstance(k,tuple) else k
             X=x+p['gx']*7;Y=ey+p['gy']*7;q=lambda a:s.Hd(s.w(a,.45))
@@ -110,8 +113,10 @@ class Draw:
             rs,ti=p['bl' if sg<0 else 'br'];by=(-46 if k in('wide','tiny') else -36)-rs*(16 if dad else 5)+ey+(2 if dad else 5);tt=-ti*14*sg
             if dad:
                 top=[(x-29,by+tt*-1+3),(x-8,by-11-tt*.3),(x+12,by-11+tt*.35),(x+30,by+tt+3)];bot=[(x+14,by+5+tt*.45),(x-10,by+5-tt*.4)]
-                s.ink(blob(q(top+bot),.9),HAIR,4)
+                s.ink(blob(q(top+bot),.9),brow or HAIR,4 if not brow else LW*.62)
             else:s.line(q([(x-19,by-tt),(x,by-7),(x+19,by+tt)]),LW*.86)
+    def rest_(s,cx,tu,dad):
+        p=s.p
         s.mouth(p['mouth'],cx*1.02+p['mo']*10,74+p['pitch']*14 if dad else 58+p['pitch']*15,1.05 if dad else 1.)
         if dad:
             up={'A':-5,'GASP':-8,'E':-4,'O':-3,'GRIT':-3}.get(p['mouth'],0);y=44+p['pitch']*15+up;x=cx*1.12
