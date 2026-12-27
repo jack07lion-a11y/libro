@@ -7,7 +7,7 @@ description: "Jasurbek's Stick 2D animatsiya: funny 9:16 cartoon (10-15 s) with 
 
 Teglar: `stick 2d animatsiya` `2d stick` `stik animatsiya` · `стик 2D анимация` `2Д стик` · `stick 2D animation` `stick cartoon` · `Stick 2D 动画` `棍子2D动画` · `رسوم ستيك متحركة` `ستيك 2D`
 
-Two approved films set the bar: "Uyda to'p o'ynama!" (12.4 s) and "Tuzi sal kam" (12.7 s); their full source is in `examples/`. Take the method and quality from them, never the characters, place, joke or lines. The style is a drawn cartoon with full bodies; "stick" is the name he gave it, so do not draw line-figures.
+Three finished films set the bar: "Uyda to'p o'ynama!" (12.4 s) "Tuzi sal kam" (12.7 s) and the epic "The Last Realm" (34 s, four characters, several sets); their full source is in `examples/`. Take the method and quality from them, never the characters, place, joke or lines. The style is a drawn cartoon with full bodies; "stick" is the name he gave it, so do not draw line-figures.
 
 ## How to work with him
 - Answer in simple, short Uzbek Latin, call him "shef", no technical words. If he writes in another language, answer in that one. Film dialogue is Uzbek Latin unless he names a language.
@@ -16,7 +16,7 @@ Two approved films set the bar: "Uyda to'p o'ynama!" (12.4 s) and "Tuzi sal kam"
 - Finish with: video, 9:16 cover, caption with hashtags. Say plainly that you cannot hear audio or test on a phone.
 
 ## Make every film unique
-Before writing, decide these fresh, and check that they differ from both examples and from anything made earlier in the session or project: place and time of day, palette, 1-3 characters (body build, hair, hat, clothes, colours), one key object that goes wrong, the twist, the camera plan, the music riff. No characters from other people's cartoons or brands. Real-life Central Asian situations work well: bazaar, taxi, wedding, school, barber, neighbour, phone, tea, guest.
+Before writing, decide these fresh, and check that they differ from the examples and from anything made earlier in the session or project: place and time of day, palette, 1-3 characters (body build, hair, hat, clothes, colours), one key object that goes wrong, the twist, the camera plan, the music riff. No characters from other people's cartoons or brands. Real-life Central Asian situations work well: bazaar, taxi, wedding, school, barber, neighbour, phone, tea, guest.
 
 ## Story shape (10-15 s, 300-450 frames at 30 fps)
 1. 0-3 s: a face already doing something; one short line that sets the rule or wish.
@@ -42,9 +42,12 @@ Order: story → voices → characters and set on one test sheet → poses, lips
 - `engine/cast2.py`: two-bone arms. `la(who,dx,dy)` / `ra(...)` give the wrist relative to the shoulder; hands: relax, open, fist, point, pinch, flat, grip, thumb. Props go in `pl` / `pr`.
 - `engine/lips.py`: `table(mp3, words, start_frame)` turns ElevenLabs word timings into mouth shapes.
 - `engine/sfx.py`: boing, clink, wood, whoosh, crash, pluck, shaker, pour, scrape, pop, gulp, dong, meow, thump, step, ding, slide; ambience; `Mix`.
+- `examples/realm/`: longer epic film: `heroes.py` subclasses `Person` (cape, crown, goggles, kite), `world.py` has a set per location, `film.py` shows falling landings, colour draining, bursts and a title card. Run it with `STICK=<skill>/engine`.
 - `examples/osh/yard.py`, `examples/top/room.py`: how rich a set should be. The template's plain fence is only a placeholder; draw a set at this level.
 
 Eyes: dot, wide, tiny, happy, shut, squeeze, half, angry, sly (or a pair for left/right). Mouths: A E O U N M GASP GRIN GRIT rest SMILE SAD WAVE SMIRK.
+
+For 25-40 s use the same shape with 8-11 shots and about 8 short lines; expect ~200 credits and a build of about two minutes.
 
 ## Voices
 With the ElevenLabs connector use `eleven_v4`, a different voice per character, emotion tags in brackets. Uzbek voices used before: Pahlavon Mirzayev `BvU4zSojYIQElGEUzxTw` (warm man), Farruh `9TwIsobDB8LwfbmaVTlt`. Confirm they still exist with the voice list, and vary them between films. Word timings come back with the generation. For a child, pitch up with `rate=1.13` in `Mix.voice` (length and word timings stay the same). If `elevenlabsusercontent.com` is blocked, use the fallback download link. No connector: make the film with captions and effects, and say the voice is missing.

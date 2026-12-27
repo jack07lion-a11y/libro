@@ -32,3 +32,7 @@
 5. Buyum qo'l bilan oldinda ko'rinsin desang `mid` va `fl=fr=2`; oldingi buyum (stol, qozon) personajdan keyin chiziladi.
 6. Rang 6 xonali bo'lsin (`#ffffff`). `clip` va kontur: avval to'ldir, clip ichida naqsh, keyin kontur.
 7. Butun filmni ko'rmasdan topshirma: xatolarning ko'pi faqat varaqda ko'rinadi.
+8. Sarlavha yoki yozuv yuzni yopmasin: muqovani yig'ib, albatta ko'r.
+9. Kamera zaxira fondan chiqib ketsa cheti chiziq-chiziq bo'ladi: `plates` dagi zaxirani (pad) 1.25-1.4 qil.
+10. Yuz oldidan o'tadigan mayda narsani kichikdan boshlab kattalashtir.
+11. To'liq jimlik (1-2 s) keyingi tovushni ikki baravar kuchli qiladi.
