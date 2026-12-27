@@ -43,3 +43,6 @@ Hammasi noldan, koddan yasalgan; tashqi model yoki tekstura yo'q. Rasmli katalog
 
 ## Google Drive nusxasi
 Papka "3D Kutubxona - Amir Temur filmi" (id `19_pe_LWEetzB9ICispZMtOYcT_qJsWiT`): Temur_shoh, Temur_yosh, Otlar, Navkarlar_va_sardor, Plash_osmon_naqsh. O'sha `.lib` fayllar, 7 MB dan kattasi `bolak1, bolak2...` ga bo'lingan (`cat fayl.lib.bolak* > fayl.lib`). Asosiy manba repo; model o'zgarsa Drive'ni ham yangila.
+
+## Sayyoh robot (library/robot/)
+`Sayyoh_robot.blend` (robot, suyak, 10 soniyalik harakat), `Sayyoh_robot_sahna.blend` (ish stoli, nur, kamera bilan). Qayta yasash: `cd films/robot && python3 export.py <papka>`. Vaqt chizig'i: 0-65 uyg'onish, 1066-1136 yurish, 2137-2239 salom (kadr = sahna*1000 + kadr).
