@@ -13,7 +13,7 @@ Bu repo egasining (Jasurbek, "shef") kino, multfilm, montaj va tajribalari uchun
 
 ## Nima qayerda
 - `docs/TEMUR.md`: Temur filmining to'liq pasporti (syujet, matnlar, ovozlar, uslub, xatolar va saboqlar). Temur yoki shu uslub kerak bo'lsa o'qi.
-- `docs/GUNCHA_EDIT.md` va `films/guncha_edit/`: G'uncha edit (12 s, 9:16, tugagan): zarbga qo'yilgan montaj, tog' cho'qqisi, ko'zoynak, zanjir, "sigma" yuzi. Shunga o'xshash edit so'ralsa shundan boshla.
+- `docs/GUNCHA_EDIT.md` va `films/guncha_edit/`: "Aylana edit" (G'uncha, 12 s, 9:16, tugagan; velocity, bit, tryaska, sigma edit ham shu; skil `skills/aylana-edit/`): zarbga qo'yilgan montaj, tog' cho'qqisi, ko'zoynak, zanjir, "sigma" yuzi. Shunga o'xshash edit so'ralsa shundan boshla.
 - `library/*.lib`: hamma tayyor model (93 MB). `docs/KUTUBXONA.md`: ro'yxat va ishlatish. `docs/kutubxona.jpg`: rasmli katalog.
 - `src/`: dvigatel (Blender bpy + numpy, hammasi koddan). `audio/`: ovoz, tovush, musiqa, miks. `store/`: render qilingan kadrlar (siqilgan). `covers/`: muqovalar.
 - `README.md`: buyruqlar. `FILM_PLAN.md`: ishlab chiqarish kundaligi (tarix).
