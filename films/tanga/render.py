@@ -45,9 +45,10 @@ class Film:
         wl = quad('devor2', [(-60, 24, 0), (-38, 25.5, 0), (-38, 25.5, 200), (-60, 24, 200)], emit('devor2', col=(.25, .22, .21)))
         for o in (fl, wr, si, wl): o.is_shadow_catcher = True
         # the rubbish bags block light and mirror in the coins; the camera sees the real ones (hold-out cut-outs)
-        for nm, loc, sc3, col in (('qop1', (-50, -28, 6), (21, 24, 32), (.16, .15, .05)), ('qop2', (-46, -80, 4), (15, 17, 26), (.05, .02, .02))):
-            bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, location=loc); o = bpy.context.object; o.scale = sc3; o.data.materials.append(emit(nm, col=col)); o.is_shadow_catcher = True; o.visible_camera = False
-        s.cards(); s.b, BO = models.bucket(); s.dress(BO); s.b.rotation_euler[2] = np.radians(float(os.environ.get('BZ', -58))); s.base = Matrix.Rotation(s.b.rotation_euler[2], 4, 'Z'); s.sc.collection.objects.link(o) if False else None; s.co = None
+        from skimage.measure import marching_cubes      # the measured shape of the bags, the bottle and the box: takes the shadows, hides what is behind
+        q = np.load(D + '/assets/solid.npz'); v, t_, _, _ = marching_cubes(q['sdf'], 0); o = models.mesh('buyumlar', v + q['o'], t_[:, ::-1], None, [emit('buyumlar', col=(.16, .14, .07))]); o.is_shadow_catcher = True
+        if os.environ.get('CARDS'): s.cards()
+        s.b, BO = models.bucket(); s.dress(BO); s.b.rotation_euler[2] = np.radians(float(os.environ.get('BZ', -58))); s.base = Matrix.Rotation(s.b.rotation_euler[2], 4, 'Z'); s.sc.collection.objects.link(o) if False else None; s.co = None
     def dress(s, O):      # as in the footage: light glows through the thin plastic, the handle hangs over the front
         for m in {m.name: m for o in O for m in o.data.materials}.values():
             if 1:
@@ -88,7 +89,7 @@ class Film:
         if q: y = R @ np.array([0, 0, 6.]) + tr; r.border_min_x, r.border_max_x = .5 + 1.503 * y[0] / y[2] / OV - .11, .5 + 1.503 * y[0] / y[2] / OV + .11; c = .5 - .8455 * y[1] / y[2] / OV; r.border_min_y, r.border_max_y = c - .07, c + .07
         return int(vis.sum())
 if __name__ == '__main__':
-    a = sys.argv; os.makedirs(a[3], exist_ok=True); F = Film(a[1], a[2], int(a[5]) if len(a) > 5 else 1080, int(a[6]) if len(a) > 6 else 8); np.savez(a[2] + '/cards.npz', *F.cv); L = frames(a[4])
+    a = sys.argv; os.makedirs(a[3], exist_ok=True); F = Film(a[1], a[2], int(a[5]) if len(a) > 5 else 1080, int(a[6]) if len(a) > 6 else 8); L = frames(a[4])
     if len(a) > 8: L = L[int(a[7])::int(a[8])]
     for p in L:
         fn = f'{a[3]}/{p:04d}.exr'

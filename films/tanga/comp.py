@@ -28,7 +28,7 @@ def frame(p, cgd, w):
     if p >= IN and os.path.exists(fn):
         H = plate.floorH(p); q = np.linalg.inv(H); o = q[2, 0] * u + q[2, 1] * v + q[2, 2]; tx = (q[0, 0] * u + q[0, 1] * v + q[0, 2]) / o; ty = (q[1, 0] * u + q[1, 1] * v + q[1, 2]) / o; T = rm(plate.clean.T, tx, ty, cv2.INTER_CUBIC); m = rm(plate.clean.m, tx, ty, cv2.INTER_LINEAR, cv2.BORDER_CONSTANT) * (o * q[2, 2] > -9)
         r = (m > .01) & (m < .3); g = (pl[r].mean(0) / T[r].mean(0)) if r.sum() > 99 else 1.; m = m[..., None]; pl = pl * (1 - m) + np.clip(T * g, 0, 255) * m
-        c = exr(fn); s = c.shape[1] / (720 * OV); X = (u - 360) * s + c.shape[1] / 2 - .5; Y = (v - 640) * s + c.shape[0] / 2 - .5; c = np.maximum(rm(c, X, Y, cv2.INTER_CUBIC), 0); a = np.clip(c[..., 3:], 0, 1); a = held(p, a, c[..., :3], u, v); C = cv2.GaussianBlur(c[..., :3], (0, 0), .55 * w / 720)
+        c = exr(fn); s = c.shape[1] / (720 * OV); X = (u - 360) * s + c.shape[1] / 2 - .5; Y = (v - 640) * s + c.shape[0] / 2 - .5; c = np.maximum(rm(c, X, Y, cv2.INTER_CUBIC), 0); a = np.clip(c[..., 3:], 0, 1); C = cv2.GaussianBlur(c[..., :3], (0, 0), .55 * w / 720)
         a = cv2.GaussianBlur(a, (0, 0), .55 * w / 720)[..., None]; L = shoulder(C) + lin(pl / 255) * (1 - a); gl = np.maximum(C - .75, 0); L = L + .05 * cv2.GaussianBlur(gl, (0, 0), 9 * w / 720)
         n = np.random.default_rng(p).normal(0, 1, (w * 16 // 9 // 2, w // 2, 1)).astype(np.float32); n = cv2.resize(n, (w, w * 16 // 9), interpolation=cv2.INTER_CUBIC)[..., None]; pl = np.clip(srgb(L), 0, 1) * 255 + n * 1.3 * a
     return np.clip(pl + .5, 0, 255).astype(np.uint8)

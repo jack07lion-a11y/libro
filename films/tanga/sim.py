@@ -26,7 +26,7 @@ def calm(X, Q, S):
     from scipy.ndimage import gaussian_filter1d as g, maximum_filter1d as mx
     X = X.copy(); Q = Q.copy()
     for f in range(1, len(Q)): Q[f] *= np.where((Q[f] * Q[f - 1]).sum(-1, keepdims=True) < 0, -1, 1)
-    G = g(X, 5, axis=0, mode='nearest'); v = np.linalg.norm(np.gradient(G, axis=0), axis=-1); e = np.linalg.norm(X - G, axis=-1); live = np.maximum(np.clip((v - .12) / .3, 0, 1), np.clip((e - .35) / .6, 0, 1)); live[S == 0] = 1
+    G = g(X, 5, axis=0, mode='nearest'); v = np.linalg.norm(np.gradient(G, axis=0), axis=-1); e = np.linalg.norm(X - G, axis=-1); live = np.maximum(np.clip((v - .07) / .2, 0, 1), np.clip((e - .35) / .6, 0, 1)); live[S == 0] = 1
     live = g(mx(live, 5, axis=0), 1.5, axis=0)[..., None]; q = g(Q, 5, axis=0, mode='nearest'); X = X * live + G * (1 - live); Q = Q * live + q * (1 - live); return X, Q / np.linalg.norm(Q, axis=-1, keepdims=True)
 if __name__ == '__main__':
     A = np.trapezoid(KU, KT); S0 = 0.; M = int(np.ceil((A - (ZREL - .6)) / DS)) * PER; print('coins', M, 'column', round(A))
@@ -34,7 +34,9 @@ if __name__ == '__main__':
     nf = int((T1 - T0) * FPS) if len(sys.argv) < 3 else int(float(sys.argv[2]) * FPS); D = os.path.dirname(os.path.abspath(__file__)); w = sys.argv[1] + '.tmp'
     if not os.path.exists('/tmp/coinsim') or os.path.getmtime('/tmp/coinsim') < os.path.getmtime(D + '/sim.cpp'): subprocess.check_call(['g++', '-O3', '-march=native', '-ffast-math', '-o', '/tmp/coinsim', D + '/sim.cpp'])
     with open(w, 'wb') as f: np.array([M, nf, SUB, len(KT)], np.int32).tofile(f); np.array([FPS, T0, ZREL], float).tofile(f); KT.tofile(f); KU.tofile(f); np.c_[X, Q, S].astype(float).tofile(f)
-    t = time.time(); subprocess.check_call(['/tmp/coinsim', w, w + 'o']); print('time', round(time.time() - t))
-    r = np.fromfile(w + 'o', np.float32).reshape(nf, -1); top = r[:, 0]; r = r[:, 1:].reshape(nf, M, 15); os.remove(w); os.remove(w + 'o')
+    q = np.load(D + '/assets/solid.npz')
+    with open(w + 's', 'wb') as f: np.array(q['sdf'].shape, np.int32).tofile(f); q['o'].astype(float).tofile(f); q['sdf'].astype(np.float32).tofile(f)
+    t = time.time(); subprocess.check_call(['/tmp/coinsim', w, w + 'o', w + 's']); print('time', round(time.time() - t))
+    r = np.fromfile(w + 'o', np.float32).reshape(nf, -1); top = r[:, 0]; r = r[:, 1:].reshape(nf, M, 16); os.remove(w); os.remove(w + 'o'); os.remove(w + 's')
     X, Q = calm(r[..., :3], r[..., 3:7], r[..., 13]); r[..., :3], r[..., 3:7] = X, Q
-    np.savez(sys.argv[1], X=r[..., :3], Q=r[..., 3:7], V=r[..., 7:10], W=r[..., 10:13], S=r[..., 13].astype(np.int8), C=r[..., 14], top=top, t0=T0, fps=FPS)
+    np.savez(sys.argv[1], X=r[..., :3], Q=r[..., 3:7], V=r[..., 7:10], W=r[..., 10:13], S=r[..., 13].astype(np.int8), C=r[..., 14], hit=r[..., 15], top=top, t0=T0, fps=FPS)
