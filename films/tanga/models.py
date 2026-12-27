@@ -38,6 +38,12 @@ def coin_mat(side, bump):
     c = s.mix(s.math('MULTIPLY', cav, .42, True), s.mix(g, (.52, .515, .50, 1), (.62, .615, .60, 1)), (.17, .155, .135, 1)); s.P(Base_Color=c, Metallic=1., Roughness=r)
     if bump: h = s('TexImage', image=img(f'coin_{side}_h.png')).outputs[0]; b = s('Bump', i={'Strength': 1., 'Distance': .020, 'Height': h}); s.P(Normal=b.outputs[0])
     return s.m
+def coin_far(side):      # copies in the pile: broad maps, so that the "1" and the letters still read when a coin is 30-60 pixels wide
+    s = N('tanga_uzoq_' + side); q = s('SeparateColor', i={0: s('TexImage', image=img(f'coin_{side}_uzoq.png')).outputs[0]}); up, sh, h = q.outputs; m = s('SeparateColor', i={0: s('TexImage', image=img(f'coin_{side}_m.jpg')).outputs[0]}).outputs[0]
+    g = s('TexNoise', i={'Vector': s('TexCoord').outputs['UV'], 'Scale': 6., 'Detail': 5., 'Roughness': .6}).outputs[0]
+    c = s.mix(up, s.mix(g, (.50, .497, .49, 1), (.64, .637, .63, 1)), (.95, .946, .935, 1)); c = s.mix(s.math('MULTIPLY', sh, .95, True), c, (.13, .12, .11, 1))
+    r = s.math('ADD', s.math('MULTIPLY', g, .16), .10); r = s.math('ADD', r, s.math('MULTIPLY', sh, .2)); r = s.math('SUBTRACT', r, s.math('ADD', s.math('MULTIPLY', up, .05), s.math('MULTIPLY', m, .08)), True)
+    s.P(Base_Color=c, Metallic=1., Roughness=r, Normal=s('Bump', i={'Strength': 1., 'Distance': .045, 'Height': h}).outputs[0]); return s.m
 def edge_mat():
     s = N('tanga_qirra'); n = s('TexNoise', i={'Scale': 9., 'Detail': 6.}).outputs[0]; s.P(Base_Color=(.58, .565, .535, 1), Metallic=1., Roughness=s.math('ADD', s.math('MULTIPLY', n, .25), .2), Normal=s('Bump', i={'Strength': .25, 'Distance': .01, 'Height': n}).outputs[0]); return s.m
 def coin(hi=True, name="Tanga", seg=72):
@@ -57,7 +63,7 @@ def coin(hi=True, name="Tanga", seg=72):
     for t in e[::-1]: ring(.988 + .012 * np.cos(t), -(T / 2 - .016 + .016 * np.sin(t)), 1.); prof.append(2)
     face('back', -1); n = len(V); V = np.concatenate(V); U = np.concatenate(U); i = np.arange(na); j = (i + 1) % na
     for q in range(n - 1): F.append(np.stack([q * na + i, (q + 1) * na + i, (q + 1) * na + j, q * na + j], 1)); MI.append(np.full(na, prof[q] if prof[q] == prof[q + 1] else 2))
-    return mesh(name, V, np.concatenate(F), U, [coin_mat('front', not hi), coin_mat('back', not hi), edge_mat()], np.concatenate(MI))
+    return mesh(name, V, np.concatenate(F), U, [coin_mat('front', False), coin_mat('back', False), edge_mat()] if hi else [coin_far('front'), coin_far('back'), edge_mat()], np.concatenate(MI))
 def plastic(label):
     s = N('satil_' + ('yorliq' if label else 'plastik')); co = s('TexCoord').outputs['Object']; z = s('SeparateXYZ', i={0: co}).outputs[2]
     n = s('TexNoise', i={'Vector': co, 'Scale': 1.1, 'Detail': 9., 'Roughness': .68}).outputs[0]; f = s('TexNoise', i={'Vector': co, 'Scale': 9., 'Detail': 6., 'Roughness': .7}).outputs[0]
