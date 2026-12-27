@@ -40,6 +40,7 @@ Hammasi noldan, koddan yasalgan; tashqi model yoki tekstura yo'q. Rasmli katalog
 | Navkarlar_quvgin / _piyoda_sardor / _lashkar | r0-r7 / f0-f5, c0 sardor, umumiy bosh / u0-u3 |
 | Plash | podshoh plashi aylanma harakati |
 | Osmon_naqsh | bulutli osmon va kiyim naqshlari |
+| Sado_qoshoyoq | mo'ynali qo'shoyoq bola va ona (`films/sado/lib.py unpack`, `critter.py`); jom, darvoza, tog'lar `films/sado/world.py` da |
 
 ## Google Drive nusxasi
 Papka "3D Kutubxona - Amir Temur filmi" (id `19_pe_LWEetzB9ICispZMtOYcT_qJsWiT`): Temur_shoh, Temur_yosh, Otlar, Navkarlar_va_sardor, Plash_osmon_naqsh. O'sha `.lib` fayllar, 7 MB dan kattasi `bolak1, bolak2...` ga bo'lingan (`cat fayl.lib.bolak* > fayl.lib`). Asosiy manba repo; model o'zgarsa Drive'ni ham yangila.

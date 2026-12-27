@@ -76,7 +76,7 @@ def kid(k, t):
         hx = 1.965; H = [(-.02, .40, (1.15, .40), (hx, .22), .30)]; h = hop(t, H, 0.); h.pop('air'); q = h.pop('sq'); a.update(h); hg = K((0, 0), (.18, .1), (.55, 1), (6, 1)); set_ = K((0, 0), (.5, 0), (1.1, 1), (6, 1)); sw = np.sin((t - .5) * 1.5) * ss((t - .6) / 1.) * .035
         a['sq'] = q * (1 - hg) + .012 * np.sin(t * 2.4); a['hip'] = h['hip'] * .5 + .05 * hg; a['hp'] = .10 * hg + (1 - hg) * h['hp']
         for g, y in (('L', 1), ('R', -1)): a['HW' + g] = (2.16, .22 + y * .335, .73 + .02 * np.sin(t * 2.4)); a['hw' + g] = hg; a['fd' + g] = (.75, -y * .45, .35); a['pn' + g] = (.2, -y, 0); a['hsp' + g] = 'w'; a['hk' + g] = hg; a['ha' + g] = (.34, .30, .52)
-        upd(a, dict(gaze=(-.2, -.1), blink=K((0, 0), (.35, 0), (.60, 1), (6, 1)), smile=.85, cheek=.7, browin=.5, squint=.2), hdy=-.98 * hg + .02 * np.sin(t), cy=-.28 * hg, hdr=.16 * hg + sw, hdp=-.10 * hg, hr=sw * .6, ear=(.75 * hg + .3, .95 * hg + .25), ear2=(.35, .5), earsp=(.15, .30), tail=0.)
+        upd(a, dict(gaze=(-.2, -.1), blink=K((0, 0), (.35, 0), (.60, 1), (6, 1)), smile=.5, cheek=.7, browin=.5, squint=.2), hdy=-.98 * hg + .02 * np.sin(t), cy=-.28 * hg, hdr=.16 * hg + sw, hdp=-.10 * hg, hr=sw * .6, ear=(.75 * hg + .3, .95 * hg + .25), ear2=(.35, .5), earsp=(.15, .30), tail=0.)
     if k in 'AB': a['wind'] = 1.
     a['face']['wind'] = a.get('wind', 0.)
     return a
@@ -90,7 +90,7 @@ def mom(k, t):
         bob = .03 * np.cos(ph * 4 * PI) * st; stop = K((0, 0), (1.5, 0), (1.8, 1), (4, 1)); upd(a, dict(gaze=(0, .12), smile=.85 * stop, grin=.40 * stop, browin=.7, wide=.5 * stop, jaw=-.14), pos=(x, MY, g(x)), yaw=PI, hr=.05 * np.sin(ph * 2 * PI) * st, hp=.12 * st, hip=bob - .02, cy=.08 * np.sin(ph * 2 * PI) * st, hdp=.05, ear=.35 - .35 * stop, ear2=.15, earsp=.12, haR=(.30, .30, .50), curlR=0., haL=(.10 + .10 * np.sin(ph * 2 * PI) * st, .26, .40))
     else:
         c = K((-1, 0), (-.25, .25), (.45, 1), (7, 1)); hg = K((0, 0), (.22, 0), (.80, 1), (7, 1)); hd = K((0, 0), (.45, 0), (1.35, 1), (7, 1)); sw = np.sin((t - .5) * 1.5) * ss((t - .6) / 1.) * .03; im = np.exp(-((t - .50) / .10) ** 2)
-        upd(a, dict(gaze=(.05, .38 * (1 - .5 * hd)), blink=K((0, 0), (1.0, 0), (1.35, 1), (7, 1)), smile=.80, cheek=.7 * hd, browin=.8, squint=.25, jaw=-.12), pos=(MX, MY, 0), yaw=PI, hip=-.085 * c - .012 * im, sq=-.03 * im, hp=.12 * c, cp=.26 * c + .06 * hd, hdp=.10 + .16 * hd, hdr=-.10 * hd + sw, hr=sw * .5, hdy=.10 * hd, ear=.10 + .55 * hd, ear2=.15 + .25 * hd, earsp=.12 + .16 * hd, shrug=.3 * hg)
+        upd(a, dict(gaze=(.05, .38 * (1 - .5 * hd)), blink=K((0, 0), (1.0, 0), (1.35, 1), (7, 1)), smile=.5, cheek=.7 * hd, browin=.8, squint=.25, jaw=-.12), pos=(MX, MY, 0), yaw=PI, hip=-.085 * c - .012 * im, sq=-.03 * im, hp=.12 * c, cp=.26 * c + .06 * hd, hdp=.10 + .16 * hd, hdr=-.10 * hd + sw, hr=sw * .5, hdy=.10 * hd, ear=.10 + .55 * hd, ear2=.15 + .25 * hd, earsp=.12 + .16 * hd, shrug=.3 * hg)
         a['HWL'] = (1.93, -.03, .45 + .01 * np.sin(t * 2.4)); a['strL'] = 1.2; a['hwL'] = hg; a['haL'] = (.36, .34, .36); a['fdL'] = (-.9, .25, -.25); a['pnL'] = (.25, 1, 0); a['hspL'] = 'w'; a['hkL'] = hg; a['epL'] = (-.1, 1., -.2); a['HWR'] = (1.84, .46, .66 + .01 * np.sin(t * 2.4)); a['hwR'] = hg; a['haR'] = (.36, .34, .40); a['fdR'] = (-.7, -.7, .1); a['pnR'] = (.6, -.6, 0); a['hspR'] = 'w'; a['hkR'] = hg; a['strR'] = 1.2
     return a
 # ---------------------------------------------------------------- cameras, light and weather per shot
