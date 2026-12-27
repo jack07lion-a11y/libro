@@ -1,6 +1,6 @@
 # AK-47 qanday ishlaydi
-9:16, 1080x1920, 30 kadr/s, ~75 soniya. Matn tojikcha, "ту". Uslub: `scene01.py` (egasi tasdiqladi).
-Holat: ssenariy 2-variant (egasi "qanday ishlaydi" yo'nalishini tanladi), tasdiq kutilmoqda. Keyin: storibord → video → ovoz va tovushlar.
+9:16, 1080x1920, 30 kadr/s, ~84 soniya. Matn tojikcha, "ту". Uslub: `scene01.py` (egasi tasdiqladi).
+Holat: ssenariy 3-variant (boshida to'g'ridan-to'g'ri savol, o'rtada 4 ta intriga, oxirida izohga savol), tasdiq kutilmoqda. Keyin: storibord → video → ovoz va tovushlar.
 Qoida: har qism ishlaydigan paytida tanishtiriladi: qo'l uni chiqaradi, nomi yoziladi, oddiy narsaga o'xshatiladi, joyiga qaytadi va ishlaydi. Tepada 1-6 sanoq (y 270-360).
 
 ## Xavfsiz zona (1080x1920)
@@ -10,22 +10,24 @@ Qoida: har qism ishlaydigan paytida tanishtiriladi: qo'l uni chiqaradi, nomi yoz
 
 | № | Vaqt | Ovoz (tojikcha) | Kadr va kamera | Tovush (keyin) |
 |---|---|---|---|---|
-| 1 | 0-4 | АК-47 баъди ҳар тир худаш аз нав омода мешавад. Медонӣ, чӣ тавр? | Qorong'ida lampa yonadi, ikki qo'l avtomatni ko'taradi, kamera birga ko'tariladi | lampa, metall shiqirlashi |
-| 2 | 4-8 | Дар дарунаш шаш кор мешавад. Биё, якто-якто бинем. | Qo'l qopqoqni ochadi, ichidan nur chiqadi, kamera ichkariga sho'ng'iydi. Tepada 6 ta bo'sh doira | tugma, tunuka jarangi |
-| 3 | 8-12 | Як. Ин тирдон аст, қуттии фишангҳо. | Qo'l magazinni chiqarib ko'rsatadi, nomi yoziladi | "chiq-chaq" |
-| 4 | 12-16 | Дар тагаш фанар ҳаст. Он фишангро боло тела медиҳад. | Devori shaffof, kamera ichida: prujina patronlarni itaradi | prujina |
-| 5 | 16-20 | Ду. Ин болғача аст. Ангушт пахш мекунад, ва он озод мешавад. | Bolg'acha havoga chiqadi, nomi, joyiga qaytadi. Tepki bosiladi | tik |
-| 6 | 20-23 | Болғача ба сӯзан мезанад, сӯзан ба фишанг. | Kamera zarba ortidan ignaga va patronga yuguradi | zarb |
-| 7 | 23-28 | Се. Дар фишанг борут ҳаст. Он месӯзад ва ба газ табдил меёбад. | Mikroskop: patron ichi, porox yonadi, gaz kengayadi | bo'g'iq portlash |
-| 8 | 28-33 | Газ тирро аз мил берун меронад. Аз садо ду баробар тезтар. | O'q ortidan stvol ichida uchish, burama yo'llar | shuvullash |
-| 9 | 33-36 | Тир рафт. Вале кори асосӣ акнун сар мешавад. | O'q uzoqlashadi, vaqt qotadi, kamera orqaga buriladi | jimlik |
-| 10 | 36-41 | Чор. Каме газ аз ин сӯрохии хурд боло мебарояд. | Kamera gaz bilan teshikdan tepaga chiqadi | vishillash |
-| 11 | 41-46 | Он ба поршен мезанад. Поршен асои оҳанин аст, ки ба қафо медавад. | Porshen havoda ko'rsatiladi, nomi, joyiga qaytadi va orqaga otiladi | gurs |
-| 12 | 46-50 | Панҷ. Ин қулфак аст. Он мисли дар фишангро маҳкам мекунад. | Zatvor chiqariladi, nomi; yonida eshik qulfi chizgisi | og'ir metall |
-| 13 | 50-54 | Поршен ин дарро мекушояд, ва гилзаи холӣ берун мепарад. | Zatvor buriladi, ochiladi, gilza aylanib kadr oldidan uchadi | gilza jarangi |
-| 14 | 54-61 | Шаш. Фанари калон фишурда шуд. Акнун он қулфакро пеш меронад, ва қулфак фишанги навро мегирад. | Prujina siqiladi, bir on turadi, otiladi; yangi patron joyiga kiradi. 6 doira to'ladi | prujina, "chaq" |
-| 15 | 61-67 | Тамом. Силоҳ боз омода аст. Ҳамаи ин дар даҳяки сония шуд. | Butun sikl asl tezlikda, bitta qarsda; avtomat yana butun | bitta o'tkir zarb, jimlik |
-| 16 | 67-75 | Акнун ту бигӯ: агар поршен набошад, чӣ мешавад? Ҷавобатро навис. | Qo'l porshenni olib qo'yadi, o'rnida bo'sh joy va "?" yonib turadi. Lampa o'chadi | chiqillash, sukut |
+| 1 | 0-3 | Медонӣ, АК-47 чӣ тавр кор мекунад? | Birinchi soniyadan avtomat kadrda: ikki qo'l uni lampa nuriga ko'taradi, kamera birga ko'tariladi. Katta yozuv: АК-47 | metall shiqirlashi, lampa |
+| 2 | 3-9 | **[Intriga 1]** Як бор пахш мекунӣ, ва дар дарунаш шаш кор мешавад. Шашумаш аз ҳама аҷиб аст. | Qopqoq ochiladi, ichidan nur chiqadi. Tepada 6 doira, oltinchisi yonib-o'chib turadi | tugma, sirli past ovoz |
+| 3 | 9-13 | Як. Ин тирдон аст, қуттии фишангҳо. | Qo'l magazinni chiqarib ko'rsatadi, nomi yoziladi | "chiq-chaq" |
+| 4 | 13-17 | Дар тагаш фанар ҳаст. Он фишангро боло тела медиҳад. | Devori shaffof, kamera ichida: prujina patronlarni itaradi | prujina |
+| 5 | 17-21 | Ду. Ин болғача аст. Ангушт пахш мекунад, ва он озод мешавад. | Bolg'acha havoga chiqadi, nomi, joyiga qaytadi. Tepki bosiladi | tik |
+| 6 | 21-25 | Болғача ба сӯзан мезанад, сӯзан ба фишанг. | Kamera zarba ortidan yuguradi va patronga tegishda to'xtaydi | zarb |
+| 7 | 25-28 | **[Intriga 2]** Акнун ба даруни фишанг медароем. | Vaqt qotadi, kamera patron devoridan mikroskopdek ichkariga kiradi | jimlik, yurak urishi |
+| 8 | 28-33 | Се. Ин борут аст. Он месӯзад ва ба газ табдил меёбад. | Porox donalari yonadi, gaz kengayadi | bo'g'iq portlash |
+| 9 | 33-38 | Газ тирро аз мил берун меронад. Аз садо ду баробар тезтар. | O'q ortidan stvol ichida uchish, burama yo'llar | shuvullash |
+| 10 | 38-42 | **[Intriga 3]** Тир рафт. Фикр мекунӣ, тамом шуд? Не. | O'q uzoqlashadi, vaqt qotadi, kamera keskin orqaga buriladi | jimlik, keyin zarb |
+| 11 | 42-46 | Чор. Каме газ аз ин сӯрохии хурд боло мебарояд. | Kamera gaz bilan teshikdan tepaga chiqadi | vishillash |
+| 12 | 46-51 | Он ба поршен мезанад. Поршен асои оҳанин аст, ки ба қафо медавад. | Porshen havoda, nomi, joyiga qaytadi va orqaga otiladi | gurs |
+| 13 | 51-55 | **[Intriga 4]** Вале дар дарун гилзаи холӣ монд. Он роҳро бастааст. | Bo'sh gilza yo'lda turibdi, orqasida yangi patron kutmoqda, qizil nur | past taranglik |
+| 14 | 55-59 | Панҷ. Ин қулфак аст. Он мисли дар фишангро маҳкам мекунад. | Zatvor chiqariladi, nomi; yonida eshik qulfi chizgisi | og'ir metall |
+| 15 | 59-63 | Поршен ин дарро мекушояд, ва гилзаи холӣ берун мепарад. | Zatvor buriladi, ochiladi, gilza aylanib kadr oldidan uchadi | gilza jarangi |
+| 16 | 63-70 | Ва шашум. Ин фанари калон аст. Он қулфакро пеш меронад, ва қулфак фишанги навро мегирад. | Prujina siqiladi, bir on turadi, otiladi; yangi patron joyiga kiradi. 6 doira to'ladi | prujina, "chaq" |
+| 17 | 70-76 | Силоҳ худаш аз нав омода шуд. Ҳамаи ин дар даҳяки сония. | Butun sikl asl tezlikda, bitta qarsda; avtomat yana butun | bitta o'tkir zarb, jimlik |
+| 18 | 76-84 | Акнун саволи ман: агар поршен набошад, чӣ мешавад? Дар шарҳ навис. | Qo'l porshenni olib qo'yadi, o'rnida "?" yonadi, lampa o'chadi | chiqillash, sukut |
 
 ## Izoh
 - Savolning javobi (izohda pin qilish uchun): силоҳ як бор мепарронад, вале худаш аз нав омода намешавад.
