@@ -43,3 +43,8 @@ Hammasi noldan, koddan yasalgan; tashqi model yoki tekstura yo'q. Rasmli katalog
 
 ## Google Drive nusxasi
 Papka "3D Kutubxona - Amir Temur filmi" (id `19_pe_LWEetzB9ICispZMtOYcT_qJsWiT`): Temur_shoh, Temur_yosh, Otlar, Navkarlar_va_sardor, Plash_osmon_naqsh. O'sha `.lib` fayllar, 7 MB dan kattasi `bolak1, bolak2...` ga bo'lingan (`cat fayl.lib.bolak* > fayl.lib`). Asosiy manba repo; model o'zgarsa Drive'ni ham yangila.
+
+## Tanga va satilcha (films/tanga)
+Haqiqiy buyumlardan: 1 somoniy (old yuzi egasining videosidan 68 kadr yig'ib tiklangan; orqa yuzi 2001-yilgi rasmdan, VAQTINCHA) va "Сметана" satilchasi (yorlig'i 3 rasmdan ochib yig'ilgan). O'lchov: 1 birlik = 1 sm; tanga 27 mm (taxmin), satilcha 1 litrlik.
+- `films/tanga/models.py`: `coin(True)` yaqin kadr (naqsh haqiqiy geometriya), `coin(False)` minglab nusxa uchun yengil, `bucket()` bitta bo'sh obyektga bog'langan. `python3 models.py fayl.blend` tayyor faylni saqlaydi.
+- `look.py coin|back|coins|real|bucket rasm.png`: tekshiruv rasmi. `assets/`: naqsh balandligi va yorliq. `yasash/`: videodan/rasmdan ajratish kodi (stack → rect → sfs → height; fit → comp).
