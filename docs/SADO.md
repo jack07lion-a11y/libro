@@ -32,3 +32,7 @@ python3 post.py ../../frames/sado film.mp4; python3 score.py
 - Ikki ishchi (har biri 4 oqim) bitta ishchidan tez. O'ldirilgan ishchidan `.lock` qolsa o'chir.
 - Sakrash va qo'nishda oyoqni qotirib qo'y, `motion.py` bilan o'lcha.
 - Jom, "tink", rezina g'ijirlashi va kichik ovozchalar sintez qilingan; qolgan tovushlar `audio/sfx/` dan.
+- Personaj biror narsaga suyansa, avval ichiga kirishini raqam bilan o'lcha. `press()` (`film.py`) quloq va tumshuqni jomga yumshoq bosadi. Render oldidan har sahnani shunday tekshir.
+- `final.sh` 2 soatlik fon chegarasida to'xtaydi: tugashini kuzatib, qayta ishga tushir (tayyor kadrlar saqlanadi).
+
+Tayyor film: `films/sado/Sado_1080p.mp4` (repo nusxasi), muqova `covers/Sado_16x9.jpg`. 960x540 da chizilib, 1080p ga kattalashtirilgan.
