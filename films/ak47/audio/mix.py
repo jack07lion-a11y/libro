@@ -19,13 +19,13 @@ def put(name, t, g=.3, rate=1., pan=0., dur=None, fade=.08, hit=True, bus=None, 
     if i < 0: a = a[-i:]; i = 0
     a = a[:max(0, N-i)]; (fx if bus is None else bus)[i:i+len(a)] += a*g*np.array([1-max(0, pan), 1+min(0, pan)])
 # --- sahna bo'yicha
-put('lamp', .06, .42); put('lift', .55, .40); put('whoosh', T(3.2), .30); put('trigger', T(3.95), .55); put('whoosh', T(4.5), .28, .9)
+put('lamp', .06, .42); put('lift', .35, .40); put('whoosh', T(3.2), .30); put('trigger', T(3.95), .55); put('whoosh', T(4.5), .28, .9)
 for i, w in enumerate((4.85, 5.1, 5.35, 5.6, 5.85, 6.1)): put('tag', T(w)+.05, .20+.02*i, 1.25+.07*i)
 put('slow', T(6.75), .22, hit=False); put('tag', T(9.75), .30); put('whoosh', T(8.75), .22)
 put('mag_out', T(10.45), .55); put('tag', T(12.85), .28); put('spring_load', T(12.9), .32, hit=False); put('spring_go', T(14.1), .38); put('spring_load', T(15.0), .2, 1.5, hit=False); put('mag_in', T(16.05), .55)
-put('cover', T(16.62), .55); put('tag', T(17.0), .28); put('trigger', T(18.9), .62); put('spring_go', T(19.35), .22, .8); put('slow', T(19.6), .20, hit=False); put('hammer', T(21.55), .72); put('tag', T(21.05), .24); put('whoosh', T(21.7), .20, .8); put('hammer', T(22.9), .40, 1.5)
+put('cover', T(16.62), .55); put('tag', T(17.0), .28); put('trigger', T(18.9), .5); put('spring_go', T(19.35), .12, .8); put('slow', T(19.6), .13, hit=False); put('hammer', T(21.55), .72); put('tag', T(21.05), .24); put('whoosh', T(21.7), .20, .8); put('hammer', T(22.9), .40, 1.5)
 put('whoosh', T(23.75), .34, .75); put('time' if 'time' in S else 'slow', T(24.0), .18, hit=False); put('tag', T(26.35), .28); put('powder', T(27.5), .42, hit=False); put('tag', T(28.75), .24); put('tag', T(31.05), .24)
-put('piston', T(31.8), .30, .8); put('bullet', T(32.0), .34, hit=False); put('tag', T(34.25), .26); put('whoosh', T(35.95), .36); put('bullet', T(36.0), .42, 1.2, hit=False); put('whoosh', T(38.5), .32, 1.1); put('bullet', T(38.7), .55, 1.18, hit=False)
+put('piston', T(31.8), .30, .8); put('bullet', T(32.0), .34, hit=False); put('tag', T(34.25), .26); put('whoosh', T(35.95), .36); put('bullet', T(36.0), .42, 1.2, hit=False); put('whoosh', T(38.5), .20, 1.1); put('bullet', T(38.7), .40, 1.18, hit=False)
 put('shot', BANG, 1.0, bus=big); put('shot', BANG, .45, .6, bus=big); put('whoosh', T(42.24)+.12, .34, 1.1); put('gas', T(42.6), .13, .7, hit=False)
 put('slow', T(45.15), .26, hit=False); put('whoosh', T(46.55), .48, .85); put('gas', T(48.15), .34, hit=False); put('gas', T(49.4), .24, .85, hit=False); put('tag', T(48.15), .24); put('piston', T(51.55), .75); put('tag', T(51.25), .24); put('rod', T(52.35), .40); put('piston', T(54.2), .36, 1.15)
 put('whoosh', T(54.95), .28, .9); put('tag', T(55.65), .24); put('trigger', T(57.2), .5, .6); put('whoosh', T(58.6), .28); put('tag', T(59.35), .26); put('bolt', T(61.75), .45, 1.1); put('bolt', T(63.2), .60)

@@ -102,7 +102,7 @@ def gasfx(t):
 SEEN = {}
 def world(cv, t):
     x, y, z, r, sx, sy = cam(t); wc, wr = winopen(t); lit = 1.
-    rise = 1-back((t-.05)/.85, 1.1) if t < 1.2 else 0
+    rise = 1-back((t+.24)/.95, 1.1) if t < 1.2 else 0
     # --- fon
     k = 1920/2160; s = k*(1+.16*math.log(max(z, 1))); fx_ = 1920+max(-560, min(560, (x-440)*1.1)); d = smooth((z-1.6)/2.2); cv.save(); cv.translate(540+sx*.5, 860+sy*.5); cv.rotate(r*.0+.4*wn(t*.3)); cv.scale(s, s); cv.translate(-fx_, -1010)
     if d < 1: cv.drawImage(BGI, 0, 0, SAM)
@@ -260,7 +260,7 @@ if __name__ == '__main__':
         while len(ims) % 6: ims.append(ims[0]*0)
         cv2.imwrite(sys.argv[2], np.vstack([np.hstack(ims[i:i+6]) for i in range(0, len(ims), 6)]))
     else:
-        n, k = int(sys.argv[2]), int(sys.argv[3]); a, b = N*k//n, N*(k+1)//n; os.makedirs(HERE+'/out/frames', exist_ok=True); o = f'{HERE}/out/frames/p{k}.mp4'
+        n, k = int(sys.argv[2]), int(sys.argv[3]); a, b = N*k//n, N*(k+1)//n; os.makedirs(HERE+'/out/frames', exist_ok=True); o = f'{HERE}/out/frames/'+(sys.argv[4] if len(sys.argv) > 4 else 'p')+f'{k}.mp4'
         p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '10', '-pix_fmt', 'yuv420p', '-threads', '1', o], stdin=subprocess.PIPE)
         for i in range(a, b): p.stdin.write(shoot(i).tobytes())
         p.stdin.close(); p.wait(); print(k, a, b)

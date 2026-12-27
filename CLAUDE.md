@@ -15,7 +15,9 @@ Bu repo egasining (Jasurbek, "shef") kino, multfilm, montaj va tajribalari uchun
 - `docs/TEMUR.md`: Temur filmining to'liq pasporti (syujet, matnlar, ovozlar, uslub, xatolar va saboqlar). Temur yoki shu uslub kerak bo'lsa o'qi.
 - `library/*.lib`: hamma tayyor model (93 MB). `docs/KUTUBXONA.md`: ro'yxat va ishlatish. `docs/kutubxona.jpg`: rasmli katalog.
 - `src/`: dvigatel (Blender bpy + numpy, hammasi koddan). `audio/`: ovoz, tovush, musiqa, miks. `store/`: render qilingan kadrlar (siqilgan). `covers/`: muqovalar.
-- `src/ink2d.py`: yangi klassik 2D uslub (tush chiziq, cel soya, guash fon; Blendersiz, 4K kadr ~8 s). `films/ak47/`: AK-47 haqidagi 2D film; `gun.py` qismlarga ajratilgan qurol, `scene01.py` birinchi kadr (uslub tasdiqlangan), `SSENARIY.md` ssenariy va xavfsiz zonalar (9:16, tojikcha; avval video, keyin ovoz). Kerak: `pip install shapely`.
+- `src/ink2d.py` (chizish: tush chiziq, cel soya) + `src/sk2d.py` (harakat dvigateli, skia: har qism alohida qimirlaydi, istalgancha yaqinlashadi; 1080x1920 kadr ~0.2 s, 86 s film 3.5 daqiqada). 2D Reels shu bilan qilinadi, Blendersiz.
+- `films/ak47/`: "AK-47 qanday ishlaydi" (86 s, 9:16, tojikcha, tugagan). `gun.py` qurol qismlari, `inner.py` ichki mexanizm, `hands.py` qo'llar, `fx.py` yozuv/subtitr/olov/tutun, `film.py` sahna va kamera (`still` kadr, `render`), `cover.py` muqova, `audio/mix.py` ovoz+tovush, `finish.sh` yig'ish, `page/` topshirish sahifasi va podpis. Ovoz vaqti v, film vaqti T(v): ovoz va kadr bitta jadvalda. Kerak: `pip install shapely skia-python`, `apt install libegl1 libgl1`; avval `python3 bg.py`.
+- 2D saboqlar: birinchi kadrda qahramon ko'rinib tursin (bo'sh kadr yo'q); render oldidan `still` bilan hamma sahnani ko'r; ElevenLabs matnga aylantirish ham pulli (86 s = 453 kredit), oldin narxini ayt.
 - `README.md`: buyruqlar. `FILM_PLAN.md`: ishlab chiqarish kundaligi (tarix).
 - Yangi film: umumiy dvigatel `src/` da qolsin, filmning o'z sahna/ovoz/matnlari `films/<nom>/` da bo'lsin.
 
