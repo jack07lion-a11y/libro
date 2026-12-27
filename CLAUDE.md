@@ -18,6 +18,8 @@ Bu repo egasining (Jasurbek, "shef") kino, multfilm, montaj va tajribalari uchun
 - `README.md`: buyruqlar. `FILM_PLAN.md`: ishlab chiqarish kundaligi (tarix).
 - Yangi film: umumiy dvigatel `src/` da qolsin, filmning o'z sahna/ovoz/matnlari `films/<nom>/` da bo'lsin.
 
+- `films/raqqos_qush/`: haqiqiy hayvon videosi ustiga chizilgan multfilm (qo'l, buyum, hakamlar, ritmga mos). Shunga o'xshash ishda `README.md` ini o'qi, `art.py` va `scene.py` dan foydalan.
+
 ## Tez boshlash
 ```bash
 pip install bpy numba scikit-image opencv-python-headless scipy numpy pillow   # Python 3.13, bpy 5.3.1
