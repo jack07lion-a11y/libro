@@ -1,7 +1,7 @@
 # Qalin konturli 2D multfilm uslubi (namuna tahlili + bizning dvigatel)
 
 Namuna: 31 s, 720x1280, 30 k/s, 929 kadr (CircleToonsHD roligi, egasi yuborgan). Uslub o'rganildi, uning personajlari ishlatilmaydi.
-**Skill nomi hali aytilmagan: egasi nom berganda shu fayl va `films/top/` asosida skill qilinadi.**
+**Skill: Stick 2D animatsiya, `skills/stick-2d-animatsiya/` (dvigatel, qolip, misollar).**
 
 ## O'lchangan (720 px kenglikda)
 | Nima | Qiymat |

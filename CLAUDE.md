@@ -15,7 +15,7 @@ Bu repo egasining (Jasurbek, "shef") kino, multfilm, montaj va tajribalari uchun
 - `docs/TEMUR.md`: Temur filmining to'liq pasporti (syujet, matnlar, ovozlar, uslub, xatolar va saboqlar). Temur yoki shu uslub kerak bo'lsa o'qi.
 - `library/*.lib`: hamma tayyor model (93 MB). `docs/KUTUBXONA.md`: ro'yxat va ishlatish. `docs/kutubxona.jpg`: rasmli katalog.
 - `src/`: dvigatel (Blender bpy + numpy, hammasi koddan). `audio/`: ovoz, tovush, musiqa, miks. `store/`: render qilingan kadrlar (siqilgan). `covers/`: muqovalar.
-- `docs/MULTIK_USLUB.md`: qalin konturli 2D multfilm uslubi (tahlil, qoidalar, buyruqlar). `films/top/`: 1-sinov, "Uyda to'p o'ynama!" (12,4 s; egasiga yoqdi, qo'l harakati yoqmadi). `films/osh/`: 2-sinov, "Tuzi sal kam" (12,7 s; yangi qo'l tizimi `cast2.py`, hammasi `bash build.sh` bilan). Skill nomini egasi aytadi.
+- `docs/MULTIK_USLUB.md`: qalin konturli 2D multfilm uslubi (tahlil, qoidalar, buyruqlar). `films/top/`: 1-sinov, "Uyda to'p o'ynama!" (12,4 s; egasiga yoqdi, qo'l harakati yoqmadi). `films/osh/`: 2-sinov, "Tuzi sal kam" (12,7 s; yangi qo'l tizimi `cast2.py`, hammasi `bash build.sh` bilan). Shu uslubning skilli: **Stick 2D animatsiya** (`skills/stick-2d-animatsiya/`, yangi film: `new_film.sh`); egasi "stick 2D" desa shuni ishlat.
 - `README.md`: buyruqlar. `FILM_PLAN.md`: ishlab chiqarish kundaligi (tarix).
 - Yangi film: umumiy dvigatel `src/` da qolsin, filmning o'z sahna/ovoz/matnlari `films/<nom>/` da bo'lsin.
 

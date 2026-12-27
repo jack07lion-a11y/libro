@@ -5,6 +5,9 @@ import cast
 CFG.update(
  oshpaz=dict(H=680,hw=156,hh=130,heady=486,shy=318,shw=118,U=112,F=104,aw=(88,80,68),R=57),
  bobo=dict(H=600,hw=132,hh=118,heady=430,shy=276,shw=88,U=98,F=92,aw=(76,72,64),R=51))
+CFG['dada'].update(U=106,F=98,aw=(80,74,64),R=53);CFG['ogil'].update(U=72,F=68,aw=(52,50,48),R=44)
+# yeng: (kalta?, asosiy rang, yo'l-yo'l ranglar, manjet)
+SLEEVE=dict(oshpaz=(True,'#9c3140',(),'#c4525a'),bobo=(False,'#4d7046',('#e0b552','#8fb36a','#e0b552'),'#2f4a30'),dada=(False,CH,(CH2,CH3,CH2),CH4),ogil=(True,TS,(),TS2))
 def base2():
     p=base();p.update(al=(-70,170,-1.,0.),ar=(70,170,1.,0.),hl='relax',hR='relax',bl=(0,0),br=(0,0),pl=None,pr=None,tl=0,tr=0,puffc=0.);return p
 def lerp2(a,b,t):
@@ -68,27 +71,29 @@ class Fig(Draw):
         prop=p.get('pl' if side=='l' else 'pr')
         if prop:prop(s,hc,fa,mir,0)
         full=limb2(C,w)
-        if s.who=='oshpaz':      # bilak va panja - bitta yaxlit shakl
-            s.ink(union(full,hd),SKIN);m=8;sl=limb2(C[:m],w[:m]*1.16);col1=OSH1
+        short,col1,strp,cuff=SLEEVE[s.who]
+        if short:      # bilak va panja - bitta yaxlit shakl
+            s.ink(union(full,hd),SKIN);m=8;sl=limb2(C[:m],w[:m]*1.16)
         else:
-            s.ink(hd,SKIN);m=n-1;sl=limb2(C[:m],np.linspace(w0*1.1,w2*1.5,m));col1=BOB1
+            s.ink(hd,SKIN);m=n-1;sl=limb2(C[:m],np.linspace(w0*1.1,w2*1.5,m))
         for l in cr:s.line(l,LW*.74)
         s.ink(sl,col1,0);s.cv.save();s.cv.clipPath(sl,True)
         e=C[m-1];tg=C[m-1]-C[m-3];tg=tg/(np.hypot(*tg) or 1);nn=np.array([-tg[1],tg[0]])
-        if s.who=='oshpaz':
-            hw=w[m-1]*.58;q=e+tg*hw*.55;s.cv.drawPath(curve([q+nn*70-tg*9,q,q-nn*70-tg*9],False),strokep(20,OSH2));s.line([q+nn*70-tg*20,q-tg*11,q-nn*70-tg*20],5.5)
+        if short:
+            hw=w[m-1]*.58;q=e+tg*hw*.55;s.cv.drawPath(curve([q+nn*70-tg*9,q,q-nn*70-tg*9],False),strokep(20,cuff));s.line([q+nn*70-tg*20,q-tg*11,q-nn*70-tg*20],5.5)
         else:
             T_=np.gradient(C,axis=0);T_/=np.maximum(np.hypot(T_[:,0],T_[:,1])[:,None],1e-6);N_=np.c_[-T_[:,1],T_[:,0]]
             os_=np.sign(np.dot(N_[n//2],E-(sh+T)/2)) or 1;fo=np.hypot(*(T-sh))/(c['U']+c['F'])<.62
-            for o,cc in(((.10*os_,BOB3),(.34*os_,BOB2)) if fo else ((-.30,BOB2),(.02,BOB3),(.33,BOB2))):s.line(C[1:m]+N_[1:m]*w0*o,8,cc)
-            q=e+tg*w2*.55;s.cv.drawPath(curve([q+nn*70-tg*8,q,q-nn*70-tg*8],False),strokep(20,BOB4));s.line([q+nn*70-tg*20,q-tg*12,q-nn*70-tg*20],5.5)
+            for o,cc in(((.10*os_,1),(.34*os_,0)) if fo else ((-.30,0),(.02,1),(.33,2))):strp and s.line(C[1:m]+N_[1:m]*w0*o,8,strp[cc])
+            q=e+tg*w2*.55;s.cv.drawPath(curve([q+nn*70-tg*8,q,q-nn*70-tg*8],False),strokep(20,cuff));s.line([q+nn*70-tg*20,q-tg*12,q-nn*70-tg*20],5.5)
         s.cv.restore()
-        if s.who=='bobo' and p['fl' if side=='l' else 'fr']!=2:s.patch(sl,sh,sg,w0*1.05)
+        if not short and p['fl' if side=='l' else 'fr']!=2:s.patch(sl,sh,sg,w0*1.05)
         else:s.cv.drawPath(sl,strokep(LW))
         f=E-(sh+T)/2;fl=np.hypot(*f)
-        if fl>26 and s.who=='bobo':f/=fl;u=(T-sh)/max(np.hypot(*(T-sh)),1);z=E-f*w1*.40;s.line([z-u*13-f*4,z+f*5,z+u*13-f*4],LW*.55)   # tirsak burmasi
+        if fl>26 and not short:f/=fl;u=(T-sh)/max(np.hypot(*(T-sh)),1);z=E-f*w1*.40;s.line([z-u*13-f*4,z+f*5,z+u*13-f*4],LW*.55)   # tirsak burmasi
         if prop:prop(s,hc,fa,mir,1)
     def body(s):
+        if s.who in('dada','ogil'):return Draw.body(s)
         cv=s.cv;t=s.p['turn']*18
         if s.who=='oshpaz':
             B=blob(s.D(s.w([(-74,-392),(0,-400),(74,-392),(134,-346),(152,-250),(172,-150),(166,-60),(80,-40),(0,-38),(-80,-40),(-166,-60),(-172,-150),(-152,-250),(-134,-346)])),.95);s.ink(B,OSH1);cv.save();cv.clipPath(B,True)
@@ -105,10 +110,12 @@ class Fig(Draw):
             s.ink(blob(s.D([(-40+t,-360),(40+t,-360),(16+t,-200),(18+t,-40),(-18+t,-40),(-16+t,-200)]),.6),SHIRT,LW*.8)
             S=blob(s.D([(-140,-176),(0,-164),(140,-176),(142,-130),(0,-120),(-142,-130)]),.6);s.ink(S,'#2f5f9e',LW*.85);s.line(s.D([(-100,-150),(100,-148)]),5,'#e9d9a8');cv.restore();cv.drawPath(B,strokep(LW))
     def legs(s):
+        if s.who in('dada','ogil'):return Draw.legs(s)
         if s.who=='bobo':
             for sg in(-1,1):
                 b=np.array([sg*46+s.p['foot'][0],-24]);s.ink(limb(s.D([[sg*40,-90]])[0],b+[0,-20],b,74,62)[0],PANT);s.ink(blob(s.w([b+q for q in np.array([(-40,-14),(-28,-31),(0,-33),(28,-31),(40,-14),(46,10),(28,24),(-28,24),(-46,10)])])),BOOT)
     def head(s):
+        if s.who in('dada','ogil'):return Draw.head(s)
         c=s.c;w,h=c['hw'],c['hh'];cv=s.cv;p=s.p;t=p['turn'];q=lambda a,j=1.:s.Hd(s.w(a,j));cx=t*44;pc=p['puffc'];osh=s.who=='oshpaz'
         for sg in(-1,1):
             ex=sg*(w-1)-t*16;s.ink(blob(q(ell(ex,16,21,27),.6)),SKIN);s.line(q([(ex+sg*4,5),(ex+sg*10,15),(ex+sg*3,23)],.3),LW*.5)
