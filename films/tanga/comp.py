@@ -1,6 +1,6 @@
 """CG over footage.  python3 comp.py work_dir cg_dir out_dir frames [width]"""
 import sys, os, cv2, numpy as np
-import plate, OpenEXR
+import plate, OpenEXR, motion
 def exr(f):   # -> BGRA
     c = OpenEXR.File(f).channels(); k = {n.split('.')[-1]: v.pixels for n, v in c.items()}
     if 'RGBA' in k: return k['RGBA'][..., [2, 1, 0, 3]].astype(np.float32)
@@ -23,12 +23,37 @@ def held(p, a, C, u, v):      # things hidden behind the real bags come out blac
     for k in z.files:
         y = z[k] @ R.T + t; q = f * y[:, :2] / y[:, 2:] + [360, 640]; cv2.fillPoly(m, [np.int32([[(np.interp(a0, u[h // 2], np.arange(w))), np.interp(b0, v[:, w // 2], np.arange(h))] for a0, b0 in q])], 1)
     m = cv2.GaussianBlur(cv2.dilate(m, np.ones((7, 7))).astype(np.float32), (0, 0), 1.5)[..., None]; r = C.max(-1, keepdims=True) / (a + 1e-4); s = np.clip((r - .012) / .035, 0, 1); return a * (1 - m * (1 - s))
+_s = {}
+def shiver(p, x, y, w):      # the thin film of the real bags gives way where a coin lands and trembles for a moment
+    if not _s:
+        z = np.load(os.environ['SIM']); X, H = z['X'], z['hit']; t0 = float(z['t0']); L = []
+        for f in range(1, len(X)):
+            for i in np.where((H[f] > 50) & (H[f - 1] < 50) & ~((X[f, :, 1] > -24) & (X[f, :, 0] < -36)))[0]: L.append((t0 + f / 30, *X[f, i], min(H[f, i], 420) / 420))
+        _s['h'] = np.array(L); _s['c'] = np.load(os.path.dirname(os.path.abspath(__file__)) + '/assets/qoplar.npz'); print('bag hits', len(L))
+    t = (p - F0) / 30; h = _s['h']; dt = t - h[:, 0]; h = h[(dt >= 0) & (dt < .75)]
+    if not len(h): return x, y
+    R, T = plate.cam(p); pj = lambda P: (lambda q: cv2.projectPoints(q, np.zeros(3), np.zeros(3), K, plate.DC)[0][:, 0])(np.float64(P) @ R.T + T)
+    m = np.zeros((1280, 720), np.uint8); [cv2.fillPoly(m, [np.int32(pj(_s['c'][k]))], 1) for k in _s['c'].files]; m = np.minimum(cv2.GaussianBlur(cv2.erode(m, np.ones((9, 9))).astype(np.float32), (0, 0), 5), 1); D = np.zeros((320, 180), np.float32); uv = pj(h[:, 1:4]) / 4; yy, xx = np.mgrid[0:320, 0:180]
+    for (a, b), q in zip(uv, h):
+        e = t - q[0]; A = 3.2 * q[4] * np.exp(-e / .16) * np.cos(2 * np.pi * 6.5 * e); i0, i1, j0, j1 = int(max(b - 18, 0)), int(min(b + 19, 320)), int(max(a - 18, 0)), int(min(a + 19, 180))
+        if i1 > i0 and j1 > j0: D[i0:i1, j0:j1] += A * np.exp(-((xx[i0:i1, j0:j1] - a) ** 2 + (yy[i0:i1, j0:j1] - b) ** 2) / 60.)
+    D = 4.5 * np.tanh(cv2.resize(D, (720, 1280), interpolation=cv2.INTER_CUBIC) / 4.5) * m; d = rm(D, x, y, cv2.INTER_LINEAR); return x + .35 * d, y - d
+def real_bucket(p, u, v):     # the real bucket cut out of the footage and shaken; the model takes over inside the first gush
+    R, T = plate.cam(p); A, o = motion.bmat((p - F0) / 30, float(np.interp(p, [219, 258, 263], [1.7, 1.7, 1.]))); h = np.array([R[0, 0], R[0, 1], 0]); h /= np.linalg.norm(h); pj = lambda P: (lambda q: f * q[:, :2] / q[:, 2:] + [360, 640])(P @ R.T + T)
+    Q = np.array([-6 * h, 6 * h, 6 * h + [0, 0, 11.5], -6 * h + [0, 0, 11.5]]); H = cv2.getPerspectiveTransform(np.float32(pj(Q @ A.T + o)), np.float32(pj(Q))); d = H[2, 0] * u + H[2, 1] * v + H[2, 2]; a = (H[0, 0] * u + H[0, 1] * v + H[0, 2]) / d; b = (H[1, 0] * u + H[1, 1] * v + H[1, 2]) / d
+    th = np.linspace(0, 2 * np.pi, 60); hull = cv2.convexHull(np.float32(np.r_[pj(np.c_[4.75 * np.cos(th), 4.75 * np.sin(th), 0 * th]), pj(np.c_[6.35 * np.cos(th), 6.35 * np.sin(th), 0 * th + 11.2])])); m = np.zeros((5120, 2880), np.uint8); cv2.fillPoly(m, [np.int32(hull * 4)], 255); m = cv2.GaussianBlur(m, (0, 0), 3.5).astype(np.float32) / 255
+    n = np.stack([(a - 360) / f, (b - 640) / f, np.ones_like(a)], -1).reshape(-1, 3); q = cv2.projectPoints(n, np.zeros(3), np.zeros(3), K, plate.DC)[0].reshape(*a.shape, 2); im = cv2.imread(f'{plate.P}/{p:04d}.png').astype(np.float32); return np.clip(rm(im, q[..., 0], q[..., 1]), 0, 255), rm(m, a * 4, b * 4, cv2.INTER_LINEAR, cv2.BORDER_CONSTANT)[..., None]
 def frame(p, cgd, w):
-    z, cx, cy = cam(p); x, y, u, v = undist_map(w, z, cx, cy); pl = np.clip(rm(cv2.imread(f'{plate.P}/{p:04d}.png').astype(np.float32), x - .5, y - .5), 0, 255); fn = f'{cgd}/{p:04d}.exr'
+    z, cx, cy = cam(p); x, y, u, v = undist_map(w, z, cx, cy); X1, Y1 = shiver(p, x, y, w) if p > F0 and 'SIM' in os.environ else (x, y); pl = np.clip(rm(cv2.imread(f'{plate.P}/{p:04d}.png').astype(np.float32), X1 - .5, Y1 - .5), 0, 255); fn = f'{cgd}/{p:04d}.exr'
     if p >= IN and os.path.exists(fn):
         H = plate.floorH(p); q = np.linalg.inv(H); o = q[2, 0] * u + q[2, 1] * v + q[2, 2]; tx = (q[0, 0] * u + q[0, 1] * v + q[0, 2]) / o; ty = (q[1, 0] * u + q[1, 1] * v + q[1, 2]) / o; T = rm(plate.clean.T, tx, ty, cv2.INTER_CUBIC); m = rm(plate.clean.m, tx, ty, cv2.INTER_LINEAR, cv2.BORDER_CONSTANT) * (o * q[2, 2] > -9)
         r = (m > .01) & (m < .3); g = (pl[r].mean(0) / T[r].mean(0)) if r.sum() > 99 else 1.; m = m[..., None]; pl = pl * (1 - m) + np.clip(T * g, 0, 255) * m
-        c = exr(fn); s = c.shape[1] / (720 * OV); X = (u - 360) * s + c.shape[1] / 2 - .5; Y = (v - 640) * s + c.shape[0] / 2 - .5; c = np.maximum(rm(c, X, Y, cv2.INTER_CUBIC), 0); a = np.clip(c[..., 3:], 0, 1); C = cv2.GaussianBlur(c[..., :3], (0, 0), .55 * w / 720)
+        k = float(p >= 264)
+        if k < 1: rb, rmk = real_bucket(p, u, v)
+        c = exr(fn); r_ = c[..., 2]; sat = np.clip(((r_ - c[..., 0]) / (r_ + 1e-3) - .3) / .3, 0, 1)[..., None]; gy = c[..., :3].mean(-1, keepdims=True); c[..., :3] = c[..., :3] * (1 - sat) + (c[..., :3] * .72 + gy * .28) * .66 * sat; s = c.shape[1] / (720 * OV); X = (u - 360) * s + c.shape[1] / 2 - .5; Y = (v - 640) * s + c.shape[0] / 2 - .5; c = np.maximum(rm(c, X, Y, cv2.INTER_CUBIC), 0); a = np.clip(c[..., 3:], 0, 1)
+        if k < 1:      # under the coins: model fades in
+            c = c * k; a = a * k; pl = pl * (1 - rmk * (1 - k)) + rb * rmk * (1 - k)
+        C = cv2.GaussianBlur(c[..., :3], (0, 0), .55 * w / 720)
         a = cv2.GaussianBlur(a, (0, 0), .55 * w / 720)[..., None]; L = shoulder(C) + lin(pl / 255) * (1 - a); gl = np.maximum(C - .75, 0); L = L + .05 * cv2.GaussianBlur(gl, (0, 0), 9 * w / 720)
         n = np.random.default_rng(p).normal(0, 1, (w * 16 // 9 // 2, w // 2, 1)).astype(np.float32); n = cv2.resize(n, (w, w * 16 // 9), interpolation=cv2.INTER_CUBIC)[..., None]; pl = np.clip(srgb(L), 0, 1) * 255 + n * 1.3 * a
     return np.clip(pl + .5, 0, 255).astype(np.uint8)

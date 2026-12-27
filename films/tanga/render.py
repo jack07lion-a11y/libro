@@ -7,11 +7,7 @@ F0 = 264; OV = 1.05                         # overscan for the lens curve
 def frames(a):
     if ',' in a or '-' not in a: return [int(x) for x in a.split(',')]
     a, _, st = a.partition(':'); i, j = a.split('-'); return list(range(int(i), int(j) + 1, int(st or 1)))
-def wob(t):
-    """bucket shake: lift, tilt(x,y), slide - rattles before the first gush, kicks at every blast"""
-    a = np.interp(t, [-1.5, -1.4, -1.15, -1.0, -.7, -.2, 0, .1, .7, 1.2, 1.45, 1.52, 1.9, 2.3, 4.2, 4.27, 4.75, 5.2, 5.95, 6.05, 6.6, 7.1], [0, .30, .25, .12, .75, 1.2, 1.25, 1., .45, .12, .2, 1., .7, .1, .1, 1., .75, .1, .1, 1.1, .8, 0])
-    s = lambda f, p: np.sin(2 * np.pi * f * t + p) * .65 + np.sin(2 * np.pi * f * 1.73 * t + p * 2.1) * .35
-    tx, ty = a * .085 * s(6.3, .4), a * .10 * s(7.1, 1.9); lift = 4.6 * np.hypot(tx, ty) * .85 + a * .35 * max(0, s(5.2, 2.7)) ** 2; return lift, tx, ty, a * .12 * s(3.1, .9), a * .22 * s(4.3, 0.), a * .22 * s(3.7, 2.)
+from motion import wob
 def bmat(t): l, tx, ty, tz, x, y = wob(t); return Matrix.Translation((x, y, l)) @ Matrix.Rotation(tx, 4, 'X') @ Matrix.Rotation(ty, 4, 'Y') @ Matrix.Rotation(tz, 4, 'Z')
 def tmpl(seg):
     o = models.coin(False, 't', seg); m = o.data; V = np.empty(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', V); F = np.empty(len(m.loops), np.int32); m.loops.foreach_get('vertex_index', F); U = np.empty(len(m.loops) * 2, np.float32); m.uv_layers[0].data.foreach_get('uv', U); MI = np.empty(len(m.polygons), np.int32); m.polygons.foreach_get('material_index', MI)
