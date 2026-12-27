@@ -1,6 +1,6 @@
 import cairocffi as cairo, math, random, numpy as np
 W,H=720,1280
-INK=(26,20,22);BOIL=[0];_n=[0]
+INK=(26,20,22);BOIL=[0];_n=[0];ANT=1.   # ANT: mo'ylov balandligi
 def rgb(c,a=1.): return (c[0]/255,c[1]/255,c[2]/255,a)
 def ease(u): u=min(1,max(0,u));return u*u*(3-2*u)
 def back(u): u=min(1,max(0,u))-1;return 1+u*u*(2.7*u+1.7)
@@ -45,6 +45,7 @@ def head(c,kind,x,y,yaw,lw,tilt=0,look=(0,0),lid=.4,brow=0,mo=(0,1),ant=0,T=0,fr
             bx=sd*24*co+20*s;by=-ry+7-abs(sd*co)*1.5
             sw=ant*(1+.25*sd)
             p=[(bx,by),(bx+sd*7*co+sw*7,by-32),(bx+sd*12*co+sw*20+8*s,by-60),(bx+sd*24*co+sw*42+30*s,by-84+abs(sw)*8),(bx+sd*34*co+sw*62+50*s,by-92+abs(sw)*22)]
+            p=[(q[0],by+(q[1]-by)*ANT) for q in p]
             line(c,p,INK,lw*1.45);oval(c,*p[-1],7.5,7.5,(232,158,58),INK,lw*.8,amp=.12)
     if A: antenna(0)
     pts=ell(0,0,rx,ry,16)
@@ -80,7 +81,8 @@ def head(c,kind,x,y,yaw,lw,tilt=0,look=(0,0),lid=.4,brow=0,mo=(0,1),ant=0,T=0,fr
         if A:                               # chumoli jag'lari
             for sd in (-1,1): 
                 line(c,[(X+sd*(m+3),Y-7),(X+sd*(m+8),Y+2+o*5),(X+sd*(m+2),Y+9+o*9)],INK,lw*.75)
-        if o<.08: line(c,[(X-m*.85,Y+3),(X,Y-.5),(X+m*.85,Y+3)],INK,lw*.85)
+        if o<0: line(c,[(X-m*1.05,Y-4),(X-m*.4,Y+5),(X+m*.4,Y+5),(X+m*1.05,Y-5)],INK,lw*.85)
+        elif o<.08: line(c,[(X-m*.85,Y+3),(X,Y-.5),(X+m*.85,Y+3)],INK,lw*.85)
         else:
             hh=4+13*o;M=[(X-m,Y-2),(X-m*.5,Y-4),(X,Y-4.5),(X+m*.5,Y-4),(X+m,Y-2),(X+m*.72,Y+hh*.72),(X,Y+hh),(X-m*.72,Y+hh*.72)]
             shape(c,M,(92,26,32),INK,lw*.7,amp=.3);c.save();c.new_path();spline(c,M);c.clip()
