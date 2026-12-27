@@ -20,7 +20,7 @@ def all():
     for k, c1, c2 in (('emer', (.0, .20, .10), (.01, .42, .22)), ('ruby', (.35, .0, .02), (.65, .02, .05)), ('saph', (.0, .07, .30), (.02, .22, .55))):
         g = mk(k); p = g.n('TexCoord', 3); g.bsdf(Base_Color=g.mix(g.noise(p, .7, 4, dist=1.), c1, c2), Roughness=.08, Coat_Weight=1., Coat_Roughness=.02, Specular_IOR_Level=.8)
     g = mk('enamel'); u = uvs(g); v = tx(g, 'vine', u); g.bsdf(Base_Color=g.mix(v[0], g.mix(g.noise(u, 2., 3), (.0, .26, .24), (.02, .42, .38)), GOLD), Metallic=v[0], Roughness=.16, Coat_Weight=.9, Coat_Roughness=.03, Normal=g.bump(v[1], .7, .25))
-    g = mk('glow'); u = uvs(g); l = tx(g, 'lat', u); sx = g.n('SeparateXYZ', None, None, Vector=u).outputs; e = g.n('Emission', 0, None, Color=g.mix(g.noise(u, 1.3, 2), (1., .46, .12), (1., .66, .30)), Strength=g.math('MULTIPLY', l[0], g.ramp(g.noise(g.n('TexCoord', 3), .06, 2), .35, .7, .5, 2.4))); b = g.bsdf(False, Base_Color=GOLD, Metallic=1., Roughness=.3); g.surf(g.n('MixShader', 0, None, i0=l[0], i1=b, i2=e)); g.m.cycles.emission_sampling = 'NONE'
+    g = mk('glow'); u = uvs(g); l = tx(g, 'lat', u); sx = g.n('SeparateXYZ', None, None, Vector=u).outputs; e = g.n('Emission', 0, None, Color=g.mix(g.noise(u, 1.3, 2), (1., .50, .20), (1., .70, .40)), Strength=g.math('MULTIPLY', l[0], g.ramp(g.noise(g.n('TexCoord', 3), .06, 2), .42, .68, .10, 2.2))); b = g.bsdf(False, Base_Color=GOLD, Metallic=1., Roughness=.3); g.surf(g.n('MixShader', 0, None, i0=l[0], i1=b, i2=e)); g.m.cycles.emission_sampling = 'NONE'
     g = mk('light'); g.surf(g.n('Emission', 0, None, Color=(1., .80, .50), Strength=9.)); g.m.cycles.emission_sampling = 'NONE'
     return R
 ORDER = ['gold', 'goldvine', 'pearl', 'pearlvine', 'pearlstar', 'brick', 'emer', 'ruby', 'saph', 'enamel', 'glow', 'light']

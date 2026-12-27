@@ -26,7 +26,7 @@ def crest(m, x0, x1, y, z, h, n=6):
     t = np.linspace(0, 1, 15); half = np.interp(t, [0, .12, .3, .5, .62, .8, 1.], [.30, .30, .46, .36, .20, .13, .0])
     for i in range(n):
         c = x0 + w * (i + .5); P = np.stack([np.stack([c + sx * half * w * .95, np.full(15, y) - .28 * (1 - abs(sx)), z + h * (.18 + .82 * t)], -1) for sx in (-1, -.5, 0, .5, 1)], 1); m.grid(P, P[..., [0, 2]] / 3, I['pearl' if i % 2 else 'gold'], True)
-def bay(w, h, a, s, p, dep=3., back='glow', wall='pearlvine', pier='brick', foil=0, cols=True, crest_h=0., corb=8, det=30, seed=0, sc=None, pt=None):
+def bay(w, h, a, s, p, dep=3., back='glow', wall='pearlvine', pier='pearlvine', foil=0, cols=True, crest_h=0., corb=8, det=30, seed=0, sc=None, pt=None):
     """Bitta ravoq: burama ustun, pog'onali yoy, naqshli devor, karniz."""
     m = M(); ch = h * .15; H = h - ch; C = curve(a, s, p, det); u = min(w * .05, 1.2)
     prof = [(0, dep, 'pearl'), (0, dep * .45, 'gold'), (.7 * u, dep * .45, 'emer'), (.7 * u, dep * .25, 'gold'), (1.4 * u, dep * .25, 'pearlstar'), (1.4 * u, .0, 'gold'), (1.8 * u, -.35 * u, 'gold'), (2.2 * u, 0., None)]

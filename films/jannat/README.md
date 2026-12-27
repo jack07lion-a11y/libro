@@ -1,6 +1,6 @@
 # Jannat (46 s ovoz, 21 gap)
 
-Holat: qasr sahnasi uslub namunasi, egasi tasdiqlashini kutmoqda. Hamma obyekt yangi, koddan; Temur modellari ishlatilmaydi.
+Holat, qoidalar va ssenariy: `HANDOFF.md`. Pastdagi buyruqlar eski qasr uchun (`eski_qasr/`).
 
 - Ovoz: `out/jannat_toza_ovoz.wav` (asl ovoz, tozalangan). Gaplar orasi cho'ziladi, rasm uzoqroq ko'rinadi.
 - `palace.py` qasr, `garden.py` bog'/daryo/daraxt/gul, `clouds.py` osmon, `jmats.py` + `tex.py` material va naqsh, `scene.py` yig'ish, `motion.py` harakat va kamera, `grade.py` + `finish.py` rang va video, `sound.py` namuna tovushi.

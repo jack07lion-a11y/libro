@@ -3,9 +3,9 @@ import numpy as np, time, sys
 from lib import *; import jmats, palace, garden as ga, clouds
 from mathutils import Vector
 CAM = np.array([-61., -1012., 6.6]); LOOK = np.array([-24., 0., 206.]); LENS = 27.; S = {}
-def world():
+def world(sky='sky'):
     s = bpy.context.scene; w = bpy.data.worlds.new('osmon'); s.world = w; w.use_nodes = True; t = w.node_tree; t.nodes.clear(); N = lambda k, **p: [setattr(n := t.nodes.new('ShaderNode' + k), a, b) for a, b in p.items()] and n or t.nodes.new('ShaderNode' + k)
-    Z = np.load(W + '/sky.npz'); im = lambda n, a: image(n, a.astype('f4')); a0, a1, e0, e1 = np.radians(clouds.WIN); g = G.__new__(G); g.t = t; g.out = t.nodes.new('ShaderNodeOutputWorld')
+    Z = np.load(W + f'/{sky}.npz'); im = lambda n, a: image(n, a.astype('f4')); a0, a1, e0, e1 = np.radians(clouds.WIN); g = G.__new__(G); g.t = t; g.out = t.nodes.new('ShaderNodeOutputWorld')
     d = g.n('TexCoord', 0); x, y, z = g.n('SeparateXYZ', None, None, Vector=d).outputs; az = g.math('ARCTAN2', x, y); el = g.math('ARCSINE', z)
     def smpl(i, u, v): n = t.nodes.new('ShaderNodeTexImage'); n.image = i; n.extension = 'EXTEND'; g.set(n.inputs[0], g.n('CombineXYZ', 0, None, X=u, Y=v)); return n.outputs[0]
     win = smpl(im('win', Z['win']), g.math('DIVIDE', g.math('SUBTRACT', az, a0), a1 - a0), g.math('DIVIDE', g.math('SUBTRACT', el, e0), e1 - e0)); ful = smpl(im('ful', Z['full']), g.math('ADD', g.math('DIVIDE', az, TAU), .5), g.math('ADD', g.math('DIVIDE', el, np.pi), .5))
@@ -54,9 +54,12 @@ def build(q=1.):
     BM = G('qush'); BM.bsdf(Base_Color=(.95, .94, .92), Roughness=.5); S['birds'] = []
     for i in range(16): p = np.array([-150 + 26 * i + r.normal(0, 14), -640 + r.normal(0, 60), 105 + 12 * np.sin(i * .9) + r.normal(0, 9)]); o = put(ga.bird(i, r.uniform(-1, 1)).data('q', [BM.m]), T(*p, r.normal(.3, .15), 4.2)); S['birds'].append((o, p))
     light('nur', (np.radians(57), 0, np.radians(-58)), 6.4, (1., .70, .40), .07); light('nur2', (np.radians(62), 0, np.radians(118)), 1.3, (1., .62, .52), .5)
+    setup()
+    print('sahna', round(time.time() - t0), 's', len(bpy.data.objects), 'obyekt', flush=True)
+def setup():
+    s = bpy.context.scene
     c = bpy.data.objects.new('kamera', bpy.data.cameras.new('kamera')); s.collection.objects.link(c); c.data.clip_end = 6e4; c.data.clip_start = .1; s.camera = c; S['cam'] = c
     s.render.engine = 'CYCLES'; k = s.cycles; k.use_denoising = True; k.max_bounces = 6; k.diffuse_bounces = 2; k.glossy_bounces = 3; k.transmission_bounces = 3; k.transparent_max_bounces = 10; k.sample_clamp_indirect = 5; k.use_light_tree = False; k.caustics_reflective = False; k.caustics_refractive = False; s.render.threads_mode = 'AUTO'; s.render.use_persistent_data = True
-    print('sahna', round(time.time() - t0), 's', len(bpy.data.objects), 'obyekt', flush=True)
 def cam(t=0.):
     p, q = CAM.copy(), LOOK.copy(); c = S['cam']; c.location = p; c.rotation_euler = (Vector(q) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); c.data.lens = LENS; c.data.dof.use_dof = False
 def shoot(path, w=1280, h=720, spp=16):
