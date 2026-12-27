@@ -127,7 +127,11 @@ def inside(cv, v, t):
     def mid(c):
         for a, b_, fn in ((49.3, 50.05, sabot), (50.2, 50.98, charge)):
             if a-.05 < v < b_+.35: up = seg(v, a, a+.38); ra = ein((v-a-.42)/(b_-a-.42)); x = -78+(112 if fn is sabot else 92)*ra-(0 if fn is sabot else 6); y = 78+102*up; bx(c, x-24, x+20, y-10, y-7, -9, 9, ST_, w=1.7) if ra < .05 else None; c.save(); ctx = R.at(Mt(x, y, 0)); ctx.__enter__(); fn(c); ctx.__exit__(); c.restore(); ram = x-(30 if fn is sabot else 21); tub(c, (min(-104, ram-4), y, 0), (ram, y, 0), 3.2, C=CR, w=1.6) if ra > 0 else None; bx(c, ram-4, ram, y-6, y+6, -6, 6, RED, w=1.7) if ra > 0 else None
-    cutaway(cv, t, cr if not az else (0 if v < 43.4 else 3 if v < 46.0 else 1), rot=rot, breech=br, full=full, azo=not full, lit=int(max(0, (v-47.9)/1.1*22)) if az and v < 49.4 else -1, mid=mid if az and v > 49 else None, men=True)
+    if not az: cutaway(cv, t, cr, rot=rot, breech=br)
+    else:   # ekipaj bilan charxpalak -> o'qlash ko'rinishi: silliq o'tish
+        q = seg(v, 49.0, 49.4); A = lambda: cutaway(cv, t, 3, rot=rot, breech=br, full=True, azo=False, lit=int(max(0, (v-47.9)/1.1*22))); B = lambda: cutaway(cv, t, 1, rot=rot, breech=br, mid=mid)
+        if q < 1: A()
+        if q > 0: cv.saveLayerAlpha(None, int(255*q)); B(); cv.restore()
     if v > 51.9 and v < 52.6: X, Y = R(24, 180, 4); sparks(cv, float(X), float(Y), v-51.97, 40, 14, 4, '#ffe08a', 2.2)
 # ---------- ichni ochish: zirh ustidan chiziq o'tadi
 WIPE = [(8.95, 9.75, 1), (10.05, 10.5, 0), (11.75, 12.25, 1), (13.9, 14.35, 0), (42.45, 43.1, 1), (53.12, 53.5, 0)]
