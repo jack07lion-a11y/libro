@@ -3,3 +3,13 @@ out/s01.svg
 out/prev.png
 __pycache__/
 out/kadr01.png
+raw.png
+s01.svg
+prev.png
+kadr01.png
+bg*.png
+bg.svg
+frames/
+*.mp4
+__pycache__/
+audio/*.wav
