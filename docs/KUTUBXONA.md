@@ -24,6 +24,9 @@ Hammasi noldan, koddan yasalgan; tashqi model yoki tekstura yo'q. Rasmli katalog
 
 `s28` birinchi marta ~2 daqiqa oladi (podshoh plashi qayta simulyatsiya qilinadi). `.blend` lar harakatsiz holat; **harakat kodda**.
 
+## Jason Smile va Meowtin
+Bu ikkisi `library/` da emas, koddan quriladi (~40 s): `cd films/jason_meowtin && python3 save.py jason|cat out.blend`. Suyak va 52 mimika ichida. Batafsil: `docs/JASON_MEOWTIN.md`.
+
 ## Harakat kutubxonasi (src/)
 - `motion.py`: otning chopishi va turishi (tuyoq sirg'almaydi), yol va dum, suyakli odam `Man`, plash/etak/qurol inersiyasi, olov.
 - `faces.py`: og'iz, tish, jag', lab, qosh, qovoq; ovoz faylidan lab sinxroni. `antrig.py`: chumolining olti oyoqli yurishi.

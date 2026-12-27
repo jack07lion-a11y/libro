@@ -285,11 +285,12 @@ def bodyw(v, arm, SH, EL, WR, z=(.39, .48, .60), sx=(.075, .150)):
     b = 1 - arm_; h = sm(z[0] + .05, z[0] - .05, v[:, 2]); c = sm(z[1] - .05, z[1] + .05, v[:, 2]); W['hips'] = b * h; W['chest'] = b * c; W['spine'] = b * np.clip(1 - h - c, 0, 1); shd = np.exp(-((along + .03) / .05) ** 2) * .35 * b * (a > .05); W['chest'] = W['chest'] - np.minimum(shd, W['chest'])
     for sd, g in (('.L', 1), ('.R', -1)): on = (v[:, 0] * g > 0); W['upper_arm' + sd] = arm_ * (1 - fo) * on; W['forearm' + sd] = arm_ * fo * on; W['shoulder' + sd] = shd * on
     return W
-def teeth_tongue(nm, H, face, arm, M, O, tw=.74, th=.07, dp=.030):
+def teeth_tongue(nm, H, face, arm, M, O, tw=.74, th=.07, dp=.030, tv=-.075, td=.075, teeth=True):
     n, m = 60, 10; x = np.linspace(-tw, tw, n) * H.a; t = np.linspace(0, 1, m); X, T = np.meshgrid(x, t, indexing='ij'); edge = np.sqrt(np.clip(1 - (X / (tw * H.a)) ** 4, 0, 1)); u, v = X.ravel(), (.03 - (th * edge + .03) * T).ravel(); dpp = dp + (.010 * (2 * T - 1) ** 4).ravel()
     fn = lambda w: H.deform({k: a for k, a in w.items() if k not in ('jawOpen', 'mouthClose')}, u, v, np.ones(len(u)), dpp, 1.)
     f = [(i * m + j, i * m + j + 1, (i + 1) * m + j + 1, (i + 1) * m + j) for i in range(n - 1) for j in range(m - 1)]; q0 = fn({}); o = mesh(nm + '_teeth', q0, f, M['teeth']); keys(o, fn, q0, [k for k in ARKIT if k.startswith('mouth') or k.startswith('noseS')]); follow(o, face); setw(o, arm, {'head': 1.}); so = o.modifiers.new('Solid', 'SOLIDIFY'); so.thickness = .008; O['teeth'] = o
-    s = Sculpt(); s.ell((0, 0, 0), (1, 1, 1), k=.1); a, b = s.mesh((-1.3,) * 3, (1.3,) * 3, .07); uu = a[:, 0] * H.a * .50; vv = -.075 + a[:, 2] * .068 * H.a / .4; dq = .075 + a[:, 1] * .042
+    if not teeth: bpy.data.objects.remove(O.pop('teeth'))
+    s = Sculpt(); s.ell((0, 0, 0), (1, 1, 1), k=.1); a, b = s.mesh((-1.3,) * 3, (1.3,) * 3, .07); uu = a[:, 0] * H.a * .50; vv = tv + a[:, 2] * .068 * H.a / .4; dq = td + a[:, 1] * .042
     def tf(w):
         p = H.deform({k: z for k, z in w.items() if k in ('jawOpen', 'mouthLeft', 'mouthRight', 'jawLeft', 'jawRight', 'mouthFunnel', 'mouthClose')}, uu, vv, -np.ones(len(uu)), dq, 1.); to = w.get('tongueOut', 0)
         if to: p = p + to * sm(.5, -1, a[:, 1])[:, None] * np.array([0, -.075, -.045])

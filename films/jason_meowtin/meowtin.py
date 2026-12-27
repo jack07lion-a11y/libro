@@ -54,6 +54,7 @@ def build(hi=True, dens=1.):
             if q is not None: dv += q[1][0] * x; du += q[0][0] * x
         return du * t, v0[0] + (vm + dv - v0[0]) * t
     ink('Meowtin_philtrum', H, f, arm, M['ink'], ph, [k for k in ARKIT if k.startswith('mouth') or k == 'jawOpen'], th=.0044, up=.006, taper=(0, 0))
+    teeth_tongue('Meowtin', H, f, arm, M, O, teeth=False, tv=-.02, td=.060)
     dn = sm(.026, .040, H.far) * (H.dp == 0) * sm(.020, .030, np.linalg.norm((v - H.nose) * [.8, 1, 1.2], axis=1)); ED = []
     for g, sd in ((1, L), (-1, R)):
         c = at(H, g * .050, .086); O['eye' + sd] = doteye('Meowtin_eye' + sd, H, f, arm, M['eye'], sd, c, (.062, .130), .026, slide=(.09, .08), hh=.0045, hb=.0112, lean=.22); e = lift(H, np.array([c[0]]), np.array([c[1]]), 0)[0]; ED.append(c)
