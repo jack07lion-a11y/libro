@@ -35,11 +35,11 @@ for t in (4.1,15.2,18.3,20.4):                              # uzoqdagi qush
     for k in range(3):
         n=int(.09*SR);u=np.arange(n)/SR;put(np.sin(2*np.pi*np.cumsum(np.linspace(3300,2500+300*k,n))/SR)*np.sin(np.pi*np.linspace(0,1,n))**2,t+k*.15,.018,.5)
 d=np.convolve(act[::480],np.ones(12)/12,'same');duck=1-.5*np.interp(np.arange(N),np.arange(len(d))*480,d)
-# asl videoning minus musiqasi (minus.py -> music.py), xuddi o'sha vaqtda; gap ostida 3 dB past
+# asl videoning minus musiqasi (minus.py -> music.py), xuddi o'sha vaqtda; gap ostida 4 dB past
 r=subprocess.run(['ffmpeg','-v','error','-i','audio/music.flac','-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout
 mu=np.zeros((N,2));r=np.frombuffer(r,np.float32).reshape(-1,2)[:N];mu[:len(r)]=r;mu*=np.clip((22.33-tt)/.9,0,1)[:,None]
-MG=1.45;db=lambda q:20*np.log10(np.sqrt((q**2).mean())+1e-9);on=act>0
-mu*=MG*(1-.3*np.interp(np.arange(N),np.arange(len(d))*480,d))[:,None]
+MG=1.1;db=lambda q:20*np.log10(np.sqrt((q**2).mean())+1e-9);on=act>0
+mu*=MG*(1-.4*np.interp(np.arange(N),np.arange(len(d))*480,d))[:,None]
 print('gap ostida: ovoz %.1f dB, musiqa %.1f dB; gapsiz joyda musiqa %.1f dB'%(db(vo[on]),db(mu[on]),db(mu[~on])))
 m=vo+mu+am*.45*duck[:,None];m*=np.clip((END-.1-tt)/.9,0,1)[:,None]**.7
 subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','loudnorm=I=-14:TP=-1.5:LRA=9','-ar',str(SR),sys.argv[1]],input=m.astype(np.float32).tobytes())
