@@ -9,7 +9,7 @@ const poly=(s,z=1)=>'M'+s.map(q=>f1(q[0])+' '+f1(q[1])).join('L')+(z?'Z':'');
 const path=(p,z=1)=>poly(sample(p,z),z);
 const F=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
 // siyoh chiziq: uchlari ingichka
-function ink(p,w=5,c=INK,o={}){const s=sample(p,0,10),n=s.length,L=[],Rr=[];for(let i=0;i<n;i++){const a=s[max(0,i-1)],b=s[min(n-1,i+1)],l=hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,u=i/(n-1),h=w/2*(o.s?pow(1-u,.6):o.e?pow(u,.6):pow(sin(PI*cl(u,.02,.98)),.65));L.push([s[i][0]+nx*h,s[i][1]+ny*h]);Rr.unshift([s[i][0]-nx*h,s[i][1]-ny*h])}return F(poly([...L,...Rr]),c,o.x||'')}
+function ink(p,w=5,c=INK,o={}){if(p.length<2)return"";const s=sample(p,0,10),n=s.length,L=[],Rr=[];for(let i=0;i<n;i++){const a=s[max(0,i-1)],b=s[min(n-1,i+1)],l=hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l,ny=(b[0]-a[0])/l,u=i/(n-1),h=w/2*(o.s?pow(1-u,.6):o.e?pow(u,.6):pow(sin(PI*cl(u,.02,.98)),.65));L.push([s[i][0]+nx*h,s[i][1]+ny*h]);Rr.unshift([s[i][0]-nx*h,s[i][1]-ny*h])}return F(poly([...L,...Rr]),c,o.x||'')}
 // kontur: soya tomonda qalin, yorug' tomonda ingichka
 function contour(p,w=6,c=INK,lx=-.6,ly=-.8){const s=sample(p,1,8),n=s.length;let A=0;for(let i=0;i<n;i++){const a=s[i],b=s[(i+1)%n];A+=a[0]*b[1]-b[0]*a[1]}const sg=A>0?1:-1,O=[],I=[];for(let i=0;i<n;i++){const a=s[(i-1+n)%n],b=s[(i+1)%n],l=hypot(b[0]-a[0],b[1]-a[1])||1,nx=sg*(b[1]-a[1])/l,ny=-sg*(b[0]-a[0])/l,h=w*(.42+.62*max(0,-(nx*lx+ny*ly)));O.push([s[i][0]+nx*h*.6,s[i][1]+ny*h*.6]);I.push([s[i][0]-nx*h*.4,s[i][1]-ny*h*.4])}return F(poly(O)+poly(I),c,'fill-rule="evenodd"')}
 // bo'yalgan shakl: asos + ichki qatlamlar + kontur
