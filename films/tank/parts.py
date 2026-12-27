@@ -109,8 +109,9 @@ def dust2(cv, x, y, q, r, seed=0, life=1., c=('#a68a5e', '#cdb387', '#ecd9ae'), 
     f = q/life
     if not 0 < f < 1: return
     G = []
-    for i in range(n): u = 6.283*rnd(i, seed); d = r*eout(f)*(.35+.8*rnd(i, seed+1)); G.append((x+d*math.cos(u)*1.3, y-abs(d*math.sin(u))*.7-r*.4*f, r*(.22+.3*rnd(i, seed+2))*eout(f*4)*(1-f*.35)))
-    al = a*(1-smooth((f-.35)/.65)); cv.saveLayerAlpha(None, int(255*al)); g = lambda k, d: pathof(UU([skPoint(x_-r_*d, y_-r_*d*1.3).buffer(max(.1, r_*k), 12) for x_, y_, r_ in G]).buffer(1)); cv.drawPath(g(1.05, 0), pt('#5a4526', .75)); cv.drawPath(g(1, 0), pt(c[0])); cv.save(); cv.clipPath(g(1, 0), True); cv.drawPath(g(.86, .16), pt(c[1])); cv.drawPath(g(.55, .34), pt(c[2])); ANC[:] = x, y; grain(cv, '#6b5230', .22, .05, .05, seed, 3); cv.restore(); cv.restore()
+    n = int(n*2.2)
+    for i in range(n): u = 6.283*rnd(i, seed); d = r*eout(f)*(.25+1.0*rnd(i, seed+1)); G.append((x+d*math.cos(u)*1.3, y-abs(d*math.sin(u))*.7-r*.4*f, r*(.13+.22*rnd(i, seed+2)**1.5)*eout(f*4)*(1-f*.45)))
+    al = a*.86*(1-smooth((f-.2)/.8)); cv.saveLayerAlpha(None, int(255*al)); g = lambda k, d: pathof(UU([skPoint(x_-r_*d, y_-r_*d*1.3).buffer(max(.1, r_*k), 12) for x_, y_, r_ in G]).buffer(1)); cv.drawPath(g(1.05, 0), pt('#5a4526', .38)); cv.drawPath(g(1, 0), pt(c[0])); cv.save(); cv.clipPath(g(1, 0), True); cv.drawPath(g(.86, .16), pt(c[1])); cv.drawPath(g(.55, .34), pt(c[2])); ANC[:] = x, y; grain(cv, '#6b5230', .07, .02, .02, seed, 2); cv.restore(); cv.restore()
 # ---------- snaryad: x o'qi bo'ylab, markaz (0,0,0), uchi +x
 def dart(cv, w=1.):
     tub(cv, (-27, 0, 0), (-20, 0, 0), 1.9, C=ST_, w=1.6*w, seed=1)
@@ -137,10 +138,10 @@ def steel(cv, g, z=0):
         P = skia.Path(); [P.addPoly([skia.Point(*map(float, R(x, y, z))) for x, y in r.coords[:-1]], True) for r in [q.exterior, *q.interiors]]; P.setFillType(skia.PathFillType.kEvenOdd); cv.save(); cv.clipPath(P, True); cv.drawPaint(pt('#c8ced0')); 
         for x in np.arange(-420, 460, 6.5): cv.drawPath(sp(F((x, 40, z), (x+2.6, 40, z), (x+184, 224, z), (x+181, 224, z))), pt('#77828a', .8))
         ANC[:] = 0, 0; grain(cv, '#39424a', .3, .1, .1, 4, 3); cv.restore(); [ink(cv, F(*[(x, y, z) for x, y in r.coords[:-1]]), 3, close=True) for r in [q.exterior, *q.interiors]]
-def cutaway(cv, t=0., crew=1., eng=True, az=True, rot=0., men=True, elev=None, breech=0., gunel=0., azo=1.):
+def cutaway(cv, t=0., crew=1., eng=True, az=True, rot=0., men=True, breech=0., gunel=0., azo=1., full=False, lit=-1, off=0., mid=None):
     """kesim sahnasi: uzoq devor, jihozlar, motor, avtomat, to'p, ekipaj"""
-    zf = -104
-    plate(cv, F(*[(x, y, zf) for x, y in HI]), IV, -.1, seed=2, rough=.9, streak=.6, wear=0); plate(cv, F((272, 53, zf), (-279, 53, zf), (-279, 53, 0), (272, 53, 0)), IV, -.65, seed=3, rough=1.); plate(cv, F((292, 100, zf), (292, 100, 0), (272, 53, 0), (272, 53, zf)), IV, -.4, seed=4); plate(cv, F((292, 100, zf), (292, 100, 0), (196, 143, 0), (196, 143, zf)), IV, -.75, seed=4)
+    zf = -104; zn = 104 if full else 0; run_gear(cv, -168, -110, False, off); plate(cv, F((-296, 60, zf-1), (285, 60, zf-1), (285, 40, zf-1), (-290, 40, zf-1)), DK, 0, ol=0, wear=0); [tub(cv, (x+24, 46, -108), (x+24, 46, -2), 3.4, C=ST_, w=1.6) for x in WX]
+    plate(cv, F(*[(x, y, zf) for x, y in HI]), IV, -.1, seed=2, rough=.9, streak=.6, wear=0); plate(cv, F((272, 53, zf), (-279, 53, zf), (-279, 53, zn), (272, 53, zn)), IV, -.65, seed=3, rough=1.); plate(cv, F((292, 100, zf), (292, 100, 0), (272, 53, 0), (272, 53, zf)), IV, -.4, seed=4); plate(cv, F((292, 100, zf), (292, 100, 0), (196, 143, 0), (196, 143, zf)), IV, -.75, seed=4)
     [ink(cv, F((x, 56, zf+.5), (x, 141, zf+.5)), 2, a=.55) for x in range(-130, 200, 55)]; [rivets(cv, (x+4, 60, zf+1), (x+4, 138, zf+1), 8, 'z', 1.2, IV) for x in range(-130, 200, 55)]
     for j, y in enumerate((132, 126, 121)): c = cat(F((-140, y, zf+3), (-60, y+3, zf+3), (40, y-2, zf+3), (120, y+2, zf+3), (190, y-4, zf+3)), False); ink(cv, c, 5, v=0); ink(cv, c, 3, (RED['b'], BLK['l'], CU['b'])[j], v=0)
     o, i = tprof(); q = F(*[(x, y, -70*max(.05, 1-((y-150)/70)**2)) for x, y in i]); plate(cv, q, IV, .1, seed=6, rough=.9, wear=0, g=(R(20, 214, -60), R(20, 150, -60))); [ink(cv, cat(F((x, 151, -80), (x*.8+4, 190, -60), (x*.6+8, 208, -30)), False), 2, a=.4) for x in (-80, -30, 30, 80)]
@@ -150,13 +151,15 @@ def cutaway(cv, t=0., crew=1., eng=True, az=True, rot=0., men=True, elev=None, b
     if eng:
         with R.at(Mt(-212, 88, -46)@Mt(k=.9)): engine(cv, t, .3)
         bx(cv, -285, -262, 60, 100, -70, -8, ST_, w=2, seed=12)
-    if az: azring(cv, rot, .82*1)
+    if az: azring(cv, rot, full=full, lit=lit)
     plate(cv, F((112, 84, zf), (112, 84, 0), (-86, 84, 0), (-86, 84, zf)), OL, .2, seed=13, rough=.8) if azo else None   # aylanuvchi pol
     if azo: plate(cv, F((112, 84, 0), (-86, 84, 0), (-86, 80, 0), (112, 80, 0)), ST_, .3, ol=1.8)
-    if men and crew > 0: man(cv, 40, 176, -40, (120, 128), 'sit', t=t, k=.86); 
+    if men and crew > 0: man(cv, -6, 178, -34, (112, 128), 'sit', t=t, k=.86); 
+    if mid: mid(cv)
     breechs(cv, breech, gunel)
+    tub(cv, (-6, 212, -42), (-6, 219, -42), 24, C=OL, w=2., cap=False); disc(cv, (-6, 219, -42), 23, 'y', k=.5, w=1.8); tub(cv, (60, 206, -44), (60, 224, -44), 9, C=OL, w=1.9)
     steel(cv, Polygon(HP).difference(Polygon(HI)).difference(sbox(-100, 140, 125, 160))); steel(cv, Polygon(o).buffer(0).difference(Polygon(i).buffer(0)).difference(sbox(30, 171, 170, 189)).difference(sbox(-85, 149, 96, 156)))
-    if men and crew > 1: man(cv, -26, 182, 14, (112, 140), 'sit', True, t+3, .88)
+    if men and crew > 1: man(cv, -62, 180, 14, (112, 140), 'sit', True, t+3, .88)
     if men and crew > 2: man(cv, 158, 122, 6, (140, 116), 'lie', t=t+1.4, k=.62); q = cat(F((196, 100, 6), (199, 92, 10), (196, 84, 6)), False)
 def sbox(a, b, c, d): from shapely.geometry import box as B; return B(a, b, c, d)
 def breechs(cv, op=0., el=0.):

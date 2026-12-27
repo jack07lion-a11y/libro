@@ -277,24 +277,31 @@ def _gun(cv, y, x1, CV, rec):
 def luna(cv):
     p = np.array([140., 184, 40]); bx(cv, 118, 140, 160, 168, 32, 50, w=1.8); tub(cv, p+[-12, 0, 0], p+[14, 0, 0], 17, 19, seed=101, w=2.4, rough=.8); d = circ(p+[14.6, 0, 0], 16.6, 'x'); plate(cv, d, dict(d='#1c0808', s='#3a1210', b='#6a201a', l='#a5463a', h='#f0b8a0'), 0, ol=2, rough=0, wear=0); c = d.mean(0); cv.save(); cv.clipPath(sp(d), True); cv.drawPath(sp([(c[0]-16, c[1]+16), (c[0]-3, c[1]-26), (c[0]+5, c[1]-26), (c[0]-5, c[1]+16)]), pt('#ffd9c4', .5)); cv.restore(); [bolt(cv, p+[14.6, 18*math.sin(a), 18*math.cos(a)], 'x', 1.) for a in np.radians(np.arange(0, 360, 45))]
 def body(pitch=0., dy=0., dx=0.): return Mt(dx, dy)@Mr('z', pitch, (0, 60, 0))
-def tank34(cv, off=0., dy=None, pitch=0., by=0., el=0., rec=0., offL=None, no=(), mid=None, hide=(), glow=0., dx=0.):
+def tank34(cv, off=0., dy=None, pitch=0., by=0., el=0., rec=0., offL=None, no=(), mid=None, hide=(), glow=0., dx=0., skirt=1., ga=1.):
     """to'liq tank. no: chizilmaydigan qismlar {'skirt','near','far'}; mid(cv): korpus ichidan chiqqan narsa"""
     B = body(pitch, by, dx)
     if 'far' not in no: run_gear(cv, -168, -110, False, off if offL is None else offL, dy)
     with R.at(B):
         if 'far' not in no: fender(cv, -1)
-        hulls(cv); g = hull(circ((TC+4, 151.5, 4), 118, 'y')); cv.drawPath(sp(g), pt(OL['d'], .65, 0, 4)); turret(cv); roof(cv); tdet(cv); gun(cv, el=el, rec=rec); luna(cv)
+        hulls(cv)
         if mid: mid(cv)
-    if 'near' not in no: run_gear(cv, 110, 168, True, off, dy, hide, glow=glow)
-    with R.at(B):
-        if 'skirt' not in no and 'near' not in no: fender(cv, 1)
+        g = hull(circ((TC+4, 151.5, 4), 118, 'y')); cv.drawPath(sp(g), pt(OL['d'], .65, 0, 4)); turret(cv); roof(cv); tdet(cv); gun(cv, el=el, rec=rec); luna(cv)
+    if 'near' not in no:
+        if ga < 1: cv.saveLayerAlpha(None, int(255*ga))
+        run_gear(cv, 110, 168, True, off, dy, hide, glow=glow)
+        if ga < 1: cv.restore()
+    if 'skirt' not in no and 'near' not in no and skirt > .01:
+        with R.at(B):
+            if skirt < 1: cv.saveLayerAlpha(None, int(255*skirt))
+            fender(cv, 1)
+            if skirt < 1: cv.restore()
 # ---------- dunyo: yer, osmon
 _r7 = np.random.default_rng(7); GW = _r7.random((900, 6)); GX = 2700.
 def world(off=0., head=0.):
     w = GW[:, :2]*GX; w = (w-np.array([off, 0])+GX/2) % GX-GX/2; a = math.radians(head); c, s_ = math.cos(a), math.sin(a); return np.c_[w[:, 0]*c+w[:, 1]*s_, -w[:, 0]*s_+w[:, 1]*c]
 def horizon(): v = R.e-R.w*1e7; q = v-R.e; return float(R.o[1]-R.f*((np.r_[q[0], 0, q[2]])@R.u)/((np.r_[q[0], 0, q[2]])@R.fw))
 def ground(cv, off=0., head=0., mud=0., ruts=True, dark=0.):
-    hy = horizon(); m = lambda a, b: hx(a, b, mud); BG = 3000; cv.save(); cv.clipRect(skia.Rect.MakeLTRB(-BG, hy, BG, BG)); cv.drawPaint(skia.Paint(Shader=lg((0, hy), (0, hy+1150), [m('#d6bd90', '#b59a72'), m('#bd9a62', '#7d5a38'), m('#a67f49', '#634427'), m('#7c5a32', '#452e1a')], [0, .18, .5, 1]))); ANC[:] = 0, hy; grain(cv, '#5d4224', .26, .10, .15, 4, 3); grain(cv, '#ecd4a2', .20*(1-mud), .12, .18, 14, 3)
+    hy = horizon(); m = lambda a, b: hx(a, b, mud); BG = 3000; cv.save(); cv.clipRect(skia.Rect.MakeLTRB(-BG, hy, BG, BG)); cv.drawPaint(skia.Paint(Shader=lg((0, hy), (0, hy+1150), [m('#d6bd90', '#b59a72'), m('#bd9a62', '#7d5a38'), m('#a67f49', '#634427'), m('#7c5a32', '#452e1a')], [0, .18, .5, 1]))); ANC[:] = 0, hy; grain(cv, '#5d4224', .24*LW**3, .10, .15, 4, 3); grain(cv, '#ecd4a2', .18*LW**3*(1-mud), .12, .18, 14, 3)
     P = world(off, head); q3 = np.c_[P[:, 0], np.zeros(len(P)), P[:, 1]]; dep = (q3-R.e)@R.fw; o = np.argsort(-dep); M = R.M; R.M = None
     for i in o:
         z = dep[i]
@@ -349,6 +356,6 @@ def cam(cv, th=61, eye=265, z=1., tgt=(20, 95, 0), roll=0., ax=540, ay=830, D=13
     """kamera: tank atrofida th burchak, eye balandlik, tgt nuqtaga z marta yaqinlashadi"""
     global LW
     M = R.M; R.__init__(th=th, D=D, eye=eye, f=1.36, ox=0, oy=0, tgt=(20, 95, 0)); R.M = None; q = R(*tgt); cv.translate(ax, ay); cv.rotate(roll); cv.scale(z, z); cv.translate(-float(q[0]), -float(q[1])); LW = max(1., z)**-.38
-def scene(cv, th, z, off=0., head=0., mud=0., blur=None, dark=0.): sky(cv, (45-th)*16-(head)*0, z > 1.7 if blur is None else blur); ground(cv, off, head, mud, dark=dark)
+def scene(cv, th, z, off=0., head=0., mud=0., blur=None, dark=0.): sky(cv, (45-th+head)*16, z > 1.7 if blur is None else blur); ground(cv, off, head, mud, dark=dark)
 if __name__ == '__main__':
     s = skia.Surface(W, H); c = s.getCanvas(); t = time.time(); cam(c, 61, 265, 1., (120, 95, 0), ay=1090); scene(c, 61, 1); cast(c); tank34(c); print(time.time()-t); a = s.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[..., :3]; cv2.imwrite(sys.argv[1], post(a, 0), [1, 95])
