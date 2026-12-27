@@ -16,7 +16,7 @@ if __name__=='__main__':
     for f in fr:
         p=f'{out}/{f:04d}.png'
         if os.path.exists(p): continue
-        T=time.time();used=S.update(f);sc.render.filepath=f'{out}/tmp.png';bpy.ops.render.render(write_still=True);os.replace(sc.render.filepath,p)
+        T=time.time();used=S.update(f);sc.render.filepath=f'{out}/tmp{os.getpid()}.png';bpy.ops.render.render(write_still=True);os.replace(sc.render.filepath,p)
         for k in[k for k in S.PM if k not in used and len(S.PM)>260]:
             if S.PM[k].users==0: bpy.data.meshes.remove(S.PM.pop(k))
         print('F',f,round(time.time()-T,1),flush=True)
