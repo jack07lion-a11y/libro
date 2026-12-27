@@ -1,0 +1,257 @@
+{
+ "T": 190,
+ "S": [
+  {
+   "d": 6,
+   "k": 2.2,
+   "cam": "O‘rta plan, oldindan, sekin yaqinlashish",
+   "who": "BILOLBEK",
+   "say": "Assalomu alaykum! Men Tojikiston Respublikasidan Bilolbek Xoliqulovman.",
+   "sfx": "eshik, archa qo‘ng‘irog‘i, qor shamoli",
+   "s": 0
+  },
+  {
+   "d": 7,
+   "k": 3,
+   "cam": "Yaqin plan, burchakdan; rasm sakrab chiqadi",
+   "who": "BILOLBEK",
+   "say": "Bu inson esa mobil futbol o‘yini DLS 27 bo‘yicha O‘zbekistondagi eng yaxshi o‘yinchilardan biri.",
+   "sfx": "jarang, qarsak, “vuum”",
+   "s": 6
+  },
+  {
+   "d": 6,
+   "k": 2.4,
+   "cam": "Juda keng, pastdan; kamera ko‘tariladi",
+   "who": "BILOLBEK",
+   "say": "Hatto uni dunyodagi eng kuchli o‘yinchilardan biri desak ham, xato qilmagan bo‘lamiz!",
+   "sfx": "kosmos, karnay, yulduz jarangi",
+   "s": 13
+  },
+  {
+   "d": 6,
+   "k": 2.6,
+   "cam": "Bo‘lingan ekran, ikkala yon keskin kiradi",
+   "who": "BILOLBEK",
+   "say": "Xullas, bugun men DLS Ismoilov bilan bellashmoqchiman.",
+   "sfx": "zarba, chaqmoq, olomon",
+   "s": 19
+  },
+  {
+   "d": 8,
+   "k": 3.6,
+   "cam": "Yelka osha, telefon ekraniga yaqinlashish",
+   "who": "BILOLBEK",
+   "say": "Agar uni mag‘lub eta olsam, balki u menga hozirgi Season Pass’ni ochib berar. Chunki unda Rafinyani qo‘lga kiritish imkoniyati bor.",
+   "sfx": "tugma, sehrli jarang, karta ochilishi",
+   "s": 25
+  },
+  {
+   "d": 5,
+   "k": 2.35,
+   "cam": "O‘rta plan, tez siltash (karta uchib ketadi)",
+   "who": "BILOLBEK",
+   "say": "Fernandes ham bor, lekin uni aytmadim. Nima keragi bor?",
+   "sfx": "“fshsh”, shisha sinishi, mushuk",
+   "s": 33
+  },
+  {
+   "d": 5,
+   "k": 2.4,
+   "cam": "Tepadan pastga, tanga yomg‘iri",
+   "who": "BILOLBEK",
+   "say": "Yoki menga tanga va olmos yig‘ib berar!",
+   "sfx": "tangalar shaqirlashi, kassa",
+   "s": 38
+  },
+  {
+   "d": 9,
+   "k": 3,
+   "cam": "Ikki ekranli qo‘ng‘iroq, yengil tebranish",
+   "who": "BILOLBEK",
+   "say": "Assalomu alaykum, DLS Ismoilov! Yaxshimisiz? Men sizning muxlisingizman. Keling, o‘yinni boshlaymiz!",
+   "sfx": "qo‘ng‘iroq, ulanish ovozi",
+   "s": 43
+  },
+  {
+   "d": 3,
+   "k": 1.3,
+   "cam": "Yaqin plan, pastdan; neon yorug‘ida",
+   "who": "ISMOILOV",
+   "say": "Ha, boshlaymiz!",
+   "sfx": "bas zarbasi, barmoq qirsillashi",
+   "s": 52
+  },
+  {
+   "d": 5,
+   "k": 2.2,
+   "cam": "Keng plan, kran: tribunadan maydonga",
+   "who": "BILOLBEK",
+   "say": "Xo‘sh, o‘yin boshlandi!",
+   "sfx": "hushtak, stadion shovqini",
+   "s": 55
+  },
+  {
+   "d": 7,
+   "k": 3.1,
+   "cam": "Past burchak, yon tomondan; sekinlashtirilgan sakrash",
+   "who": "HIKOYACHI",
+   "say": "O‘yinning birinchi daqiqasi! Ismoilov allaqachon gol urdi! Husanovga bosh bilan gol urdi!",
+   "sfx": "sakrash, “bum”, GOOOL qichqirig‘i",
+   "s": 60
+  },
+  {
+   "d": 3,
+   "k": 1.2,
+   "cam": "Juda yaqin plan, silkinish",
+   "who": "HIKOYACHI",
+   "say": "Bilolbek hayratda!",
+   "sfx": "plastinka to‘xtashi, yurak urishi",
+   "s": 67
+  },
+  {
+   "d": 8,
+   "k": 3.4,
+   "cam": "O‘rta plan, sekin aylanish; Husanov va kartasi",
+   "who": "HIKOYACHI",
+   "say": "Bilasizmi, qaysi futbolchiga? O‘zbekiston milliy jamoasi himoyachisi Abduqodir Husanovga!",
+   "sfx": "dramatik zarba, karta jarangi",
+   "s": 70
+  },
+  {
+   "d": 8,
+   "k": 3.2,
+   "cam": "Yarim yaqin, orqaga yaslangan holat",
+   "who": "BILOLBEK",
+   "say": "Bo‘ldi, endi tamom! DLS Ismoilov boshqa gol ura olmaydi, chunki vaqt tugadi!",
+   "sfx": "soat chiqillashi, choy ho‘plash",
+   "s": 78
+  },
+  {
+   "d": 5,
+   "k": 2.4,
+   "cam": "Ekstremal yaqin: faqat ko‘z",
+   "who": "HIKOYACHI",
+   "say": "Ammo Bilolbek bir ko‘zini yumib, qayta ochadi...",
+   "sfx": "sukut, ko‘z “chiq” etishi, to‘p hushtagi",
+   "s": 86
+  },
+  {
+   "d": 7,
+   "k": 3.1,
+   "cam": "Dron: maydon tepadan, 80 metr chizig‘i",
+   "who": "HIKOYACHI",
+   "say": "Voooy! Ismoilov 80 metrdan, 2014-yilgi Krishtianu Ronalduning Chempion kartasi bilan zarba beradi!",
+   "sfx": "kuchli zarba, chiyillash",
+   "s": 91
+  },
+  {
+   "d": 7,
+   "k": 3,
+   "cam": "Darvoza orqasidan, to‘p kameraga uchadi",
+   "who": "HIKOYACHI",
+   "say": "Zarba tezligi soatiga 79 kilometr! Bunday golni faqat Ismoilov ura oladi!",
+   "sfx": "to‘p vizillashi, to‘r, portlash",
+   "s": 98
+  },
+  {
+   "d": 5,
+   "k": 2.2,
+   "cam": "O‘rta plan, past burchak, orbita",
+   "who": "HIKOYACHI",
+   "say": "Shu tariqa birinchi bo‘lim yakunlanadi.",
+   "sfx": "hushtak, kulgi, neon guvillashi",
+   "s": 105
+  },
+  {
+   "d": 9,
+   "k": 3.6,
+   "cam": "Oldindan, himoya devoriga yaqinlashish",
+   "who": "HIKOYACHI",
+   "say": "Ikkinchi bo‘lim boshlandi! DLS Ismoilov qancha urinmasin, Bilolbekning himoyasidan o‘ta olmaydi!",
+   "sfx": "qurilish, to‘p devordan sakrashi",
+   "s": 110
+  },
+  {
+   "d": 8,
+   "k": 3.4,
+   "cam": "O‘rta plan, oldindan; kulgili pauza",
+   "who": "HIKOYACHI",
+   "say": "80-daqiqada Bilolbekning darvozaboni Yangi yil munosabati bilan raqibiga sovg‘a berishga qaror qiladi!",
+   "sfx": "qo‘ng‘iroqchalar, sovg‘a ochilishi",
+   "s": 119
+  },
+  {
+   "d": 8,
+   "k": 3.5,
+   "cam": "Yon tomondan, kuzatuvchi kamera",
+   "who": "HIKOYACHI",
+   "say": "Donnarumma 2012-yilgi Lionel Messining Chempion kartasiga ajoyib pas uzatadi! Messi hech qanday xatosiz gol uradi!",
+   "sfx": "pas, zarba, GOOL",
+   "s": 127
+  },
+  {
+   "d": 9,
+   "k": 3.4,
+   "cam": "Yaqin plan, xayol bulutiga o‘tish",
+   "who": "HIKOYACHI",
+   "say": "So‘nggi lahzalarda pas Nikolas Jeksonga yetib boradi! Bilolbek: “Nihoyat, Ismoilovga bitta gol uraman!”",
+   "sfx": "orzu arfasi, yurak urishi",
+   "s": 135
+  },
+  {
+   "d": 8,
+   "k": 3.4,
+   "cam": "Jekson ortidan, bo‘sh darvozaga qarab",
+   "who": "HIKOYACHI",
+   "say": "Jekson darvozabon bilan yakkama-yakka chiqadi, darvozabonni ham aldab o‘tadi...",
+   "sfx": "nafas, yugurish, sekinlashish",
+   "s": 144
+  },
+  {
+   "d": 5,
+   "k": 2.5,
+   "cam": "Pastdan osmonga, kamera to‘p ortidan uchadi",
+   "who": "HIKOYACHI",
+   "say": "Ammo to‘pni yuqoriga tepadi!",
+   "sfx": "hushtak, samolyot, “ding”",
+   "s": 152
+  },
+  {
+   "d": 5,
+   "k": 2,
+   "cam": "Zarbli yaqin plan, oldindan",
+   "who": "JEKSON",
+   "say": "Ay em Nikolas Jekson!",
+   "sfx": "gitara, stadion kulgisi",
+   "s": 157
+  },
+  {
+   "d": 7,
+   "k": 3,
+   "cam": "Keng plan, sekin orqaga",
+   "who": "HIKOYACHI",
+   "say": "Shu tariqa o‘yin DLS Ismoilov foydasiga 3:0 hisobida yakunlanadi!",
+   "sfx": "yakuniy hushtak, mushakbozlik",
+   "s": 162
+  },
+  {
+   "d": 9,
+   "k": 3.6,
+   "cam": "O‘rta plan, iliq yorug‘, sekin yaqinlashish",
+   "who": "HIKOYACHI",
+   "say": "Bilolbek umuman xafa emas. DLS Ismoilov bilan o‘ynash uning orzularidan biri edi!",
+   "sfx": "iliq jarang, yurak urishi",
+   "s": 169
+  },
+  {
+   "d": 12,
+   "k": 4.4,
+   "cam": "O‘rta plan, oldindan; telefon tomoshabinga",
+   "who": "ISMOILOV",
+   "say": "Aziz do‘stlar! Agar siz ham shunday aksiyalarda ishtirok etishni istasangiz, Instagram sahifamga obuna bo‘ling va Telegram kanalimga qo‘shiling!",
+   "sfx": "xabar “ding”, tugma bosilishi",
+   "s": 178
+  }
+ ]
+}

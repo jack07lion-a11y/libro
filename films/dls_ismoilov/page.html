@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Lil;src:url(fonts/lilita-one-latin-ext-400-normal.woff2)}
+@font-face{font-family:Lil;src:url(fonts/lilita-one-latin-400-normal.woff2);unicode-range:U+0-FF,U+2000-206F}
+@font-face{font-family:Rub;font-weight:800;src:url(fonts/rubik-latin-800-normal.woff2)}
+*{margin:0}body{background:#000;overflow:hidden}svg{display:block}</style><div id="a"></div>
+<script src="kit.js"></script><script src="scenes.js"></script><script>
+const SV=(c,w=360,h=640)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" overflow="hidden">${c}</svg>`;
+async function show(c,w,h){a.innerHTML=SV(c,w,h);await document.fonts.load('20px Lil');await Promise.all([...document.querySelectorAll('image')].map(i=>{const m=new Image;m.src=i.getAttribute('href');return m.decode().catch(()=>0)}))}
+const frame=(i,t)=>show(S[i].f(t));
+function chars(){let s='';const L=[['bilol','Bilolbek'],['ismo','DLS Ismoilov'],['khus','Husanov'],['ron','Ronaldu 2014'],['messi','Messi 2012'],['donna','Donnarumma'],['jack','Jekson'],['keep','Ismoilov darvozaboni']];
+ L.forEach(([k,n],i)=>{const x=(i%2)*620,y=Math.floor(i/2)*300;s+=R(x+8,y+8,604,284,['#ffb52e','#5b8cff','#12b5a6','#e3243b','#8a4dff','#ff8a1f','#1247d6','#3fd27a'][i],18,3)+rays(-999,-999,'#fff',0);
+ [{yaw:0,mood:'happy',pose:'stand'},{yaw:.6,mood:'smug',pose:'hip'},{yaw:1,mood:'surprised',pose:'stand'},{back:1,pose:'stand'}].forEach((o,j)=>s+=person({...SP[k],...(k=='bilol'||k=='ismo'?{name:'',num:o.back?SP[k].num:null}:{})},x+86+j*144,y+262,k=='bilol'?1.02:.9,{t:1+j,sant:k=='donna'&&j<2,...o}));
+ s+=T(x+310,y+38,n,26,'#fff')});return s}
+</script>
