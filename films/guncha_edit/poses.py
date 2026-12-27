@@ -20,6 +20,12 @@ def base(t,proud=1.):
 def face(P,smile=.30,smirk=.35,down=.45,jawo=.05,lid=.36,lo=.24):
     """confident half-lidded look with a one-sided smirk"""
     sk(P,smile=smile,brow_down=down);P.k['smile.L']=P.k.get('smile.L',0)+smirk;P.k['brow_up.L']=.45*smirk;jaw(P,jawo);P._l=(lid,lo)
+def sigma(P,a,nod=0.):
+    """'sigma' face: lips pushed out, corners down, brows raised, half-closed eyes, slow nod. a 0..1"""
+    for q in('smile.L','smile.R'): P.k[q]=P.k.get(q,0)*(1-a)
+    for q in('brow_down.L','brow_down.R'): P.k[q]=P.k.get(q,0)*(1-.8*a)
+    P.k['brow_up.L']=P.k.get('brow_up.L',0)*(1-a)+.85*a;P.k['brow_up.R']=P.k.get('brow_up.R',0)*(1-a)+.60*a
+    P.k['pucker']=.95*a;P.k['frown.L']=P.k['frown.R']=.55*a;jaw(P,.05*(1-a));u,l=getattr(P,'_l',(0,0));P._l=(u+(.44-u)*a,l+(.50-l)*a);P.rot('head','x',nod)
 def eyes(P,t,bl=()): b=blink(t,bl);u,l=getattr(P,'_l',(0,0));lids(P,max(u,b),max(l,b))
 def aim(sd,f,n):
     """world rotation that sends the rest hand direction to f and its palm to n (given for the left hand)"""

@@ -7,6 +7,11 @@ from edit import cam
 class Film:
     def __init__(s,n=200000):
         s.C=Char(n);s.G,_=glasses(s.C.ao);s.CH,_=chain(P0.astype(float));s.W=SM.Summit();s.S={}
+        s.tk=[]
+        for n_,o_ in s.C.OB.items():       # front teeth slip behind the lips when the mouth is pushed out
+            if n_.startswith('tooth_'):
+                if o_.data.shape_keys is None: o_.shape_key_add(name='Basis')
+                q_=o_.shape_key_add(name='ichkari');v_=np.array([x.co[:] for x in o_.data.vertices]);q_.data.foreach_set('co',(v_+[0,.16,.09]).astype(np.float32).ravel());s.tk.append(q_)
         def ar(nm,size,col): l=bpy.data.lights.new(nm,'AREA');l.size=size;l.color=col;o=bpy.data.objects.new(nm,l);bpy.context.scene.collection.objects.link(o);return o
         s.fill=ar('fill',3.0,(1.,.90,.78));s.fill.visible_glossy=False;s.rf=ar('rockfill',7.,(1.,.86,.74));s.rf.visible_glossy=False;s.eye=ar('eye',.8,(1,.96,.9));s.rim=ar('rim',1.6,(1.,.80,.56));s.rim.visible_glossy=False
         lc=bpy.data.collections.new('faqat_guncha')
@@ -17,7 +22,7 @@ class Film:
     def set(s,f,k=None,only=False):
         k=shot_of(f) if k is None else k
         if k not in s.S: s.S={**({1:s.S[1]} if 1 in s.S else {}),k:pickle.load(open(gpath.WORK+f'/s{k:02d}.pkl','rb'))}
-        W,B,K_,o=s.S[k][f];s.C.apply(B,K_,o.astype(np.float32));q=SH[k];W=W.astype(float);s.W.look(q['look'],q['sun'])
+        W,B,K_,o=s.S[k][f];[setattr(q_,'value',float(np.clip(K_.get('pucker',0)/.7,0,1))) for q_ in s.tk];s.C.apply(B,K_,o.astype(np.float32));q=SH[k];W=W.astype(float);s.W.look(q['look'],q['sun'])
         s.G.matrix_world=Matrix((W[IX['head']]@INV0[IX['head']]).tolist());s.CH.matrix_world=Matrix((W[IX['chest']]@INV0[IX['chest']]).tolist())
         for x in s.G.children: x.hide_render='g' not in q['acc']
         s.CH.hide_render='c' not in q['acc']
@@ -49,4 +54,4 @@ if __name__=='__main__':
     for nm,f,k,on in J:
         fn=f'{out}/{nm}.png'
         if os.path.exists(fn): continue
-        T=time.time();F.set(f,k,on);T1=time.time();shot(fn+'.tmp.png');os.replace(fn+'.tmp.png',fn);print('F',nm,round(T1-T,1),round(time.time()-T1,1),round(F.px),flush=True)
+        T=time.time();F.set(f,k,on);bpy.context.scene.cycles.samples=int(ARG[3]) if F.px<60 or on else max(5,int(int(ARG[3])*.6));T1=time.time();shot(fn+'.tmp.png');os.replace(fn+'.tmp.png',fn);print('F',nm,round(T1-T,1),round(time.time()-T1,1),round(F.px),flush=True)
