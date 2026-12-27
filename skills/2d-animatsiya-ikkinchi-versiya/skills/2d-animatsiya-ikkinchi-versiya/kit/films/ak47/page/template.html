@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>AK-47 qanday ishlaydi</title>
+<meta name="claude:search" content="Vertical 9:16 classic 2D cartoon Reel that explains the mechanism of the AK-47 in Tajik. The page plays a small preview, has one button that downloads the original 1080p video with 0 to 100 percent progress and resume, a button for the cover image, and a caption with a copy button.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1d2a26;--ink:#fff6e2;--dim:#c3cbb9;--go:#ffb23e;--dark:#101722;--red:#b52a2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.55 Montserrat,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1000px;margin:auto;padding:16px 16px 56px;display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
+video{display:block;width:100%;max-width:calc(78vh*9/16);margin:auto;aspect-ratio:9/16;background:#000;border-radius:14px}
+h1{font:900 clamp(34px,8vw,50px)/1.05 Montserrat,system-ui,sans-serif;margin:0 0 6px;color:var(--go)}
+h2{font:700 22px/1.2 Montserrat,system-ui,sans-serif;margin:36px 0 12px}
+p{margin:0;color:var(--dim)}
+button{position:relative;display:block;width:100%;min-height:56px;margin:12px 0;padding:0 20px;border:0;border-radius:12px;overflow:hidden;background:#33463f;color:#fff;font:700 17px/1.2 Montserrat,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#go{min-height:76px;margin-top:22px;background:var(--red);font-size:20px}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#fill{position:absolute;inset:0;background:#e0672a;transform-origin:left;transform:scaleX(0);transition:transform .25s linear}
+#label{position:relative;font-variant-numeric:tabular-nums}
+#note{min-height:3.1em}
+img{display:block;width:min(100%,280px);border-radius:12px}
+pre{margin:0;padding:16px;border-radius:12px;background:var(--dark);color:var(--ink);font:500 15px/1.55 Montserrat,system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}
+@media(min-width:760px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+@media(prefers-reduced-motion:reduce){#fill{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<div><video id="film" src="preview_360.mp4" poster="poster.jpg" controls playsinline autoplay preload="auto"></video></div>
+<div>
+<h1>AK-47</h1>
+<p>Ichida nima bo‘ladi? Videodagi nusxa tez ochilishi uchun 360p. Tugmada asl video: __MB__ MB, 1080×1920.</p>
+<button id="go" type="button"><span id="fill"></span><span id="label">Videoni yuklab olish</span></button>
+<p id="note" role="status">Tugmani bir marta bosing. Internet uzilsa, qolgan joyidan davom etadi.</p>
+<h2>Muqova</h2>
+<img src="cover.jpg" alt="AK-47 kesimda, tojikcha sarlavhali muqova" width="1080" height="1920" style="height:auto">
+<button id="cov" type="button">Muqovani saqlash</button>
+<h2>Podpis</h2>
+<pre id="cap">__CAP__</pre>
+<button id="copy" type="button">Podpisni nusxalash</button>
+</div>
+</main>
+<script>
+{
+// Each part: [file, bytes, sha256]
+const PARTS=__PARTS__, KEY='__KEY__', NAME='__FILE__';
+const total=PARTS.reduce((s,p)=>s+p[1],0);
+const $=id=>document.getElementById(id), go=$('go'), label=$('label'), fill=$('fill'), note=$('note');
+const mb=n=>Math.round(n/1e6), wait=ms=>new Promise(r=>setTimeout(r,ms));
+const mem=[];            // finished parts, as Blobs
+let busy=false, done=0, live=0;
+$('film').play?.()?.catch(()=>{});   // with sound this may wait for a tap
+
+// Finished parts are kept in this browser, so closing the page loses nothing
+const dbReady=new Promise(res=>{try{const q=indexedDB.open('ak47-film',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=q.onblocked=()=>res(null)}catch{res(null)}});
+const run=async(mode,f)=>{const db=await dbReady;if(!db)return;return new Promise(res=>{try{const t=db.transaction('p',mode),r=f(t.objectStore('p'));t.oncomplete=()=>res(r?.result);t.onerror=t.onabort=()=>res()}catch{res()}})};
+const paint=()=>{const f=Math.min(1,(done+live)/total);fill.style.transform=`scaleX(${f})`;if(busy)label.textContent=`${Math.floor(f*100)}%`};
+
+async function part(i){
+  const [file,size,sha]=PARTS[i];
+  const r=await fetch(file,{cache:'no-store'});if(!r.ok)throw Error(r.status);
+  const rd=r.body.getReader(),buf=new Uint8Array(size);let n=0;
+  for(;;){
+    let timer;const stall=new Promise((_,no)=>timer=setTimeout(()=>{rd.cancel().catch(()=>{});no(Error('stall'))},30000));
+    const {done:end,value}=await Promise.race([rd.read(),stall]).finally(()=>clearTimeout(timer));
+    if(end)break;if(n+value.length>size)throw Error('size');
+    buf.set(value,n);n+=value.length;live=n;paint();
+  }
+  if(n!==size)throw Error('size');
+  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(h!==sha)throw Error('sha');
+  return new Blob([buf]);
+}
+async function save(){
+  label.textContent='100% · Saqlanmoqda';
+  const dl=await window.claude?.use('downloads');
+  if(!dl){label.textContent='Saqlash';note.textContent='Bu oynada saqlab bo‘lmadi. Sahifani claude.ai saytida yoki Claude ilovasida oching. Yuklangan qismi saqlanib turadi.';return}
+  try{
+    await dl.save({filename:NAME,data:new Blob(mem,{type:'video/mp4'})});
+    label.textContent='Tayyor · yana saqlash';note.textContent='Video saqlashga berildi. Uni telefoningizdagi yuklanmalar yoki galereyadan qidiring.';
+  }catch(e){
+    label.textContent='Saqlash';
+    note.textContent=e?.code==='declined'?'Saqlash bekor qilindi. Tugmani yana bossangiz, qayta yuklamasdan saqlaydi.':e?.code==='host_unavailable'?'Bu ilova faylni saqlay olmaydi. Sahifani brauzerda oching.':'Saqlanmadi. Bir ozdan keyin tugmani yana bosing.';
+  }
+}
+go.onclick=async()=>{
+  if(busy)return;busy=true;paint();
+  try{
+    for(let i=0;i<PARTS.length;i++){
+      if(mem[i])continue;
+      for(let k=0;;k++){
+        try{live=0;const b=await part(i);mem[i]=b;done+=b.size;live=0;run('readwrite',s=>s.put(b,KEY+i));note.textContent=`${mb(done)} / ${mb(total)} MB yuklandi. Sahifani ochiq qoldiring.`;paint();break}
+        catch(e){live=0;paint();note.textContent='Aloqa uzildi. O‘zi qayta ulanadi, yuklangani yo‘qolmaydi.';await wait(Math.min(15000,1000*2**k))}
+      }
+    }
+    await save();
+  }finally{busy=false}
+};
+$('cov').onclick=async()=>{
+  const b=$('cov');
+  try{const dl=await window.claude?.use('downloads');if(!dl)throw 0;const r=await fetch('cover.jpg');if(!r.ok)throw 0;await dl.save({filename:'AK47_muqova.jpg',data:await r.blob()});b.textContent='Muqova saqlashga berildi'}
+  catch(e){b.textContent=e?.code==='declined'?'Bekor qilindi, yana bosing':'Saqlanmadi, yana bosing'}
+};
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('cap').textContent);$('copy').textContent='Nusxalandi'}
+  catch{const r=document.createRange();r.selectNodeContents($('cap'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('copy').textContent='Matn belgilandi, o‘zingiz nusxalang'}
+};
+(async()=>{ // bring back what an earlier visit downloaded
+  go.disabled=true;
+  await run('readwrite',s=>{const q=s.openKeyCursor();q.onsuccess=()=>{const c=q.result;if(c){if(!String(c.key).startsWith(KEY))s.delete(c.key);c.continue()}}});
+  for(let i=0;i<PARTS.length;i++){const b=await run('readonly',s=>s.get(KEY+i));if(b&&b.size===PARTS[i][1]){mem[i]=b;done+=b.size}}
+  go.disabled=false;paint();
+  if(done){label.textContent=done===total?'Saqlash':`Davom ettirish · ${Math.floor(done/total*100)}%`;note.textContent=done===total?'Video to‘liq yuklangan. Tugmani bosib saqlang.':'Avval yuklangan joyidan davom etadi.'}
+})();
+}
+</script>
+</body>
+</html>
