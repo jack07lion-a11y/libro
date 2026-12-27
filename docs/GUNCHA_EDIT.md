@@ -16,4 +16,4 @@ Topshirildi: artefakt `1465e46f-42d2-408e-8bbb-34f27c9c8171`, 1080x1920, 30 kadr
 - Instagram uchun: donadorlik yo'q, yuqori bitreyt, fon ozgina xira.
 
 ## Nomi va qayerda saqlangan
-Egasi buni **"Aylana edit"** deydi (velocity, bit, zarb, tryaska, sigma edit ham shu). Skil: `skills/aylana-edit/`. Drive papkasi `11Uf7JzR0ctBjRM4OiYhxJdvnvCvmHOAS`: yengil video, muqova, musiqa, podpis, teglar, kod, asl video 6 bo'lakda. Muqova: `cover.py 1080 48`, keyin `cover_text.py chiqish.jpg 700` (Anton shrifti `work/anton.ttf`).
+Egasi buni **"Aylana edit"** deydi (velocity, bit, zarb, tryaska, sigma edit ham shu). Skil: `skills/aylana-edit/`. Drive papkasi `11Uf7JzR0ctBjRM4OiYhxJdvnvCvmHOAS`: yengil video, muqova, musiqa, podpis, teglar, kod, asl video 6 bo'lakda. Muqova: `cover.py 1080 48`, keyin `cover_text.py chiqish.jpg 700` (shrift `Anton-Regular.ttf` shu papkada).

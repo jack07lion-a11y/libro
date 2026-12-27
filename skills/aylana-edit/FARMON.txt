@@ -1,0 +1,9 @@
+AYLANA EDIT: qanday ishlatiladi
+
+1. Istalgan suhbatda shunday yozing:
+   "Google Drive'dagi skills papkasidan Aylana edit skilini ol va ishlat. Mana musiqa (yoki namuna video)."
+2. Google Drive ulangan bo'lishi kerak.
+3. Nomi esdan chiqsa: aylanma edit, bit edit, velocity edit, tryaska edit, sigma edit, rock ochkili G'uncha, ventilyatorga o'xshagan edit deng. Hammasi shu.
+
+Claude uchun: shu papkadagi aylana-edit.zip ni yuklab ol, och, aylana-edit/SKILL.md ni o'qi va o'sha bo'yicha ishla.
+Tayyor video, muqova va podpis: Drive'dagi "Aylana edit - G'uncha" papkasida.

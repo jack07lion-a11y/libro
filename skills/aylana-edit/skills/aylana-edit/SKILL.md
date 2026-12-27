@@ -16,6 +16,15 @@ He may want either (a) the finished video, cover or caption: give it from Drive 
 - Repo `libro`: `films/guncha_edit/` (code, clean frames in `store/`), `docs/GUNCHA_EDIT.md` (file map, lessons).
 - The G'uncha model: skill `guncha-3d-animatsiya` (Drive package). Another hero: his own 3D model or a new one, never Temur's characters unless he asks.
 
+- Google Drive folder `skills` (id `1vtKBKI7vFpFoXF5ORyKit8nW_XaJVHe2`), subfolder `Aylana edit`: `aylana-edit.zip`, this whole skill with its code. Take it from there in any chat.
+
+## Set up in a new place
+The zip holds `SKILL.md`, `kod/` (all code, music, font, page), `namuna/` (small preview, cover, caption, tags) and `HAQIDA.md` (file map, lessons). In the repo `libro` the same code is `films/guncha_edit/`.
+1. Needs Python 3.13 and ffmpeg: `pip install bpy==5.3.1 numba scipy numpy scikit-image opencv-python-headless pillow`.
+2. Get the G'uncha package from Drive folder `1tFPHtLcD-baWMathDdeXXCR7mWeLDhY-` (14 parts, steps in the skill `guncha-3d-animatsiya` or in the folder's text file). In its `code/` run `python3 model.py`, then `python3 export.py 200000`.
+3. `export GUNCHA_CODE=<package>/ghuncha/code GUNCHA_WORK=<empty work folder>`; both must be set.
+4. In `kod/`: `bash sim.sh` (all 20 shots, seconds), `python3 r.py 266 "$GUNCHA_WORK/t" 6 324` (one test frame), then the steps below. `guard.sh` also saves finished shots with git; outside a repository that part does nothing.
+
 ## Reply style
 Uzbek, Latin script, short and simple, no technical words. Give percent and time left whenever he asks.
 

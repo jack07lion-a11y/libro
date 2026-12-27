@@ -7,7 +7,7 @@ bg,fg=rd('cover_bg')[:,:,:3],rd('cover_fg');A=fg[:,:,3:]
 def grade(x):
     x=np.clip(x,0,1);x=x+.26*(x*x*(3-2*x)-x);l=(x@np.array([.0722,.7152,.2126],np.float32))[:,:,None];x=l+(x-l)*1.06;return x+(x-cv2.GaussianBlur(x,(0,0),1.2))*.5+(x-cv2.GaussianBlur(x,(0,0),16))*.12
 yy,xx=np.mgrid[0:h,0:w].astype(np.float32)
-b=grade(bg);T="G\u2018UNCHA";F=lambda s:ImageFont.truetype(W_+'/anton.ttf',s)
+b=grade(bg);T="G\u2018UNCHA";F=lambda s:ImageFont.truetype(gpath.HERE+'/Anton-Regular.ttf',s)
 def text(t,size,cx,cy,sp=0):
     m=Image.new('L',(w,h));d=ImageDraw.Draw(m);f=F(size);ws=[d.textlength(c,font=f) for c in t];tw=sum(ws)+sp*(len(t)-1);x=cx-tw/2
     for c,q in zip(t,ws): d.text((x,cy),c,font=f,fill=255,anchor='ls');x+=q+sp

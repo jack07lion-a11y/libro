@@ -1,6 +1,6 @@
 #!/bin/bash
 # yakuniy render: o'chib qolsa davom etadi, tugagan sahnalarni siqib store/ ga saqlaydi va push qiladi
-cd "$(dirname "$0")"; F=${1:-/tmp/claude-0/s/885913855134/scratchpad/work/final}; mkdir -p $F store
+cd "$(dirname "$0")"; F=${1:-${GUNCHA_WORK:-/tmp/claude-0/s/885913855134/scratchpad/work}/final}; mkdir -p $F store
 B=$(git branch --show-current); CUT=(0 55 73 91 109 128 146 156 165 174 183 201 220 238 257 275 294 312 330 349 362)
 ( while :; do
   for k in $(seq 0 19); do a=${CUT[$k]}; n=$((${CUT[$((k+1))]}-a)); o=store/s$(printf %02d $k).mkv; [ -f $o ] && continue
