@@ -15,6 +15,7 @@ Bu repo egasining (Jasurbek, "shef") kino, multfilm, montaj va tajribalari uchun
 - `docs/TEMUR.md`: Temur filmining to'liq pasporti (syujet, matnlar, ovozlar, uslub, xatolar va saboqlar). Temur yoki shu uslub kerak bo'lsa o'qi.
 - `library/*.lib`: hamma tayyor model (93 MB). `docs/KUTUBXONA.md`: ro'yxat va ishlatish. `docs/kutubxona.jpg`: rasmli katalog.
 - `src/`: dvigatel (Blender bpy + numpy, hammasi koddan). `audio/`: ovoz, tovush, musiqa, miks. `store/`: render qilingan kadrlar (siqilgan). `covers/`: muqovalar.
+- `src/ink2d.py`: yangi klassik 2D uslub (tush chiziq, cel soya, guash fon; Blendersiz, 4K kadr ~8 s). `films/ak47/`: AK-47 haqidagi 2D film; `gun.py` qismlarga ajratilgan qurol, `scene01.py` birinchi kadr (egasi tasdiqlashi kutilmoqda). Kerak: `pip install shapely`.
 - `README.md`: buyruqlar. `FILM_PLAN.md`: ishlab chiqarish kundaligi (tarix).
 - Yangi film: umumiy dvigatel `src/` da qolsin, filmning o'z sahna/ovoz/matnlari `films/<nom>/` da bo'lsin.
 
