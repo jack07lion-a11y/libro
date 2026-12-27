@@ -40,9 +40,9 @@ def coin_mat(side, bump):
     return s.m
 def edge_mat():
     s = N('tanga_qirra'); n = s('TexNoise', i={'Scale': 9., 'Detail': 6.}).outputs[0]; s.P(Base_Color=(.58, .565, .535, 1), Metallic=1., Roughness=s.math('ADD', s.math('MULTIPLY', n, .25), .2), Normal=s('Bump', i={'Strength': .25, 'Distance': .01, 'Height': n}).outputs[0]); return s.m
-def coin(hi=True, name='Tanga'):
+def coin(hi=True, name="Tanga", seg=72):
     """hi: struck relief is real geometry (close shots).  lo: same look through a bump map, light enough for thousands of copies"""
-    na = 1800 if hi else 72; rr = np.r_[np.linspace(0.004, .955, 470), np.linspace(.957, .988, 16)] if hi else np.array([.01, .5, .955, .985]); a = np.arange(na) * 2 * np.pi / na; c, s = np.cos(a), np.sin(a); V, U, MI, F = [], [], [], []
+    na = 1800 if hi else seg; rr = np.r_[np.linspace(0.004, .955, 470), np.linspace(.957, .988, 16)] if hi else np.array([.01, .5, .955, .985]); a = np.arange(na) * 2 * np.pi / na; c, s = np.cos(a), np.sin(a); V, U, MI, F = [], [], [], []
     H = {}
     for side in ('front', 'back'): h = cv2.imread(D + f'coin_{side}_h.png', -1).astype(np.float32) / 65535 * 1.6 - .3; H[side] = h
     def ring(r, z, u): V.append(np.stack([r * c * R, r * s * R, np.broadcast_to(z, c.shape)], 1)); U.append(np.stack([.5 + u * c * (1000 / 2048), .5 + u * s * (1000 / 2048)], 1))
