@@ -1,9 +1,9 @@
 """Sound made from the REAL coin dropped into the REAL bucket (ovoz/haqiqiy_tanga.wav, cut from the footage), timed by the physics.
-python3 sound.py sim.npz original.wav out.wav [jingle 0..1]     jingle: how much metal of the falling coins is heard over the bucket"""
+python3 sound.py sim.npz original.wav out.wav [jingle 0..1] [clinks 0..1]     jingle: how much metal of the falling coins is heard over the bucket"""
 import sys, os, subprocess, numpy as np, scipy.io.wavfile as wf
 from scipy.signal import fftconvolve, butter, sosfilt
 from scipy.ndimage import minimum_filter1d, uniform_filter1d
-D = os.path.dirname(os.path.abspath(__file__)) + '/ovoz/'; SR = 48000; FPS = 30000 / 1001; T0 = 263 / FPS; END = 526 / FPS; n = int(END * SR); g = np.random.default_rng(11); JN = float(sys.argv[4]) if len(sys.argv) > 4 else .5; tm = np.arange(n) / SR
+D = os.path.dirname(os.path.abspath(__file__)) + '/ovoz/'; SR = 48000; FPS = 30000 / 1001; T0 = 263 / FPS; END = 526 / FPS; n = int(END * SR); g = np.random.default_rng(11); JN = float(sys.argv[4]) if len(sys.argv) > 4 else .5; CK = float(sys.argv[5]) if len(sys.argv) > 5 else .5; tm = np.arange(n) / SR
 def load(f): return np.frombuffer(subprocess.check_output(['ffmpeg', '-v', 'error', '-i', D + f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-']), np.float32).astype(float)
 def put(o, a, t, gain=1., pan=0.):
     i = int(t * SR); m = min(len(a), n - i)
@@ -36,6 +36,20 @@ kf = np.zeros((n, 2))
 for f in range(1, nf):      # landing coins: the same real knock, smaller and harder
     m = np.where((St[f] == 1) & (C[f] > 110) & (C[f] > C[f - 1] * 1.3) & (np.maximum(mv[f], mv[f - 1]) > 1.6))[0]; k = len(m); m = g.choice(m, min(k, 5), False) if k else m
     for i in m: v = min(C[f, i], 480) / 480; put(kf, kn(1.5, 2.6), ft[f] + g.uniform(-.017, .017), np.exp(g.normal(-1.1, .7)) * v * (.45 if H[f, i] > 40 else 1), np.clip(X[f, i, 0] / 45, -.85, .85))
+# a coin on bare concrete: single clinks cut from recordings (betonN.mp3), put on each coin's own first touch and on its bounces
+CUT = {1: [.327, .509, .749], 2: [.003, .301, .474, .597], 3: [.852, 1.072, 1.189], 4: [.601, 1.256]}; clink = []; ROLL = []
+for i, ts in CUT.items():
+    b = load(f'beton{i}.mp3')
+    for t in ts: a = b[max(0, int((t - .001) * SR)):int((t + .17) * SR)].copy(); a *= np.exp(-np.arange(len(a)) / (.028 * SR)); a[-400:] *= np.linspace(1, 0, 400); clink.append(a / np.abs(a).max())
+    if i < 4: a = b[int(ts[0] * SR):int((ts[0] + 1.6) * SR)].copy(); a[-9600:] *= np.linspace(1, 0, 9600); ROLL.append(a / np.abs(a).max())      # bounces and settles
+CL = [[eq(np.pad(pitch(a, r), (0, 900)), 8500, 2) for r in np.linspace(.46, .92, 9) * g.uniform(.97, 1.03)] for a in clink]; CL = [c / np.abs(c).max() for q in CL for c in q]
+ks = np.zeros((n, 2)); seen = np.zeros(X.shape[1], bool); far = np.hypot(X[..., 0], X[..., 1]) > 9; cnt = 0; lone = T0
+for f in range(1, nf):
+    m = (St[f] == 1) & (C[f] > 90) & far[f] & (X[f, :, 2] < X[f - 1, :, 2] + 3); a = np.where(m & ~seen)[0]; b = np.where(m & seen & (C[f] > C[f - 1] * 1.4))[0]; seen |= m
+    for I, k, G in ((a, g.poisson(min(.5 * len(a) ** .55, 5)), 1.), (b, g.poisson(min(len(b) / 90, 2)), .5)):
+        for i in g.choice(I, min(len(I), k), False): put(ks, CL[g.integers(len(CL))], ft[f] + g.uniform(-.017, .017), G * np.clip(np.exp(g.normal(-1.15, .75)), .04, 1.3) * (.5 + .5 * min(C[f, i], 450) / 450), np.clip(X[f, i, 0] / 45, -.85, .85)); cnt += 1
+    if 0 < len(a) < 9 and ft[f] > lone: put(ks, eq(pitch(ROLL[g.integers(3)], g.uniform(.5, .9)), 7500, 2), ft[f], g.uniform(.3, .6), np.clip(X[f, a[0], 0] / 45, -.85, .85)); lone = ft[f] + g.uniform(.7, 1.5)
+print('clinks on the floor', cnt)
 o = wf.read(sys.argv[2])[1][:n].astype(float) / 32768; o = np.pad(o, ((0, n - len(o)), (0, 0))) * 1.25; o *= np.interp(tm, [0, .08, 8.2, 9., END - .4, END], [0, 1, 1, .7, .7, 0])[:, None]
-P = pail * cv(up ** 1.1 + .25 * E); F = floor * cv(E ** 1.2); L = dict(knocks=kb * .5, landings=kf * .34, pail=P * 1.7, floor=F * (.35 + 1.5 * JN)); print({k: round(float(np.sqrt((v[int(T0 * SR):] ** 2).mean())), 3) for k, v in L.items()}); x = sum(L.values()) + o
+P = pail * cv(up ** 1.1 + .25 * E); F = floor * cv(E ** 1.2); L = dict(knocks=kb * .5, landings=kf * .34, pail=P * 1.7, floor=F * (.35 + 1.5 * JN), clinks=ks * CK); print({k: round(float(np.sqrt((v[int(T0 * SR):] ** 2).mean())), 3) for k, v in L.items()}); x = sum(L.values()) + o
 a = np.abs(x).max(1); q = np.minimum(1, .80 / np.maximum(a, 1e-6)); q = uniform_filter1d(minimum_filter1d(q, 480), 480); x *= q[:, None]; print('most turned down %.1f dB' % (20 * np.log10(q.min()))); wf.write(sys.argv[3], SR, (x * 32000).astype(np.int16))
