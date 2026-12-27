@@ -1,0 +1,3 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});await p.goto('file://'+__dirname+'/t.html');fs.mkdirSync('/tmp/fr',{recursive:true});const w=+process.argv[2];
+for(let f=0;f<168;f++){if(f%4!=w)continue;const t=f/24,[n,u,z,cy]=f<76?['T1',t,1+t*.018,900]:f<130?['T2',t+.4,1+(t-3.1)*.03,900]:['T3',t,1+.09*Math.min(1,(t-5.4)/.18),900];
+await p.evaluate(([n,u,z])=>go(t=>`<g transform="translate(540 900) scale(${z}) translate(-540 -900)">${eval(n)(t)}</g>`,u),[n,u,z]);await p.screenshot({path:`/tmp/fr/${String(f).padStart(4,'0')}.jpg`,quality:94,type:'jpeg'})}await b.close()})()
