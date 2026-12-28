@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Uyimiz: dron sayri</title>
+<meta name="claude:search" content="Ikki qavatli multfilm uyi 3D modelda: ichi, hovlisi va ko'chasi. Barmoq bilan aylantirib, dron kabi uchib ko'riladi, tom va qavatlarni ochsa bo'ladi. Loy (clay) yoki rangli ko'rinish.">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#b9cfe0;font:600 14px system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block}
+.bar{position:fixed;left:0;right:0;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px}
+#top{top:env(safe-area-inset-top)}#bot{bottom:env(safe-area-inset-bottom)}
+button{font:inherit;border:0;border-radius:20px;padding:9px 13px;background:#1d2533d9;color:#fff}
+button.on{background:#ff8a1e;color:#201000}
+.pad{position:fixed;bottom:calc(72px + env(safe-area-inset-bottom));width:118px;height:118px;border-radius:50%;background:#0003;border:2px solid #fff8;display:none}
+.pad i{position:absolute;left:35px;top:35px;width:48px;height:48px;border-radius:50%;background:#fffd}
+.pad b{position:absolute;bottom:-20px;width:100%;text-align:center;color:#fff;text-shadow:0 1px 3px #000;font-size:12px}
+#l{left:14px}#r{right:14px}body.drone .pad{display:block}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#1d2533;color:#fff;text-align:center;padding:20px}
+</style></head><body>
+<div class="bar" id="top">
+  <button data-cut="all" class="on">Butun uy</button><button data-cut="2">2-qavat ichi</button><button data-cut="1">1-qavat ichi</button><button id="clay" class="on">Loy</button>
+</div>
+<div class="bar" id="bot"><button data-mode="orbit" class="on">Aylantirish</button><button data-mode="drone">Dron</button><button data-mode="tour">Avto sayr</button></div>
+<div class="pad" id="l"><i></i><b>yurish</b></div><div class="pad" id="r"><i></i><b>burilish / balandlik</b></div>
+<div id="load">Uy yuklanyapti...</div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+const UY = "__UY__", BOT = "__BOT__";
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
+const V = (x, y, z) => new THREE.Vector3(x, y, z);      // y tepaga, uyning old tomoni +z
+const r = new THREE.WebGLRenderer({ antialias: true }); r.setPixelRatio(Math.min(devicePixelRatio, 2));
+r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; document.body.prepend(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0xb9cfe0); scene.fog = new THREE.Fog(0xb9cfe0, 70, 150);
+const cam = new THREE.PerspectiveCamera(60, 1, .05, 300);
+scene.add(new THREE.HemisphereLight(0xdfeaff, 0x7a6550, 1.5));
+const sun = new THREE.DirectionalLight(0xffe6c2, 2.6); sun.position.set(14, 24, 17); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 5, far: 70 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; scene.add(sun);
+for (const [x, y, z, p] of [[-3.8, 2.6, 0, 7], [3.7, 2, 0, 6], [0, 2.5, 2, 4], [-3.5, 5.4, 0, 6], [3.8, 5.4, 0, 6]]) { const l = new THREE.PointLight(0xffd9a8, p, 9, 2); l.position.set(x, y, z); scene.add(l); }
+const size = () => { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 72 : 55; cam.updateProjectionMatrix(); };
+addEventListener("resize", size); size();
+
+const parts = [], clayMat = new THREE.MeshStandardMaterial({ color: 0xc9b8a6, roughness: .95 });
+const loader = new GLTFLoader(), bytes = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer;
+const load = s => new Promise((ok, no) => loader.parse(bytes(s), "", ok, no));
+function prep(o) {
+  o.traverse(m => { if (!m.isMesh) return; m.castShadow = m.receiveShadow = true; m.material.side = THREE.DoubleSide; m.material.shadowSide = THREE.FrontSide; m.userData.real = m.material; parts.push(m); });
+}
+try {
+  const uy = await load(UY);
+  uy.scene.traverse(o => { const g = /^(tom|tepa|past|hovli)__/.exec(o.name); if (g) o.traverse(c => c.userData.floor = g[1]); });
+  prep(uy.scene); scene.add(uy.scene);
+  try {                                                   // o'zimizning robot, bolalar xonasida
+    const bot = (await load(BOT)).scene, box = new THREE.Box3().setFromObject(bot), k = .95 / (box.max.y - box.min.y);
+    bot.scale.setScalar(k); bot.position.set(-2.55, 3.04 - box.min.y * k, -.55); bot.rotation.y = -.5;
+    bot.traverse(c => c.userData.floor = "tepa"); prep(bot); scene.add(bot);
+  } catch (e) { console.warn("robot", e); }
+  $("#load").remove(); setClay(true);
+} catch (e) { $("#load").textContent = "Model ochilmadi: " + e.message; }
+
+function setClay(on) { for (const m of parts) m.material = on ? clayMat : m.userData.real; clayMat.side = THREE.DoubleSide; $("#clay").classList.toggle("on", on); }
+$("#clay").onclick = () => setClay(!$("#clay").classList.contains("on"));
+
+/* ko'rish holati */
+let mode = "orbit", yaw = .55, pitch = .34, dist = 25, tourT = 0;
+const target = V(0, 3, 0), pos = V(0, 4, 16), look = { yaw: 0, pitch: -.1 };
+function cut(k) {
+  const hide = k === "2" ? ["tom"] : k === "1" ? ["tom", "tepa"] : [];
+  for (const m of parts) m.visible = !hide.includes(m.userData.floor);
+  $$("[data-cut]").forEach(b => b.classList.toggle("on", b.dataset.cut === k));
+  if (mode === "orbit") { if (k === "all") { target.set(0, 3, 0); dist = 25; pitch = .34; } else { target.set(0, k === "2" ? 3.3 : .5, 0); dist = 15.5; pitch = 1.08; yaw = .15; } }
+}
+$$("[data-cut]").forEach(b => b.onclick = () => cut(b.dataset.cut));
+function setMode(m) {
+  if (m === "drone") { pos.copy(cam.position); const d = cam.getWorldDirection(V(0, 0, 0)); look.yaw = Math.atan2(-d.x, -d.z); look.pitch = Math.asin(THREE.MathUtils.clamp(d.y, -1, 1)); }
+  if (m === "tour") { cut("all"); tourT = 0; }
+  mode = m; document.body.classList.toggle("drone", m === "drone");
+  $$("[data-mode]").forEach(b => b.classList.toggle("on", b.dataset.mode === m));
+}
+$$("[data-mode]").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+/* barmoq, sichqoncha, klaviatura */
+const pts = new Map(), el = r.domElement;
+el.onpointerdown = e => { el.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (mode === "tour") setMode("drone"); };
+el.onpointerup = el.onpointercancel = e => pts.delete(e.pointerId);
+el.onpointermove = e => {
+  const old = pts.get(e.pointerId); if (!old) return;
+  const dx = e.clientX - old[0], dy = e.clientY - old[1];
+  if (pts.size === 1) {
+    if (mode === "orbit") { yaw -= dx * .006; pitch = THREE.MathUtils.clamp(pitch + dy * .006, -.05, 1.5); }
+    else { look.yaw += dx * .004; look.pitch = THREE.MathUtils.clamp(look.pitch + dy * .004, -1.45, 1.45); }
+  } else {
+    const o = [...pts.entries()].find(([id]) => id !== e.pointerId)[1];
+    const d0 = Math.hypot(old[0] - o[0], old[1] - o[1]), d1 = Math.hypot(e.clientX - o[0], e.clientY - o[1]);
+    if (mode === "orbit") {
+      dist = THREE.MathUtils.clamp(dist * d0 / Math.max(d1, 1), 2, 80);
+      const k = dist * .0006, right = V(Math.cos(yaw), 0, -Math.sin(yaw)), fwd = V(Math.sin(yaw), 0, Math.cos(yaw));
+      target.addScaledVector(right, -dx * k).addScaledVector(fwd, -dy * k);
+    } else pos.addScaledVector(cam.getWorldDirection(V(0, 0, 0)), (d1 - d0) * .02);
+  }
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+};
+el.addEventListener("wheel", e => { if (mode === "orbit") dist = THREE.MathUtils.clamp(dist * (1 + e.deltaY * .001), 2, 80); else pos.addScaledVector(cam.getWorldDirection(V(0, 0, 0)), -e.deltaY * .004); }, { passive: true });
+const stick = { l: [0, 0], r: [0, 0] };
+for (const id of ["l", "r"]) {
+  const p = $("#" + id), knob = p.querySelector("i"); let pid = null;
+  const move = e => { const b = p.getBoundingClientRect(); let x = (e.clientX - b.x - 59) / 50, y = (e.clientY - b.y - 59) / 50; const n = Math.max(1, Math.hypot(x, y)); x /= n; y /= n; stick[id] = [x, y]; knob.style.transform = `translate(${x * 35}px,${y * 35}px)`; };
+  p.onpointerdown = e => { pid = e.pointerId; p.setPointerCapture(pid); move(e); };
+  p.onpointermove = e => e.pointerId === pid && move(e);
+  p.onpointerup = p.onpointercancel = () => { pid = null; stick[id] = [0, 0]; knob.style.transform = ""; };
+}
+const keys = new Set(); addEventListener("keydown", e => keys.add(e.code)); addEventListener("keyup", e => keys.delete(e.code));
+const key = (a, b) => (keys.has(b) ? 1 : 0) - (keys.has(a) ? 1 : 0);
+
+/* avto sayr: [turgan joy, qaragan joy] */
+const TOUR = [
+  [[0, 9, 34], [0, 3, 0]], [[20, 8, 17], [0, 3, 0]], [[9, 6, 10], [0, 2.5, 0]], [[1, 1.7, 11], [0, 1.6, 0]], [[0, 1.6, 5.2], [0, 1.4, 0]],
+  [[-.3, 1.7, 3], [-3.8, 1, 0]], [[-2, 1.8, 2.2], [-4.5, .9, -1]], [[-1.6, 1.7, 1.9], [1, 1.3, 1.6]], [[0, 1.8, 2.6], [3.8, .9, -.5]], [[2.2, 1.9, 2.6], [4.2, .9, -2.5]],
+  [[.1, 2.2, 1.6], [.8, 3, -2]], [[.9, 4.4, -1.6], [0, 4.2, 1]], [[-.4, 4.7, 2.4], [-3.6, 3.9, 0]], [[-1.9, 4.6, 2.4], [-3.4, 3.4, -.6]], [[-2.2, 4.3, .9], [-4.6, 3.8, -2.5]],
+  [[-3.6, 4.7, 1.8], [-3.6, 3.6, -3]], [[-3, 4.7, 3.6], [-3.8, 4.2, 9]], [[-5, 7, 14], [0, 3, 0]], [[-19, 11, 8], [0, 3, 0]], [[-8, 14, -22], [0, 3, 0]], [[0, 9, 34], [0, 3, 0]],
+];
+const path = i => new THREE.CatmullRomCurve3(TOUR.map(k => V(...k[i])), false, "centripetal");
+const eye = path(0), aim = path(1);
+
+let prev = performance.now();
+r.setAnimationLoop(now => {
+  const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+  if (mode === "orbit") {
+    cam.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist).add(target); cam.lookAt(target);
+  } else if (mode === "drone") {
+    look.yaw -= (stick.r[0] + key("ArrowLeft", "ArrowRight")) * 1.8 * dt;
+    const fwd = -stick.l[1] + key("KeyS", "KeyW"), side = stick.l[0] + key("KeyA", "KeyD"), upv = -stick.r[1] + key("KeyQ", "KeyE"), v = 4.5 * dt;
+    pos.x += (-Math.sin(look.yaw) * fwd + Math.cos(look.yaw) * side) * v; pos.z += (-Math.cos(look.yaw) * fwd - Math.sin(look.yaw) * side) * v;
+    pos.y = THREE.MathUtils.clamp(pos.y + upv * v * .8, .25, 40);
+    cam.position.copy(pos); cam.rotation.set(look.pitch, look.yaw, 0, "YXZ");
+  } else {
+    tourT = (tourT + dt / 75) % 1; const u = tourT * (TOUR.length - 1) / (TOUR.length - 1);
+    cam.position.copy(eye.getPoint(u)); cam.lookAt(aim.getPoint(u));
+  }
+  r.render(scene, cam);
+});
+window.__uy = { setMode, cut, setClay, seek: t => tourT = t };
+</script></body></html>
