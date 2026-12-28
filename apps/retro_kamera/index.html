@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retro kamera</title>
+<meta name="claude:search" content="Eski telefon va kameralarga o'xshatib video yozadigan simulyator. Tugmali telefon, raskladushka, VHS kassetali kamera va 8 mm kinoplyonka ko'rinishi va ovozi bor. Retro camera simulator: old phone, camcorder, VHS and film look.">
+<style>
+  :root{--bg:#15120f;--ink:#efe7da;--dim:#a2968a}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:14px 12px 40px;gap:14px}
+  .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%;max-width:520px}
+  .modes button{padding:8px 2px;font-size:12.5px}
+  .modes small{display:block;color:var(--dim);font-size:11px}
+  button,.file{font:inherit;color:var(--ink);background:#2a2520;border:1px solid #453d35;border-radius:10px;padding:10px 12px;cursor:pointer}
+  button[aria-pressed=true]{background:#d9a441;color:#1b1408;border-color:#d9a441}
+  button[aria-pressed=true] small{color:#4a3a14}
+  button:focus-visible,.file:focus-within{outline:2px solid #d9a441;outline-offset:2px}
+
+  .device{width:100%;max-width:420px;padding:16px 16px 18px;border-radius:34px;background:linear-gradient(160deg,#c9ced4,#7d858e 45%,#a9b0b8);box-shadow:0 18px 40px #0009,inset 0 2px 2px #fff9,inset 0 -3px 6px #0006;transition:.25s}
+  .brand{text-align:center;color:#2b3036;font-weight:800;letter-spacing:.28em;font-size:12px;margin-bottom:9px}
+  .bezel{background:#0b0c0d;padding:10px;border-radius:14px}
+  canvas#view{display:block;width:100%;height:auto;aspect-ratio:4/3;image-rendering:pixelated;background:#000;border-radius:3px}
+  .keys{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;margin-top:14px}
+  .keys button{background:linear-gradient(#eef0f2,#b7bec6);color:#20252b;border-color:#6b737c;font-weight:700;border-radius:12px;box-shadow:0 3px 0 #5a616a}
+  .keys button:active{transform:translateY(2px);box-shadow:0 1px 0 #5a616a}
+  .keys #rec{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ff6b57,#b5140c);color:#fff;box-shadow:0 4px 0 #6d0b06}
+  .device.raskl{background:linear-gradient(160deg,#c2455f,#6d1530 50%,#94243f);border-radius:22px}
+  .device.raskl .brand{color:#ffd9e0}
+  .device.vhs{background:linear-gradient(160deg,#3c3f42,#17181a 55%,#2c2e31);border-radius:14px}
+  .device.vhs .brand{color:#c9ccd1}
+  .device.kino{background:linear-gradient(160deg,#6b4a2c,#2e1d0f 55%,#503620);border-radius:18px}
+  .device.kino .brand{color:#e9cf9c}
+
+  .src{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}
+  .file input{position:absolute;opacity:0;width:1px;height:1px}
+  #msg{min-height:1.4em;margin:0;text-align:center;color:var(--dim);max-width:460px}
+  #result{width:100%;max-width:420px;display:none;flex-direction:column;gap:8px}
+  #result video{width:100%;border-radius:10px;background:#000}
+</style>
+</head>
+<body>
+<div class="modes" id="modes">
+  <button data-m="tugma" aria-pressed="true">Tugmali<small>2004</small></button>
+  <button data-m="raskl" aria-pressed="false">Raskladushka<small>2007</small></button>
+  <button data-m="vhs" aria-pressed="false">Kassetali<small>1998</small></button>
+  <button data-m="kino" aria-pressed="false">Plyonka<small>1965</small></button>
+</div>
+
+<div class="device" id="device">
+  <div class="brand" id="brand">MOBIL</div>
+  <div class="bezel"><canvas id="view" width="640" height="480" aria-label="Kamera ekrani"></canvas></div>
+  <div class="keys">
+    <button id="flip">Old / orqa</button>
+    <button id="rec" aria-label="Yozishni boshlash">REC</button>
+    <button id="snap">Rasm</button>
+  </div>
+</div>
+
+<div class="src">
+  <button id="cam">Kamerani yoqish</button>
+  <label class="file">Video yoki rasm tanlash<input type="file" id="file" accept="video/*,image/*"></label>
+</div>
+<p id="msg" role="status">Hozir namuna manzara. Kamerani yoqing yoki video tanlang.</p>
+
+<div id="result">
+  <video id="play" controls playsinline></video>
+  <img id="photo" alt="Olingan rasm" style="width:100%;border-radius:10px;display:none">
+  <button id="save">Saqlash</button>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const view = $('view'), vx = view.getContext('2d');
+const low = document.createElement('canvas'), lx = low.getContext('2d', {willReadFrequently:true});
+
+const MODES = {
+  tugma:{w:176,h:144,fps:10,brand:'MOBIL',year:2004,band:[350,3200],bits:28,hiss:.006},
+  raskl:{w:320,h:240,fps:15,brand:'RASKLADUSHKA',year:2007,band:[220,4500],bits:80,hiss:.004},
+  vhs:  {w:360,h:270,fps:25,brand:'VIDEOKAMERA',year:1998,band:[90,7500],bits:0,hiss:.02},
+  kino: {w:320,h:240,fps:18,brand:'KINOKAMERA 8 MM',year:1965,band:null,bits:0,hiss:0}
+};
+let mode = 'tugma';
+
+/* ---------- manbalar ---------- */
+const vid = document.createElement('video'); vid.playsInline = true; vid.muted = true; vid.loop = true;
+let source = 'demo', still = null, stream = null, facing = 'environment', fileUrl = null;
+
+function drawDemo(g, w, h, t){
+  const sky = g.createLinearGradient(0,0,0,h*.7);
+  sky.addColorStop(0,'#3f7fc4'); sky.addColorStop(1,'#f6c58a');
+  g.fillStyle = sky; g.fillRect(0,0,w,h);
+  g.fillStyle = '#ffe7a8'; g.beginPath(); g.arc(w*.77,h*.24,h*.09,0,7); g.fill();
+  g.fillStyle = '#7d86a8'; g.beginPath(); g.moveTo(0,h*.62);
+  [[.18,.38],[.33,.55],[.55,.34],[.78,.56],[.92,.45],[1,.55]].forEach(p=>g.lineTo(w*p[0],h*p[1]));
+  g.lineTo(w,h*.7); g.lineTo(0,h*.7); g.fill();
+  g.fillStyle = '#8a9a45'; g.fillRect(0,h*.66,w,h*.34);
+  g.fillStyle = '#c9a477'; g.beginPath(); g.moveTo(w*.42,h*.68); g.lineTo(w*.52,h*.68); g.lineTo(w*.75,h); g.lineTo(w*.3,h); g.fill();
+  g.fillStyle = '#e9d7b4'; g.fillRect(w*.56,h*.46,w*.3,h*.26);
+  g.fillStyle = '#a8462f'; g.beginPath(); g.moveTo(w*.53,h*.47); g.lineTo(w*.71,h*.33); g.lineTo(w*.89,h*.47); g.fill();
+  g.fillStyle = '#4b6f8f'; g.fillRect(w*.61,h*.53,w*.06,h*.09); g.fillRect(w*.76,h*.53,w*.06,h*.09);
+  g.fillStyle = '#6a4a2e'; g.fillRect(w*.69,h*.58,w*.05,h*.14);
+  g.fillStyle = '#5b3d25'; g.fillRect(w*.19,h*.48,w*.04,h*.3);
+  const s = Math.sin(t*1.3)*w*.006;
+  ['#3f6b2f','#4f8038','#5c9142'].forEach((c,i)=>{ g.fillStyle=c; g.beginPath(); g.arc(w*(.14+i*.07)+s*(i+1), h*(.44-(i===1?.1:0)), h*.13, 0, 7); g.fill(); });
+  g.strokeStyle = '#2a2a33'; g.lineWidth = Math.max(1,h*.008);
+  for(let i=0;i<3;i++){
+    const x = ((t*.07 + i*.11) % 1.2 - .1)*w, y = h*(.17+i*.045)+Math.sin(t*2+i)*h*.02, f = Math.sin(t*9+i)*h*.015;
+    g.beginPath(); g.moveTo(x-w*.02,y-f); g.lineTo(x,y); g.lineTo(x+w*.02,y-f); g.stroke();
+  }
+}
+
+function drawCover(el, ew, eh, w, h, mirror){
+  const k = Math.max(w/ew, h/eh), dw = ew*k, dh = eh*k;
+  lx.save();
+  if(mirror){ lx.translate(w,0); lx.scale(-1,1); }
+  lx.drawImage(el, (w-dw)/2, (h-dh)/2, dw, dh);
+  lx.restore();
+}
+
+function drawSource(w, h, t){
+  const shake = mode==='kino' ? 0 : Math.sin(t*7)*.6 + Math.sin(t*11.3)*.4;
+  if((source==='camera'||source==='video') && vid.videoWidth){
+    drawCover(vid, vid.videoWidth, vid.videoHeight, w, h, source==='camera' && facing==='user');
+  } else if(source==='image' && still){
+    lx.save(); lx.translate(shake, shake*.7); lx.translate(-4,-4);
+    drawCover(still, still.naturalWidth, still.naturalHeight, w+8, h+8, false); lx.restore();
+  } else drawDemo(lx, w, h, t);
+}
+
+/* ---------- ko'rinish ---------- */
+let prev = null, gain = 1;
+const clamp = v => v<0?0:v>255?255:v;
+
+function process(img, w, h, t){
+  const d = img.data;
+  let sum = 0;
+  for(let i=0;i<d.length;i+=64) sum += d[i]*.3+d[i+1]*.59+d[i+2]*.11;
+  const mean = sum/(d.length/64);
+  // eski kameralar yorug'likka sekin moslashadi
+  gain += (Math.min(1.7, Math.max(.7, 118/(mean+8))) - gain) * .06;
+
+  if(mode==='tugma' || mode==='raskl'){
+    const soft = mode==='raskl', step = soft?10:20, noise = soft?11:22, bs = 8;
+    const ghost = soft?.2:.32;
+    for(let by=0;by<h;by+=bs) for(let bx=0;bx<w;bx+=bs){
+      let r=0,g=0,b=0,n=0;
+      for(let y=by;y<by+bs&&y<h;y++) for(let x=bx;x<bx+bs&&x<w;x++){ const i=(y*w+x)*4; r+=d[i]; g+=d[i+1]; b+=d[i+2]; n++; }
+      r/=n; g/=n; b/=n;
+      const Y = r*.3+g*.59+b*.11;
+      for(let y=by;y<by+bs&&y<h;y++) for(let x=bx;x<bx+bs&&x<w;x++){
+        const i=(y*w+x)*4;
+        let l = d[i]*.3+d[i+1]*.59+d[i+2]*.11;
+        l = Y + Math.round((l-Y)/step)*step;           // siqilgan kvadratchalar
+        l = (l*gain - 128)*1.12 + 132 + (Math.random()-.5)*noise;
+        const sat = soft?.95:.75;
+        d[i]   = clamp(l + (r-Y)*sat + (soft?6:-4));
+        d[i+1] = clamp(l + (g-Y)*sat + (soft?0:5));
+        d[i+2] = clamp(l + (b-Y)*sat + (soft?-6:12));
+      }
+    }
+    if(prev && prev.length===d.length) for(let i=0;i<d.length;i+=4) for(let c=0;c<3;c++) d[i+c] += (prev[i+c]-d[i+c])*ghost;
+    prev = d.slice();
+  }
+  else if(mode==='vhs'){
+    const src = d.slice(), band = (t*.11 % 1.4)*h;
+    for(let y=0;y<h;y++){
+      const near = Math.abs(y-band)<7 || y>h-8;
+      const off = Math.round(Math.sin(y*.09+t*5)*.8 + (Math.random()-.5)*1.2 + (near?(Math.random()-.5)*14:0));
+      let cr=0, cb=0;
+      for(let x=0;x<w;x++){
+        const i=(y*w+x)*4;
+        const sx = Math.min(w-1,Math.max(0,x+off)), j=(y*w+sx)*4;
+        const jc = (y*w+Math.max(0,sx-4))*4;            // rang chapdan sudraladi
+        const Yc = src[jc]*.3+src[jc+1]*.59+src[jc+2]*.11;
+        cr += (src[jc]-Yc-cr)*.22; cb += (src[jc+2]-Yc-cb)*.22;
+        let l = src[j]*.3+src[j+1]*.59+src[j+2]*.11;
+        l = (l*gain-128)*.95+134 + (Math.random()-.5)*20;
+        if(near && Math.random()<.06) l = 235;
+        if(y&1) l *= .9;
+        const R = l+cr*1.15, B = l+cb*1.15;
+        d[i]=clamp(R); d[i+1]=clamp((l - .3*R - .11*B)/.59); d[i+2]=clamp(B+6);
+      }
+    }
+  }
+  else {
+    const flick = 1 + (Math.random()-.5)*.16;
+    for(let y=0;y<h;y++) for(let x=0;x<w;x++){
+      const i=(y*w+x)*4, dx=x/w-.5, dy=y/h-.5;
+      const vig = 1 - (dx*dx+dy*dy)*1.35;
+      let l = d[i]*.3+d[i+1]*.59+d[i+2]*.11;
+      l = ((l*gain-128)*1.18+132 + (Math.random()-.5)*38)*flick*vig;
+      d[i]=clamp(l*1.1+14); d[i+1]=clamp(l*.95+6); d[i+2]=clamp(l*.72);
+    }
+  }
+}
+
+function overlay(g, t){
+  const m = MODES[mode], W = 640, H = 480;
+  const now = new Date(), p = n => String(n).padStart(2,'0');
+  const date = `${p(now.getDate())}.${p(now.getMonth()+1)}.${m.year}`;
+  const clock = `${p(now.getHours())}:${p(now.getMinutes())}`;
+  const secs = recording ? Math.floor((performance.now()-recStart)/1000) : 0;
+  const timer = `${p(Math.floor(secs/60))}:${p(secs%60)}`;
+  const blink = Math.floor(t*2)%2===0;
+  const text = (s,x,y,c,size,al='left') => { g.font=`bold ${size}px "Courier New",monospace`; g.textAlign=al; g.fillStyle='#000a'; g.fillText(s,x+2,y+2); g.fillStyle=c; g.fillText(s,x,y); };
+
+  if(mode==='tugma' || mode==='raskl'){
+    g.fillStyle='#0008'; g.fillRect(0,0,W,40); g.fillRect(0,H-40,W,40);
+    for(let i=0;i<4;i++){ g.fillStyle='#fff'; g.fillRect(14+i*9, 30-(i+1)*5, 6, (i+1)*5); }
+    text(clock, W/2, 28, '#fff', 22, 'center');
+    g.strokeStyle='#fff'; g.lineWidth=3; g.strokeRect(W-52,12,34,17); g.fillStyle='#fff'; g.fillRect(W-18,17,4,7); g.fillRect(W-48,16,18,9);
+    if(recording){ if(blink){ g.fillStyle='#f22'; g.beginPath(); g.arc(22,H-20,8,0,7); g.fill(); } text(timer,40,H-12,'#fff',22); }
+    else text('VIDEO',14,H-12,'#fff',22);
+    text(date, W-14, H-12, '#fff', 22, 'right');
+  } else if(mode==='vhs'){
+    if(recording){ if(blink){ g.fillStyle='#f33'; g.beginPath(); g.arc(44,46,10,0,7); g.fill(); } text('REC',64,56,'#fff',30); }
+    else text('PAUZA II',34,56,'#fff',30);
+    text('SP', W-34, 56, '#fff', 30, 'right');
+    text(clock, 34, H-68, '#ffd34a', 30); text(date, 34, H-34, '#ffd34a', 30);
+    text('0:'+timer, W-34, H-34, '#fff', 30, 'right');
+  } else {
+    // chiziq va changlar
+    g.strokeStyle='#fff5'; g.lineWidth=1.5;
+    if(Math.random()<.6){ const x=(Math.sin(t*.7)*.3+.5)*W+Math.random()*6; g.beginPath(); g.moveTo(x,0); g.lineTo(x+4,H); g.stroke(); }
+    for(let i=0;i<9;i++){ g.fillStyle=Math.random()<.5?'#000a':'#fff8'; g.beginPath(); g.arc(Math.random()*W,Math.random()*H,Math.random()*2.6,0,7); g.fill(); }
+    if(recording && blink){ g.fillStyle='#f64'; g.beginPath(); g.arc(W-36,36,9,0,7); g.fill(); }
+  }
+}
+
+function render(t){
+  const m = MODES[mode];
+  if(low.width!==m.w || low.height!==m.h){ low.width=m.w; low.height=m.h; prev=null; }
+  drawSource(m.w, m.h, t);
+  const img = lx.getImageData(0,0,m.w,m.h);
+  process(img, m.w, m.h, t);
+  lx.putImageData(img,0,0);
+  vx.fillStyle='#000'; vx.fillRect(0,0,640,480);
+  vx.imageSmoothingEnabled = (mode==='vhs'||mode==='kino');
+  const jx = mode==='kino' ? (Math.random()-.5)*4 : 0, jy = mode==='kino' ? (Math.random()-.5)*7 : 0;
+  vx.drawImage(low, jx, jy, 640, 480);
+  overlay(vx, t);
+}
+
+let last = 0;
+function loop(ms){
+  requestAnimationFrame(loop);
+  const gap = 1000/MODES[mode].fps;
+  if(ms-last < gap-4) return;
+  last = ms;
+  render(ms/1000);
+}
+requestAnimationFrame(loop);
+
+/* ---------- ovoz ---------- */
+let ac = null, mic = null, vidNode = null, vidGain = null, live = [];
+function audio(){
+  if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended') ac.resume();
+  return ac;
+}
+function beep(f, dur=.09, delay=0){
+  const a = audio(), o = a.createOscillator(), g = a.createGain(), s = a.currentTime+delay;
+  o.type='square'; o.frequency.value=f; g.gain.setValueAtTime(.08,s); g.gain.exponentialRampToValueAtTime(.001,s+dur);
+  o.connect(g).connect(a.destination); o.start(s); o.stop(s+dur);
+}
+function noiseBuf(a, sec, fill){ const b=a.createBuffer(1,a.sampleRate*sec,a.sampleRate), c=b.getChannelData(0); fill(c,a.sampleRate); return b; }
+
+async function buildAudio(){
+  const a = audio(), m = MODES[mode], out = a.createMediaStreamDestination();
+  const loopSrc = (buf, to) => { const s=a.createBufferSource(); s.buffer=buf; s.loop=true; s.connect(to); s.start(); live.push(s); };
+  if(mode==='kino'){
+    // ovozsiz plyonka: faqat kamera mexanizmining shitirlashi
+    loopSrc(noiseBuf(a,1,(c,sr)=>{ for(let i=0;i<c.length;i++){ const k=i%Math.floor(sr/18); c[i]=(Math.random()-.5)*(k<sr*.006?.5*(1-k/(sr*.006)):.015); } }), out);
+    return out.stream;
+  }
+  const inp = a.createGain();
+  if(source==='camera'){
+    try{
+      if(!mic) mic = await navigator.mediaDevices.getUserMedia({audio:true});
+      const s = a.createMediaStreamSource(mic); s.connect(inp); live.push(s);
+    }catch(e){ say("Mikrofon ochilmadi, ovozsiz yozilyapti."); }
+  } else if(source==='video' && vidNode){ vidNode.connect(inp); live.push({disconnect:()=>vidNode.disconnect(inp), stop(){}}); }
+  const hp = a.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=m.band[0];
+  const lp = a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=m.band[1];
+  const comp = a.createDynamicsCompressor(); comp.threshold.value=-28; comp.ratio.value=8;
+  let tail = inp.connect(hp).connect(lp).connect(comp);
+  if(m.bits){
+    const sh = a.createWaveShaper(), curve = new Float32Array(2048);
+    for(let i=0;i<2048;i++){ const x=i/1023.5-1; curve[i]=Math.round(x*m.bits)/m.bits; }
+    sh.curve = curve; tail = tail.connect(sh);
+  }
+  tail.connect(out);
+  const hg = a.createGain(); hg.gain.value = m.hiss; hg.connect(out);
+  loopSrc(noiseBuf(a,2,c=>{ for(let i=0;i<c.length;i++) c[i]=Math.random()*2-1; }), hg);
+  return out.stream;
+}
+function stopAudio(){
+  live.forEach(n=>{ try{ n.stop && n.stop(); n.disconnect(); }catch(e){} }); live = [];
+  if(mic){ mic.getTracks().forEach(t=>t.stop()); mic=null; }
+}
+
+/* ---------- yozish ---------- */
+let recording = false, starting = false, rec = null, recStart = 0, saved = null, resultUrl = null;
+const say = s => $('msg').textContent = s;
+
+function show(blob, name){
+  saved = {blob, name};
+  if(resultUrl) URL.revokeObjectURL(resultUrl);
+  resultUrl = URL.createObjectURL(blob);
+  const isImg = name.endsWith('.png');
+  $('photo').style.display = isImg?'block':'none';
+  $('play').style.display = isImg?'none':'block';
+  (isImg?$('photo'):$('play')).src = resultUrl;
+  $('result').style.display = 'flex';
+}
+
+async function startRec(){
+  if(!window.MediaRecorder || !view.captureStream){ say("Bu brauzer video yozolmaydi. Chrome yoki Safari'da oching."); return; }
+  starting = true;
+  try{
+    if(source==='video'){ vid.currentTime = 0; vid.play(); }
+    beep(880); beep(1320,.12,.11);
+    const aud = await buildAudio();
+    const tracks = [...view.captureStream(MODES[mode].fps).getVideoTracks(), ...aud.getAudioTracks()];
+    const type = ['video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));
+    const chunks = [], m = mode;
+    rec = new MediaRecorder(new MediaStream(tracks), {mimeType:type, videoBitsPerSecond:2_500_000});
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.onstop = () => {
+      const mime = rec.mimeType || type;
+      show(new Blob(chunks,{type:mime}), `retro-${m}.${mime.includes('mp4')?'mp4':'webm'}`);
+      say("Tayyor. Pastda ko'ring.");
+    };
+    rec.start(500);
+    recording = true; recStart = performance.now();
+    $('rec').textContent='STOP'; $('rec').setAttribute('aria-label',"Yozishni to'xtatish");
+    say("Yozilyapti...");
+  }catch(e){ stopAudio(); say("Yozib bo'lmadi. Chrome yoki Safari'da sinab ko'ring."); }
+  starting = false;
+}
+function stopRec(){
+  if(!recording) return;
+  recording = false; rec.stop(); stopAudio(); beep(660,.15);
+  $('rec').textContent='REC'; $('rec').setAttribute('aria-label','Yozishni boshlash');
+}
+$('rec').onclick = () => { if(starting) return; recording ? stopRec() : startRec(); };
+$('snap').onclick = () => {
+  beep(2000,.04); beep(1200,.05,.06);
+  view.toBlob(b => { show(b, `retro-${mode}.png`); say("Rasm olindi."); }, 'image/png');
+};
+
+/* ---------- tugmalar ---------- */
+$('modes').onclick = e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(recording){ say("Avval yozishni to'xtating."); return; }
+  mode = b.dataset.m; prev = null; gain = 1;
+  [...$('modes').children].forEach(x=>x.setAttribute('aria-pressed', x===b));
+  $('device').className = 'device ' + mode;
+  $('brand').textContent = MODES[mode].brand;
+  beep(1000,.05);
+};
+
+function stopCam(){ if(stream){ stream.getTracks().forEach(t=>t.stop()); stream=null; } }
+
+async function startCam(){
+  stopRec(); stopCam();
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing, width:{ideal:640}, height:{ideal:480}}});
+    vid.srcObject = stream; vid.removeAttribute('src'); vid.muted = true; await vid.play();
+    source = 'camera'; say("Kamera yoniq. REC ni bosing.");
+  }catch(e){
+    source = 'demo';
+    say("Kamera ochilmadi. Ruxsat bergan bo'lsangiz, yana bir marta bosing. Claude ilovasida kamera ishlamaydi: sahifani Safari yoki Chrome'da oching, yoki video tanlang.");
+  }
+}
+$('cam').onclick = () => { audio(); startCam(); };
+$('flip').onclick = () => {
+  facing = facing==='user' ? 'environment' : 'user';
+  if(source==='camera') startCam(); else say("Avval kamerani yoqing.");
+};
+
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  stopRec(); stopCam();
+  if(fileUrl) URL.revokeObjectURL(fileUrl);
+  fileUrl = URL.createObjectURL(f);
+  const a = audio();
+  if(f.type.startsWith('image')){
+    const im = new Image();
+    im.onload = () => { still = im; source='image'; say("Rasm ochildi. REC bilan video qilishingiz mumkin."); };
+    im.onerror = () => say("Bu rasm ochilmadi.");
+    im.src = fileUrl;
+  } else {
+    vid.srcObject = null; vid.src = fileUrl; vid.muted = false;
+    if(!vidNode){ vidNode = a.createMediaElementSource(vid); vidGain = a.createGain(); vidNode.connect(vidGain).connect(a.destination); }
+    try{ await vid.play(); source='video'; say("Video ochildi. REC bosilsa boshidan yoziladi."); }
+    catch(err){ source='demo'; say("Bu video ochilmadi."); }
+  }
+};
+
+let dl = null;
+window.claude?.use?.('downloads').then(x => dl = x);
+$('save').onclick = async () => {
+  if(!saved) return;
+  if(!dl){ say("Saqlash bu yerda ishlamaydi: sahifani brauzerda, o'z akkauntingiz bilan oching."); return; }
+  try{ await dl.save({filename:saved.name, data:saved.blob}); say("Saqlandi."); }
+  catch(e){ say(e.code==='declined' ? "Saqlash bekor qilindi." : "Saqlab bo'lmadi. Brauzerda ochib ko'ring."); }
+};
+document.addEventListener('visibilitychange', () => { if(document.hidden) stopRec(); });
+</script>
+</body>
+</html>
