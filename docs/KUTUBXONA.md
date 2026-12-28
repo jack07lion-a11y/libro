@@ -46,3 +46,4 @@ Papka "3D Kutubxona - Amir Temur filmi" (id `19_pe_LWEetzB9ICispZMtOYcT_qJsWiT`)
 
 ## Sayyoh robot (library/robot/)
 `Sayyoh_robot.blend` (robot, suyak, 10 soniyalik harakat), `Sayyoh_robot_sahna.blend` (ish stoli, nur, kamera bilan). Qayta yasash: `cd films/robot && python3 export.py <papka>`. Vaqt chizig'i: 0-65 uyg'onish, 1066-1136 yurish, 2137-2239 salom (kadr = sahna*1000 + kadr).
+Drive nusxasi: papka "Robot" (id `1pC5FnwxGJDWzcFCEWPMuu9DtYDhZxQhG`): rasm, 10 s film (yengil nusxa), `Robot_kod.zip` (model shundan qayta yasaladi). Ikki `.blend` 7,5 MB dan katta, yuklanmagan: egasidan bo'laklab yuklashga ruxsat so'ralgan.
