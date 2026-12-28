@@ -1,4 +1,5 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js";
+import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/environments/RoomEnvironment.js";
 import { Robot } from "./robot.js";
 import { Tracker, drawOverlay } from "./track.js";
 
@@ -10,21 +11,28 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.shadowMap.enabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1b1f29);
-scene.fog = new THREE.Fog(0x1b1f29, 9, 18);
-const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 60);
-scene.add(new THREE.HemisphereLight(0xdfe8ff, 0x3a2f28, 1.5));
-const sun = new THREE.DirectionalLight(0xfff1dc, 2.6);
+scene.background = new THREE.Color(0x14333a);
+scene.fog = new THREE.Fog(0x14333a, 10, 20);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+scene.environmentIntensity = .5;
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
+const sun = new THREE.DirectionalLight(0xffdcae, 3.2);
 sun.position.set(2.5, 4, 3.5); sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
-Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -1 });
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+Object.assign(sun.shadow.camera, { left: -2.5, right: 2.5, top: 3.5, bottom: -1 });
 scene.add(sun);
-const rim = new THREE.DirectionalLight(0x6fb6ff, 2.2); rim.position.set(-3, 2.5, -2.5); scene.add(rim);
-const floor = new THREE.Mesh(new THREE.CircleGeometry(5, 64), new THREE.MeshStandardMaterial({ color: 0x262c3a, roughness: .85 }));
+const rim = new THREE.DirectionalLight(0x8fd0ff, 2.0); rim.position.set(-3, 2.5, -2.5); scene.add(rim);
+const fill = new THREE.DirectionalLight(0xfff0e0, .9); fill.position.set(-.5, 1.8, 4); scene.add(fill);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.MeshStandardMaterial({ color: 0x4a2a14, roughness: .7 }));
 floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
 
 const robot = new Robot(); scene.add(robot.root);
+msg("Robot yuklanmoqda...");
+const packed = window.__GLB && Uint8Array.from(atob(window.__GLB), c => c.charCodeAt(0)).buffer;
+robot.load(packed).then(() => msg("Hozir robot o'zi qimirlayapti (namoyish)."))
+  .catch(e => { console.error(e); msg("Robot yuklanmadi: " + (e.message || e)); });
 
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
@@ -120,7 +128,7 @@ renderer.setAnimationLoop(now => {
   robot.update(data, dt, now / 1000, video.videoWidth, video.videoHeight);
   full += ((robot.legsSeen || !data ? 1 : 0) - full) * Math.min(1, dt * 2);
   const tall = Math.max(1, .95 / camera.aspect);
-  const y = THREE.MathUtils.lerp(1.55, 1.08, full), d = THREE.MathUtils.lerp(3.5, 5.0, full) * tall;
+  const y = THREE.MathUtils.lerp(1.62, 1.2, full), d = THREE.MathUtils.lerp(4.8, 6.1, full) * tall;
   camera.position.set(0, y + .12, d); camera.lookAt(0, y - .08, 0);
   renderer.render(scene, camera);
 });
