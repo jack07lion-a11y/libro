@@ -1,8 +1,8 @@
 """Topshirish sahifasi:  python3 page.py  (out/page/: index.html + bo'laklar)"""
 import subprocess, sys, os
 H = os.path.dirname(os.path.abspath(__file__)); O = H+'/out'
-subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', '282', '-i', O+'/oxirgi_yaproq_1080p.mp4', '-frames:v', '1', '-vf', 'scale=1280:-1', '-q:v', '3', O+'/poster.jpg'], check=True)
-subprocess.run([sys.executable, H+'/../../src/page/build.py', O+'/oxirgi_yaproq_1080p.mp4', O+'/oxirgi_yaproq_360p.mp4', O+'/poster.jpg', O+'/page', 'barg1-'], check=True)
+subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-ss', '282', '-i', O+'/barg_web.mp4', '-frames:v', '1', '-vf', 'scale=1280:-1', '-q:v', '3', O+'/poster.jpg'], check=True)
+subprocess.run([sys.executable, H+'/../../src/page/build.py', O+'/barg_web.mp4', O+'/oxirgi_yaproq_360p.mp4', O+'/poster.jpg', O+'/page', 'barg1-'], check=True)
 s = open(O+'/page/index.html').read()
 for a, b in (('<title>Amir Temur</title>', '<title>Oxirgi yaproq</title>'),
              ("Dark cinematic 3D film Amir Temur, the ant legend, in Uzbek. The page plays a small preview at once and has one button that downloads the original 2K film, showing progress from 0 to 100 percent and resuming after an interruption.",
