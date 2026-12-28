@@ -2,7 +2,7 @@
 import base64, re, sys, pathlib
 d = pathlib.Path(__file__).parent
 imports, body = [], []
-for name in ("robot.js", "track.js", "app.js"):
+for name in ("face.js", "robot.js", "track.js", "app.js"):
     for line in (d / name).read_text().splitlines():
         if line.startswith("import "):
             if '"./' not in line and line not in imports: imports.append(line)

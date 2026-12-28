@@ -50,7 +50,7 @@ export class Tracker {
 const HAND = [[0,1,2,3,4],[0,5,6,7,8],[9,10,11,12],[13,14,15,16],[0,17,18,19,20],[5,9,13,17]];
 const BODY = [[11,13,15],[12,14,16],[11,12,24,23,11],[23,25,27,31],[24,26,28,32]];
 export function drawOverlay(cv, video, d, mirror) {
-  const w = 360, h = Math.round(w * video.videoHeight / video.videoWidth) || 200;
+  const w = 360, h = Math.round(w * (video.videoHeight || video.height) / (video.videoWidth || video.width)) || 200;
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const g = cv.getContext("2d");
   g.save(); if (mirror) { g.translate(w, 0); g.scale(-1, 1); }

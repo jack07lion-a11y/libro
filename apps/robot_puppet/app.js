@@ -2,6 +2,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.m
 import { RoomEnvironment } from "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/environments/RoomEnvironment.js";
 import { Robot } from "./robot.js";
 import { Tracker, drawOverlay } from "./track.js";
+import { STEPS, medianOf } from "./face.js";
 
 const $ = id => document.getElementById(id);
 const msg = t => { $("msg").textContent = t; };
@@ -41,7 +42,7 @@ function resize() {
 addEventListener("resize", resize); resize();
 
 let tracker = null, data = null, lastVideoTime = -1, showPip = true, full = 1;
-let stream = null, busy = false;
+let stream = null, busy = false, near = 0, vsize = [16, 9];
 
 async function ensureTracker() {
   if (tracker) return tracker;
@@ -57,7 +58,7 @@ function stopSource() {
   stream?.getTracks().forEach(t => t.stop()); stream = null;
   video.pause(); video.srcObject = null; video.removeAttribute("src"); video.load();
   data = null; lastVideoTime = -1; pip.style.display = "none";
-  $("zero").disabled = true; $("cam").textContent = "Kamerani yoqish"; $("cam").classList.remove("on");
+  $("zero").disabled = true; $("learn").disabled = true; wizard++; $("cam").textContent = "Kamerani yoqish"; $("cam").classList.remove("on");
 }
 
 async function start(kind, file) {
@@ -75,7 +76,7 @@ async function start(kind, file) {
     }
     await ensureTracker();
     await video.play();
-    $("zero").disabled = false;
+    $("zero").disabled = false; $("learn").disabled = false;
     if (kind === "cam") { $("cam").textContent = "Kamerani o'chirish"; $("cam").classList.add("on"); }
     msg(kind === "cam" ? "Jonli. Butun tanangiz ko'rinsa, oyoqlar ham ishlaydi." : "Videodagi harakat robotga o'tyapti.");
   } catch (e) {
@@ -90,6 +91,34 @@ $("cam").onclick = () => stream ? (stopSource(), msg("Kamera o'chdi.")) : start(
 $("file").onchange = e => { const f = e.target.files[0]; if (f) start("file", f); e.target.value = ""; };
 $("zero").onclick = () => { robot.calibrate(); msg("Hozirgi holat nol qilib olindi."); };
 $("peek").onclick = () => { showPip = !showPip; if (!showPip) pip.style.display = "none"; };
+
+/* yuzni o'rgatish */
+let wizard = 0, audio = null;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function beep(f = 880) {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.frequency.value = f; g.gain.value = .15; o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + .18);
+}
+$("learn").onclick = async () => {
+  try { audio ||= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {}
+  const me = ++wizard, got = {}, big = $("big");
+  $("learn").disabled = true;
+  for (const [i, [key, text]] of STEPS.entries()) {
+    big.style.display = "block";
+    for (let c = 3; c > 0; c--) { big.textContent = `${i + 1}/${STEPS.length}. ${text}... ${c}`; await wait(800); if (me !== wizard) return (big.style.display = "none"); }
+    beep(600);
+    const list = [];
+    for (let t = 0; t < 30 && list.length < 14; t++) { await wait(100); if (me !== wizard) return (big.style.display = "none"); if (data?.face && robot.last) list.push({ ...robot.last }); }
+    beep(1000);
+    if (list.length < 3) { big.textContent = "Yuz ko'rinmadi. Qaytadan bosing."; await wait(2500); big.style.display = "none"; $("learn").disabled = false; return; }
+    got[key] = medianOf(list);
+    if (key === "neutral") { robot.face.neutral = { ...got[key] }; robot.calibrate(); }
+  }
+  robot.face.learn(got);
+  big.textContent = "Tayyor! Yuzingiz eslab qolindi."; await wait(2000); big.style.display = "none";
+  $("learn").disabled = false;
+};
 
 /* yozib olish */
 let recorder = null, chunks = [], blob = null, downloads = null;
@@ -118,20 +147,37 @@ $("save").onclick = async () => {
   } catch (e) { msg("Saqlab bo'lmadi: " + (e.message || e.code || e)); }
 };
 
+// yozilgan video: oldin ag'darib olamiz, shunda robot videodagidek (ko'zgusiz) takrorlaydi
+const flip = document.createElement("canvas");
+function source() {
+  if (stream) return video;
+  const w = video.videoWidth, h = video.videoHeight;
+  if (flip.width !== w || flip.height !== h) { flip.width = w; flip.height = h; }
+  const g = flip.getContext("2d"); g.setTransform(-1, 0, 0, 1, w, 0); g.drawImage(video, 0, 0);
+  return flip;
+}
+
 let prev = performance.now();
 renderer.setAnimationLoop(now => {
   const dt = Math.min((now - prev) / 1000, .1); prev = now;
   if (tracker && (stream || video.src) && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
     lastVideoTime = video.currentTime;
-    data = tracker.detect(video, now);
-    if (showPip) { pip.style.display = "block"; drawOverlay(pip, video, data, true); }
+    const src = source();
+    data = tracker.detect(src, now);
+    if (showPip) { pip.style.display = "block"; drawOverlay(pip, src, data, true); }
   }
   robot.update(data, dt, now / 1000, video.videoWidth, video.videoHeight);
+  // yuz yaqin va qo'llar ko'rinmasa: robotning yuziga yaqinlashamiz
+  const F = data?.face;
+  const close = F && !data.lhw && !data.rhw && !robot.legsSeen && Math.abs(F[454].x - F[234].x) * video.videoWidth > .3 * Math.min(video.videoWidth, video.videoHeight);
+  near += ((close ? 1 : 0) - near) * Math.min(1, dt * 2.5);
   full += ((robot.legsSeen || !data ? 1 : 0) - full) * Math.min(1, dt * 2);
   const tall = Math.max(1, .95 / camera.aspect);
   const y = THREE.MathUtils.lerp(1.62, 1.2, full), d = THREE.MathUtils.lerp(4.8, 6.1, full) * tall;
   const lift = camera.aspect < 1 ? .1 + .25 * full : 0;     // telefonda tugmalar oyoqni to'smasin
-  camera.position.set(0, y + .12 - lift, d); camera.lookAt(0, y - .08 - lift, 0);
+  const p = robot.root.position, L = THREE.MathUtils.lerp;
+  camera.position.set(L(0, p.x, near), L(y + .12 - lift, 1.82, near), L(d, p.z + 2.9 * tall, near));
+  camera.lookAt(L(0, p.x, near), L(y - .08 - lift, 1.66, near), L(0, p.z, near));
   renderer.render(scene, camera);
 });
 window.__robot = { robot, get data() { return data; }, ready: true };

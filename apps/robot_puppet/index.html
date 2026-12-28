@@ -20,17 +20,20 @@
   #load{width:min(320px,70vw);height:6px;border-radius:3px;background:#2b3140;overflow:hidden;display:none;margin:0 auto}
   #load i{display:block;height:100%;width:0;background:#ff8a1e}
   #wrapl{width:100%}
+  #big{display:none;position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));text-align:center;font:700 21px/1.35 system-ui,sans-serif;background:#000c;border:2px solid #ff8a1e;border-radius:14px;padding:16px;pointer-events:none}
   #video{position:fixed;right:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
 <canvas id="pip"></canvas>
+<div id="big"></div>
 <div id="bar">
   <div id="msg">Hozir robot o'zi qimirlayapti (namoyish).</div>
   <div id="wrapl"><div id="load"><i></i></div></div>
   <button id="cam" class="main">Kamerani yoqish</button>
   <label class="btn">Video tanlash<input id="file" type="file" accept="video/*" hidden></label>
+  <button id="learn" disabled>Yuzimni o'rgan</button>
   <button id="zero" disabled>To'g'ri qarab turibman</button>
   <button id="peek">Kamera oynasi</button>
   <button id="rec" disabled>Yozib olish</button>
