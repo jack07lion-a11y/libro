@@ -24,9 +24,9 @@ class Track:
 # tayyor pozalar
 POSE = dict(
  stand=dict(lean=0, bob=0, sq=0, hr=0, hx=0, hy=0, anx=.18, any=.92, afx=-.12, afy=.92, fnx=0, fny=0, ffx=0, ffy=0, eo=1, happy=0, br=0, bt=0, mo=0, ms=.35, mw=1, ear=0, blush=0, sweat=0, tear=0),
- happy=dict(happy=1, mo=.55, ms=1, br=.6, ear=.5, bt=0, eo=1, tear=0),
- joy=dict(happy=1, mo=.85, ms=1, br=1, ear=.8, anx=-.62, any=-.75, afx=.65, afy=-.75, hr=-6, lean=-4),
- smile=dict(mo=0, ms=1, br=.25, eo=1, happy=0, bt=0, tear=0),
+ happy=dict(sweat=0, happy=1, mo=.55, ms=1, br=.6, ear=.5, bt=0, eo=1, tear=0),
+ joy=dict(sweat=0, happy=1, mo=.85, ms=1, br=1, ear=.8, anx=-.62, any=-.75, afx=.65, afy=-.75, hr=-6, lean=-4),
+ smile=dict(sweat=0, mo=0, ms=1, br=.25, eo=1, happy=0, bt=0, tear=0),
  sad=dict(ms=-.9, mo=0, bt=-1, br=.3, ear=-.9, hr=9, hy=10, lean=5, eo=.72, gy=.7, anx=.06, any=.98, afx=-.04, afy=.98, happy=0),
  cry=dict(ms=-1, mo=.25, bt=-1, br=.4, ear=-1, eo=.45, tear=1, hr=12, hy=10, happy=0),
  surprised=dict(eo=1.35, mo=.6, ms=-.1, br=1.1, bt=-.2, ear=.9, lean=-7, hy=-6, mw=.7, happy=0, anx=.5, any=.35, afx=.25, afy=.35),
@@ -35,7 +35,7 @@ POSE = dict(
  smug=dict(eo=.55, ms=.8, br=.5, hr=-9, lean=-5, mo=0, bt=.2, happy=0),
  sly=dict(eo=.5, ms=.9, bt=.7, br=-.2, hr=7, lean=7, gx=1, happy=0, mo=0, ear=.4),
  think=dict(anx=.34, any=-.12, afx=.2, afy=.75, eo=.85, gy=-.8, gx=.6, ms=-.1, br=.6, bt=-.3, hr=-7, happy=0, mo=0),
- determined=dict(bt=.6, br=-.3, ms=.25, eo=.92, lean=6, mo=0, happy=0, ear=.3, gy=0),
+ determined=dict(sweat=0, bt=.6, br=-.3, ms=.25, eo=.92, lean=6, mo=0, happy=0, ear=.3, gy=0),
  hold=dict(anx=.62, any=.34, afx=.55, afy=.42),
  offer=dict(anx=.92, any=.18, afx=.78, afy=.28, lean=9),
  cheer=dict(anx=-.55, any=-.82, afx=.6, afy=-.82, mo=.9, ms=1, happy=1, br=1, ear=.8),
