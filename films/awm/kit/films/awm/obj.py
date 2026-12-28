@@ -148,7 +148,7 @@ def MNT(A):
 def PINE(A):
     A.fill(rect(-300, 1250, 1800, 2400), '#c4d4ee'); [A.fill(ell(100+k*330, 1262+(k % 2)*24, 300, 36), '#e6eefc') for k in range(6)]; rg = random.Random(9)
     for x, h in ((-60, 520), (60, 380), (190, 270), (900, 300), (1020, 470), (1150, 350), (1290, 560), (-200, 420)):
-        A.fill(rect(x-9, 1200, x+9, 1290), '#20262f')
+        A.fill(rect(x-9, 1240-h*.25, x+9, 1290), '#20262f')
         for k in range(5): y = 1240-h+k*h*.18; w = h*.09+k*h*.045; g = Polygon([(x, y-h*.12), (x+w, y+h*.11), (x+w*.35, y+h*.08), (x, y+h*.13), (x-w*.35, y+h*.08), (x-w, y+h*.11)]); A.fill(g, '#173042' if k % 2 else '#1d3a4e'); A.fill(g.difference(translate(g, 6, 10)), '#dce8fa')
 @rec(34, 3.)
 def TBL(A):   # qor bosgan yog'och stol
