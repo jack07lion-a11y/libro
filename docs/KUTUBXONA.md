@@ -44,3 +44,5 @@ Hammasi noldan, koddan yasalgan; tashqi model yoki tekstura yo'q. Rasmli katalog
 
 ## Google Drive nusxasi
 Papka "3D Kutubxona - Amir Temur filmi" (id `19_pe_LWEetzB9ICispZMtOYcT_qJsWiT`): Temur_shoh, Temur_yosh, Otlar, Navkarlar_va_sardor, Plash_osmon_naqsh. O'sha `.lib` fayllar, 7 MB dan kattasi `bolak1, bolak2...` ga bo'lingan (`cat fayl.lib.bolak* > fayl.lib`). Asosiy manba repo; model o'zgarsa Drive'ni ham yangila.
+
+Papka "Quyonchalar" (id `18j5GuQgOaCWut00F2JwixylDFNlNa6KK`): "Sado" qahramonlari, egasi hozircha shunday nomlagan. Quyoncha_bola va Quyoncha_ona `.blend` (3 tadan bo'lak), `Sado_qoshoyoq.lib`, rasm, OQI_MENI.txt. Qayta chiqarish: `cd films/sado; python3 lib.py unpack; python3 export.py ../../out/quyon`.
