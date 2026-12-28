@@ -11,6 +11,8 @@ Bu repo egasining (Jasurbek, "shef") kino, multfilm, montaj va tajribalari uchun
 - Pulli ovoz/musiqa (ElevenLabs) dan oldin narxini ayt.
 - Yangi ish tugagach shu faylni va kerakli bo'lsa `docs/` ni yangila, modelni `library/` ga qo'sh.
 
+- Tushuntiruvchi videolar (egasining talabi): boshida obyektning katta realistik simulyatsiyasi (huk: portlash, uchish, drift...), oxirida **boshqacha** simulyatsiya va boshqa ovozlar. Video qilishdan oldin har mavzudan 2 kadr ko'rsatib tasdiq ol.
+
 ## Nima qayerda
 - `docs/TEMUR.md`: Temur filmining to'liq pasporti (syujet, matnlar, ovozlar, uslub, xatolar va saboqlar). Temur yoki shu uslub kerak bo'lsa o'qi.
 - `library/*.lib`: hamma tayyor model (93 MB). `docs/KUTUBXONA.md`: ro'yxat va ishlatish. `docs/kutubxona.jpg`: rasmli katalog.
