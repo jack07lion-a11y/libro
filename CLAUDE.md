@@ -20,6 +20,8 @@ Bu repo egasining (Jasurbek, "shef") kino, multfilm, montaj va tajribalari uchun
 
 - `films/buloq/`: ikkinchi katta ish **"Buloq"** (2D, so'zsiz, ~5 daqiqa, 10 hayvon qahramon; `films/buloq/README.md`). 2D so'zsiz multfilm so'ralsa, shu dvigatel: skia, ElevenLabs'siz musiqa (fluidsynth) va tovush.
 
+- `films/barg/`: **"Oxirgi yaproq"** (O. Henry, so'zsiz 2D, "1.1 versiya"; `films/barg/README.md`). 2D so'ralsa shu yangiroq dvigatel: silliq harakat tizimi, haqiqiy tovushlar. Egasi "Buloq"dagi qotgan harakat, mantiq xatolari va sun'iy tovushni yoqtirmagan.
+
 ## Tez boshlash
 ```bash
 pip install bpy numba scikit-image opencv-python-headless scipy numpy pillow   # Python 3.13, bpy 5.3.1
