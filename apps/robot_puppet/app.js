@@ -69,6 +69,7 @@ async function start(kind, file) {
       msg("Kameraga ruxsat bering. Sahifa yangilansa, tugmani yana bosing.");
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       video.srcObject = stream;
+      video.play().catch(() => {});
     } else {
       video.src = URL.createObjectURL(file); video.loop = true;
     }
@@ -129,7 +130,8 @@ renderer.setAnimationLoop(now => {
   full += ((robot.legsSeen || !data ? 1 : 0) - full) * Math.min(1, dt * 2);
   const tall = Math.max(1, .95 / camera.aspect);
   const y = THREE.MathUtils.lerp(1.62, 1.2, full), d = THREE.MathUtils.lerp(4.8, 6.1, full) * tall;
-  camera.position.set(0, y + .12, d); camera.lookAt(0, y - .08, 0);
+  const lift = camera.aspect < 1 ? .1 + .25 * full : 0;     // telefonda tugmalar oyoqni to'smasin
+  camera.position.set(0, y + .12 - lift, d); camera.lookAt(0, y - .08 - lift, 0);
   renderer.render(scene, camera);
 });
 window.__robot = { robot, get data() { return data; }, ready: true };

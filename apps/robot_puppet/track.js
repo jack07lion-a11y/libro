@@ -23,12 +23,19 @@ export class Tracker {
       runningMode: "VIDEO", outputFaceBlendshapes: true,
       minHandLandmarksConfidence: .4,
     });
+    this.cpu = async () => { this.lm = await make("CPU"); this.onCpu = true; };
     try { this.lm = await make("GPU"); } catch (e) { console.warn("GPU ishlamadi", e); this.lm = await make("CPU"); }
     this.t = 0;
   }
   detect(video, now) {
     this.t = Math.max(this.t + 1, Math.round(now));
-    const r = this.lm.detectForVideo(video, this.t);
+    let r;
+    try { r = this.lm.detectForVideo(video, this.t); }
+    catch (e) {
+      console.warn(e);
+      if (!this.onCpu && !this.busy) { this.busy = true; this.cpu().finally(() => { this.busy = false; }); }
+      return null;
+    }
     const shapes = {};
     for (const c of r.faceBlendshapes?.[0]?.categories || []) shapes[c.categoryName] = c.score;
     return {
