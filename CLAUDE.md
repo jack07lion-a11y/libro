@@ -18,6 +18,8 @@ Bu repo egasining (Jasurbek, "shef") kino, multfilm, montaj va tajribalari uchun
 - `README.md`: buyruqlar. `FILM_PLAN.md`: ishlab chiqarish kundaligi (tarix).
 - Yangi film: umumiy dvigatel `src/` da qolsin, filmning o'z sahna/ovoz/matnlari `films/<nom>/` da bo'lsin.
 
+- `films/buloq/`: ikkinchi katta ish **"Buloq"** (2D, so'zsiz, ~5 daqiqa, 10 hayvon qahramon; `films/buloq/README.md`). 2D so'zsiz multfilm so'ralsa, shu dvigatel: skia, ElevenLabs'siz musiqa (fluidsynth) va tovush.
+
 ## Tez boshlash
 ```bash
 pip install bpy numba scikit-image opencv-python-headless scipy numpy pillow   # Python 3.13, bpy 5.3.1
