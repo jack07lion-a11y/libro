@@ -10,3 +10,5 @@ Tartib (`S` ish papkasi, `S/p/%04d.png` asl video kadrlari 720x1280, 1 dan; `exp
 6. `sahifa.py film.mp4 prev.mp4 poster.jpg out kalit`: topshirish sahifasi.
 
 Saboqlar: buyum haqiqiy videoda bo'lsa, iloji boricha o'sha piksellarni ishlat (satilcha silkinishi modeldan ancha ishonarli chiqdi). Tanga uyumi qaynamasligi uchun tinchlantirish kerak. Videodagi har bir haqiqiy buyum to'siq bo'lishi shart.
+
+Muqova: `muqova.py` (tayyor kadrlardan, rendersiz) -> `covers/Tanga_Instagram_9x16.jpg`. Instagram matni: `podpis.txt`.
