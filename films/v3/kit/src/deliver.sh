@@ -1,5 +1,6 @@
 # deliver.sh film Name "Sarlavha" : poster, sahifa, ovoz balandligi
 set -e
+(cd films/$1 && bash render.sh >/dev/null && python3 film.py mix 2>&1 | grep yakun && python3 cover.py >/dev/null 2>&1) && bash src/finish2d.sh $1 $2 >/dev/null 2>&1
 F=films/$1; ffmpeg -v error -y -ss 1.5 -i $F/out/prev360.mp4 -frames:v 1 -vf scale=720:1280 $F/out/poster.jpg
 cp $F/podpis.txt $F/out/ 2>/dev/null || true
 python3 src/page2d/build.py $1 $2 "$3" "$3" "$1" ${1}_v2

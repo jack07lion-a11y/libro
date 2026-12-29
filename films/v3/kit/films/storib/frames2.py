@@ -118,7 +118,7 @@ def airliner(cv, M, engine_near=True, gear=True):
     for i in range(30):
         x = -190+i*13.5
         if i in (9, 10): continue
-        q = [pt3(x, 1.18), pt3(x+7, 1.18), pt3(x+7, 1.40), pt3(x, 1.40)]; p = R(*q); cv.drawPath(sp(p), pt(GLS['s'])); ink(cv, p, 1.8, close=True); cv.drawPath(sp(p*.5+p.mean(0)*.5-[1, 2]), pt(GLS['l'], .9))
+        p = R(*[pt3(x+3.6+4.2*math.cos(q_), 1.29+.13*math.sin(q_)) for q_ in np.linspace(0, 6.283, 17)[:-1]]); cv.drawPath(sp(p), pt('#eaf2f8')); c_ = p.mean(0); w_ = c_+(p-c_)*.78; cv.drawPath(sp(w_), pt('#17344e')); cv.drawPath(sp(c_+(w_-c_)*.5-[1, 2]), pt('#8fd4f4', .9)); ink(cv, p, 1.1, close=True)
     for x in (-215, 215): p = R(*[pt3(x+dx, a) for dx, a in ((0, 1.02), (17, 1.02), (17, 1.75), (0, 1.75))]); ink(cv, p, 2.4, close=True)
     for a0, a1 in ((.62, 1.02), (1.1, 1.42)):
         p = R(*[pt3(x, a) for x, a in ((272, a0), (297, a0*.9), (297, a1*.95), (272, a1))]); cv.drawPath(sp(p), pt(GLS['b'])); ink(cv, p, 2.8, close=True); ink(cv, p[[0, 2]], 2, '#e8fbff', .8)
