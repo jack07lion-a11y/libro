@@ -272,4 +272,7 @@ if len(sys.argv)>5:                      # yaqin kadr
 sc.render.engine='CYCLES'; c=sc.cycles; c.device='CPU'; c.samples=SPP; c.use_denoising=True; c.max_bounces=8; c.transparent_max_bounces=8; c.sample_clamp_indirect=6; c.caustics_reflective=c.caustics_refractive=False
 sc.render.resolution_x=W; sc.render.resolution_y=W*9//16; sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=.35
 sc.render.filepath=OUT; sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_depth='16'
-bpy.ops.render.render(write_still=True)
+MODE=sys.argv[5] if len(sys.argv)>5 else ''
+if MODE!='anim': bpy.ops.render.render(write_still=True)
+else:
+    exec(open('shot.py').read())
