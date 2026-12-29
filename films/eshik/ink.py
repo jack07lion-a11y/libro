@@ -68,6 +68,7 @@ def rough(path,amp,step=5.,rnd=5.):
 LW=[3.4]
 def shape(cv,path,fill,w=1.,sh=(7,5),shade=.30,rim=.30,amp=.55,ink=INK,rnd=5.,deco=None,shc=(96,60,120)):
     lw=LW[0]*w; p=rough(path,amp,rnd=rnd)
+    if ink is INK: ink=tuple(.62*a+.24*b for a,b in zip(INK,fill))   # rangli kontur: chiziq shakl rangidan
     if w:
         q=skia.Path(p); q.offset(lw*.42,lw*.5); cv.drawPath(q,paint(ink)); cv.drawPath(q,paint(ink,w=lw*.75))
     cv.drawPath(p,paint(fill))

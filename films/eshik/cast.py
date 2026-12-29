@@ -46,16 +46,26 @@ def eyes(cv,v,ex,ey,ez,rx,ry,p,skin,pup,iris=None,w=.85,crease=True):
         g=c+ux*(p['gx']*rr*.58)+uy*(p['gy']*r2*.5)
         pr=pup*k*p.get('ps',1)
         if iris: cv.drawPath(circ(g,pr*1.55*min(1,f*1.1),pr*1.6,rot),paint(iris)); cv.drawPath(circ(g,pr*1.55*min(1,f*1.1),pr*1.6,rot),paint(INK,w=1.6))
-        cv.drawPath(circ(g,pr*min(1,f*1.1),pr*1.08,rot),paint((30,18,24))); cv.drawPath(circ(g+[-pr*.35,-pr*.45],pr*.32),paint((255,255,255)))
-        lu,ll,lt=p['lu'],p['ll'],p.get('lt',0)
+        if p.get('quiv'): r_=np.random.default_rng(BOIL[0]*7+s); g=g+r_.normal(size=2)*.45*k*p['quiv']
+        cv.drawPath(circ(g,pr*min(1,f*1.1),pr*1.08,rot),paint((30,18,24)))
+        if p.get('refl'):       # ko'zidagi aks: to'p
+            q_=g+[pr*.05,pr*.12]; cv.drawPath(circ(q_,pr*.62),paint((236,206,150))); cv.drawPath(circ(q_,pr*.62),paint((120,80,60),w=.5))
+            for z in range(5): cv.drawPath(circ(q_+pr*.44*np.array([math.cos(z*1.257+.4),math.sin(z*1.257+.4)]),pr*.13),paint((74,46,50)))
+            cv.drawPath(circ(q_,pr*.17),paint((74,46,50)))
+        cv.drawPath(circ(g+[-pr*.35,-pr*.45],pr*.32),paint((255,255,255)))
+        if p.get('wet'):
+            we=p['wet']; wb=math.sin(BOIL[0]*1.1)*.06; cv.drawPath(circ(g+[pr*.42,pr*(.40+wb)],pr*.24*we),paint((255,255,255),.9)); 
+            cv.drawPath(circ(c+uy*(r2*(1.32-.22*we)),rr*1.0,r2*.52),paint((206,232,246),.85)); cv.drawPath(circ(c+uy*(r2*(1.30-.22*we))+[-rr*.3,-r2*.42],rr*.2,r2*.06),paint((255,255,255),.95))
+        lu,ll,lt=min(1,max(0,p['lu']+p.get('las',0)*s)),p['ll'],p.get('lt',0)
         def lid(y0,y1,up):
             a=c+ux*(-rr*1.3)+uy*(y0*r2); b=c+ux*(rr*1.3)+uy*(y1*r2); m=(a+b)/2+uy*(-.22*r2 if up else .16*r2)*(-1 if up and lu>.8 else 1); e=uy*r2*3*(-1 if up else 1)
             L=cr([a,m,b]); cv.drawPath(poly(np.r_[L,[b+e,a+e]]),paint(skin)); stroke(cv,L[::2],1.05,taper=False)
-        yy=-1.02+2*lu
-        if lu>.02 or lt: lid(yy+(-lt*s)*-.42*1 if s<0 else yy-lt*.0, yy+0*lt if s<0 else yy, True) if not lt else lid(yy+(lt*.55 if s>0 else -lt*.25),yy+(lt*.55 if s<0 else -lt*.25),True)
+        yy=-1.02+2*lu; sl=p.get('sadl',0)*.38    # g'amgin qovoq: tashqi burchagi past
+        if lu>.02 or lt: lid(yy+(sl if s<0 else -sl*.5),yy+(sl if s>0 else -sl*.5),True) if not lt else lid(yy+(lt*.55 if s>0 else -lt*.25),yy+(lt*.55 if s<0 else -lt*.25),True)
         if ll>.02: lid(1.02-1.5*ll,1.02-1.5*ll,False)
         cv.restore(); cv.drawPath(q,paint(INK,w=LW[0]*w))
-def brow(cv,v,s,x0,x1,y,z,inn,out,bend,w,col):
+def brow(cv,v,s,x0,x1,y,z,inn,out,bend,w,col,asy=0):
+    inn+=asy*s; out+=asy*s
     P=[(s*x0,y-inn,z),(s*(x0+x1)/2,y-(inn+out)/2-bend,z*.97),(s*x1,y-out,z*.72)]
     if v.z((s*(x0+x1)/2,0,z))<6: return
     shape(cv,limb(v.p(P),[w*v.k*.8,w*v.k,w*v.k*.45]),col,.85,sh=(2,2),shade=.2)
@@ -77,7 +87,7 @@ def chol(cv,p,layer='all'):
     at=lambda a,i0=0,i1=None:(sp+Pn*(hw*math.sin(a-0))[:,None])[i0:i1]
     out=poly(np.r_[at(math.pi/2),at(-math.pi/2)[::-1]])
     def near(s): return s*math.sin(by)
-    S={s:N+[s*44*math.cos(by)+math.sin(by)*-6,34] for s in(-1,1)}
+    S={s:N+[s*44*math.cos(by)+math.sin(by)*-6,34-p.get('sh',0)] for s in(-1,1)}
     def arm(s):
         H=np.array([x+p['rx' if s<0 else 'lx'],y+p['ry' if s<0 else 'ly']]); E,H2=ik(S[s],H,112,104,0,s)
         an=p['ra' if s<0 else 'la']; u=(H2-E)/np.linalg.norm(H2-E); cuff=H2-u*20
@@ -103,6 +113,7 @@ def chol(cv,p,layer='all'):
     i=int(len(sp)*.60); bl=limb([sp[i]-Pn[i]*(hw[i]+1),sp[i]+[0,5],sp[i]+Pn[i]*(hw[i]+1)],[11,13,11]); shape(cv,bl,hx('c8452f'),1.,sh=(4,5))
     k=sp[i]+Pn[i]*hw[i]*math.sin(by-.35)
     if math.cos(by)>.1: shape(cv,limb([k,k+[-7+p['sway']*.3,26],k+[-10+p['sway']*.6,48]],[7,9,12]),hx('c8452f'),.85,sh=(3,3)); shape(cv,circ(k,10),hx('c8452f'),.85,sh=(3,3))
+    if p['hold']==2: ball(cv,[x+(p['rx']+p['lx'])/2,y+(p['ry']+p['ly'])/2],34,p.get('brot',.4))
     # bo'yin va bosh
     hc=N+np.array([math.sin(math.radians(p['roll']))*66,-58*p['sy']+0*p['pitch']]); 
     if p['by']!=0 or p['yaw']!=0: hc=hc+[7*math.sin(math.radians(p['yaw'])),0]
@@ -152,6 +163,11 @@ def cholhead(cv,hc,p):
             for q in(-3,3): stroke(cv,v.p([(q,-34,48),(q*.7,-26,50)]),.8)
         if p['bi']>7:
             for q in(0,7): stroke(cv,v.p([(-18,-41-q,44),(0,-45-q,48),(18,-41-q,44)]),.6)
+        for s in(-1,1):
+            if v.z((s*22,24,44))>16: stroke(cv,v.p([(s*17,16,50),(s*(27+p['sm']*3),22-p['sm']*3,46),(s*(33+p['sm']*4),34-p['sm']*5,40)]),.7)
+            if p['sm']>.45 and v.z((s*36,-8,30))>10:
+                for q in(-7,0,7): stroke(cv,v.p([(s*35,-12+q*.7,34),(s*42,-13+q*1.3,24)]),.6)
+        if p['bi']<=7 and abs(p['lt'])<.3: stroke(cv,v.p([(-15,-41,45),(0,-43,48),(15,-41,45)]),.5)
         # mo'ylov
         def half(s):
             m=p['must']; P=[(s*2,29,52),(s*18,31-m*3,51),(s*36,41-m*15,38),(s*(47+m*4),52-m*36,24)]
@@ -164,7 +180,7 @@ def cholhead(cv,hc,p):
         # burun
         nz=shape(cv,U(v.e((0,-1,48),(8,14,12)),v.e((0,14,58),(16.5,17,21)),v.e((10,19,50),(8,9,10)),v.e((-10,19,50),(8,9,10))),hx('d98468'),1.05,sh=(7,6),shade=.32)
         g=v.p((-5,7,70))[0]; cv.save(); cv.clipPath(nz,skia.ClipOp.kIntersect,True); cv.drawPath(circ(g+[1,0],4.2,3),paint((255,240,220),.75)); cv.restore()
-        for s in(-1,1): brow(cv,v,s,5,33,-37+(5 if p['cap'] else 0),47,p['bi'],p['bo'],p['bb'],7.2,WH)
+        for s in(-1,1): brow(cv,v,s,5,33,-37+(5 if p['cap'] else 0),47,p['bi'],p['bo'],p['bb'],7.2,WH,p.get('ba',0))
     a=np.linspace(0,2*math.pi,48,endpoint=False)
     if not p['cap']:   # do'ppi
         b=np.c_[np.cos(a)*47,np.full(48,-43),np.sin(a)*49]; t=np.c_[np.cos(a)*38,np.full(48,-84),np.sin(a)*40]
@@ -182,15 +198,18 @@ def cholhead(cv,hc,p):
                 q=sorted(q,key=lambda w:v.p(w)[0][0]); cv2.drawPath(poly(v.p(q),False),paint(WH,w=3.2)); 
         shape(cv,v.hull(np.r_[b,t]),hx('26343f'),1.1,sh=(12,5),deco=dc,rnd=4,rim=.22)
         if p['pitch']>4: cv.drawPath(rough(poly(v.p(t)),.4),paint(hx('3a4c58'))); cv.drawPath(rough(poly(v.p(t)),.4),paint(INK,w=2.4))
-    else:              # eski darvozabon kepkasi
-        dome=U(v.e((0,-54,-4),(51,34,52)),v.hull(np.c_[np.cos(a)*49,np.full(48,-46),np.sin(a)*51]))
-        def dc(cv2):
-            for z in(-.9,0,.9): cv2.drawPath(line(v.p([(math.sin(z)*50,-44,math.cos(z)*50),(math.sin(z)*36,-70,math.cos(z)*36),(0,-88,0)])),paint(INK,.55,w=2.2))
-        br=np.array([(math.sin(z)*(47),-48,math.cos(z)*48) for z in np.linspace(-1.15,1.15,12)]+[(math.sin(z)*50*1.05,-36,math.cos(z)*48+30*math.cos(z*1.2)) for z in np.linspace(1.15,-1.15,12)])
-        vis=v.z((0,0,1))
-        if vis<.0: shape(cv,poly(v.p(br)),hx('7c3a2a'),.95)
-        shape(cv,dome,hx('a4553a'),1.1,sh=(12,6),deco=dc); shape(cv,circ(v.p((0,-88,0))[0],5,4),hx('7c3a2a'),.8,rim=0)
-        if vis>=.0: shape(cv,poly(v.p(br)),hx('7c3a2a'),1.,sh=(4,5))
+    else: kepka(cv,v)
+
+def kepka(cv,v):
+    a=np.linspace(0,2*math.pi,48,endpoint=False)
+    dome=U(v.e((0,-54,-4),(51,34,52)),v.hull(np.c_[np.cos(a)*49,np.full(48,-46),np.sin(a)*51]))
+    def dc(cv2):
+        for z in(-.9,0,.9): cv2.drawPath(line(v.p([(math.sin(z)*50,-44,math.cos(z)*50),(math.sin(z)*36,-70,math.cos(z)*36),(0,-88,0)])),paint(INK,.55,w=2.2))
+    br=np.array([(math.sin(z)*(47),-48,math.cos(z)*48) for z in np.linspace(-1.15,1.15,12)]+[(math.sin(z)*50*1.05,-36,math.cos(z)*48+30*math.cos(z*1.2)) for z in np.linspace(1.15,-1.15,12)])
+    vis=v.z((0,0,1))
+    if vis<.0: shape(cv,poly(v.p(br)),hx('7c3a2a'),.95)
+    shape(cv,dome,hx('a4553a'),1.1,sh=(12,6),deco=dc); shape(cv,circ(v.p((0,-88,0))[0],5,4),hx('7c3a2a'),.8,rim=0)
+    if vis>=.0: shape(cv,poly(v.p(br)),hx('7c3a2a'),1.,sh=(4,5))
 
 # ===================== BOLA =====================
 BO0=dict(x=0,y=912,neck=176,lean=0,by=0,yaw=0,pitch=0,roll=0,sx=1,sy=1,bi=0,bo=0,bb=4,lu=.06,ll=0,lt=0,gx=0,gy=0,ps=1,es=1,mo=0,mw=1,sm=0,tooth=1,
@@ -215,7 +234,7 @@ def bola(cv,p):
         d=s_*17; cv.save(); cv.translate(float(f[0]),float(f[1])); cv.rotate(tl)
         shape(cv,blob([(-12,-9),(0,-12),(12,-9),(14+max(d,0),2),(d*.6,9),(-14+min(d,0),2)]),hx('c8452f'),.95,sh=(4,3)); stroke(cv,[(-13+min(d,0),6),(d*.5,10),(13+max(d,0),6)],1.3,c=WH); cv.restore()
         return h,k
-    S={s:N+[s*25*c-s_*3,18] for s in(-1,1)}
+    S={s:N+[s*25*c-s_*3,18-p.get('sh',0)] for s in(-1,1)}
     def arm(s):
         H=np.array([x+p['rx' if s<0 else 'lx'],y+p['ry' if s<0 else 'ly']]); E,H2=ik(S[s],H,48,46,0,s); an=p['ra' if s<0 else 'la']; u=(H2-E)/max(np.linalg.norm(H2-E),1e-3)
         shape(cv,limb([S[s],E,H2],[10,8.5,7]),SK2,.9,sh=(4,3)); k='rk' if s<0 else 'lk'
@@ -232,7 +251,7 @@ def bola(cv,p):
     for s in(-1,1):
         f,_=foot(s); h=hip+[s*13*max(abs(c),.3),0]; k,_=ik(h,f-[0,8],39,40,-dr if abs(s_)>.25 else -s*.6); pts.append(limb([h+[0,-6],h+(k-h)*.75],[15.5,16.5]))
     shape(cv,U(*pts,circ(hip+[0,2],25,15)),hx('4a5a86'),1.,sh=(7,4),rnd=3)
-    sp=cr([N+[0,8],(N+hip)/2+[-p['lean']*.12-s_*5,0],hip+[0,4]],n=8); hw=np.interp(np.linspace(0,1,len(sp)),[0,.2,.6,1],[13,25,27,24])*(.84+.16*abs(c)); tp=limb(sp[::4],hw[::4])
+    sp=cr([N+[0,8],(N+hip)/2+[-p['lean']*.12-s_*5+p.get('arc',0),0],hip+[0,4]],n=8); hw=np.interp(np.linspace(0,1,len(sp)),[0,.2,.6,1],[13,25,27,24])*(.84+.16*abs(c)); tp=limb(sp[::4],hw[::4])
     def dc(v):
         for i in range(2,len(sp),3): v.drawPath(line([sp[i]+[-40,-3],sp[i]+[0,5],sp[i]+[40,-3]]),paint(hx('3c78a8'),w=8))
     shape(cv,tp,hx('f0e2c4'),1.05,sh=(10,4),deco=dc)
@@ -273,10 +292,11 @@ def bolahead(cv,hc,p):
             q=v.p((s*31,22,36))[0]; cv.drawPath(circ(q,12*p['hs']),paint((226,92,76),p['blush'],blur=5))
             for a,b in((-5,-2),(1,3),(6,-2)): cv.drawPath(circ(v.p((s*(29+a),17+b,40))[0],1.5*p['hs']),paint((170,96,66),.8))
     eyes(cv,v,18,-2,44,16,21,p,SK2,5.6,iris=hx('7a4a2a'))
-    for s in(-1,1): brow(cv,v,s,8,31,-27,47,p['bi'],p['bo'],p['bb'],5.2,hx('6e3c30'))
+    for s in(-1,1): brow(cv,v,s,8,31,-27,47,p['bi'],p['bo'],p['bb'],5.2,hx('6e3c30'),p.get('ba',0))
     # og'iz
     mw=17*p['mw']; my=33+jd*.2; sm=p['sm']; o=p['mo']*20
     top=[(-mw,my-sm*7,36),(-mw*.5,my+sm*1.5,42),(0,my+sm*3,44),(mw*.5,my+sm*1.5,42),(mw,my-sm*7,36)]
+    if p.get('wob'): top=[(a,b+math.sin(a*.42+BOIL[0]*1.9)*1.9*p['wob'],z) for a,b,z in top]
     if o>1.2:
         q=blob(v.p(top+[(mw*.72,my+o*.75,40),(0,my+o+sm*2,42),(-mw*.72,my+o*.75,40)])); shape(cv,q,(104,32,44),.85,shade=0,rim=0)
         cv.save(); cv.clipPath(q,skia.ClipOp.kIntersect,True)
@@ -288,5 +308,8 @@ def bolahead(cv,hc,p):
         for s in(-1,1):
             if v.z((s*mw,30,36))>8: stroke(cv,v.p([(s*(mw+2),my-sm*7-4,35),(s*(mw+4),my-sm*7,34),(s*(mw+2),my-sm*7+4,35)]),.7)
     shape(cv,v.e((0,14,52),(7,6.5,8)),hx('e8957a'),.9,sh=(3,3))
+    if p.get('wob'): stroke(cv,v.p([(-4,my+13,38),(0,my+12+math.sin(BOIL[0]*1.7)*.8,40),(4,my+13,38)]),.4,a=.6)
+    if p.get('nose'): shape(cv,U(v.e((0,-1,48),(6,11,10)),v.e((0,14,58),(13,13,16))),hx('d98468'),1.,sh=(5,5))
+    if p.get('cap'): kepka(cv,v)
     if p['sweat']:
         q=v.p((-44,-20+p['sweat']*40,20))[0]; shape(cv,blob([q+[0,-9],q+[5,2],q+[0,7],q+[-5,2]]),hx('bfe4f0'),.6,shade=.1)

@@ -2,12 +2,14 @@
 import numpy as np, subprocess, sys, os, struct
 from scipy.io import wavfile
 from scipy.signal import butter,sosfilt,resample_poly
-SR=48000; END=33.4; OUT=sys.argv[1]; SF=sys.argv[2]; N=int(SR*END); rng=np.random.default_rng(1)
+SR=48000; IN0,INS=22.4,5.4; END=33.9+INS; OUT=sys.argv[1]; SF=sys.argv[2]; N=int(SR*END); rng=np.random.default_rng(1)
 import mido
 TPS=960; ev=[]; PR={}
 def ch(n,prog,vol=100,pan=64,rev=60): PR[n]=(prog,vol,pan,rev)
 ch(0,0,104,60,70);ch(1,45,104,50,55);ch(2,48,88,64,90);ch(3,71,92,74,60);ch(4,70,100,84,50);ch(5,78,70,58,80);ch(6,8,92,72,80);ch(7,58,96,88,50);ch(8,42,100,80,80);ch(10,47,110,64,70);ch(11,55,96,64,70);ch(12,73,80,52,70);ch(13,46,90,40,80);ch(14,44,70,64,70)
-def nt(c,t,d,p,v=80): ev.append((t,1,c,p,v)); ev.append((t+d,0,c,p,0))
+sh=lambda t: t+INS if t>=IN0 else t     # ichki sahna 22.4 da qo'yilgan
+def nt(c,t,d,p,v=80,raw=0):
+    t=t if raw else sh(t); ev.append((t,1,c,p,v)); ev.append((t+d,0,c,p,0))
 def seq(c,t,step,ps,d=.9,v=80,dv=0):
     for i,p in enumerate(ps):
         if p is None: continue
@@ -43,6 +45,15 @@ for t,cd in((18.98,(50,57)),(20.18,(46,58)),(21.63,(45,52,61))):
 for t,d,p in((20.1,1.2,53),(21.3,1.3,50)): nt(8,t,d,p,66)
 nt(2,22.4,2.0,57,34); nt(2,22.4,2.0,62,34)
 for t,p in((24.05,72),(24.33,76),(24.62,79)): nt(1,t,.2,p,64); nt(6,t,.4,p+12,52)
+# eshik ortida: soat, violonchel, keyin surat: mavzu qutichadek
+for t,d,p,v in((22.55,1.5,50,56),(22.55,1.5,57,50),(23.95,.9,46,54),(23.95,.9,58,48)): nt(2,t,d,p,v,1)
+nt(8,22.7,1.2,57,62,1); nt(8,23.9,.8,53,60,1)
+B=.40
+for u,d,p in((0,1,65),(1,.5,69),(1.5,.5,72),(2,1.5,77),(3.5,.5,76),(4,1,74),(5,1.4,72)): nt(6,24.72+u*B,d*B*1.6,p+12,66,1); nt(0,24.72+u*B,d*B*1.3,p,50,1)
+for i,cd in enumerate(((41,53,60,65),(46,58,62,65),(48,55,58,64))):
+    for p in cd: nt(2,24.72+i*2*B,2*B+.1,p,44+i*5,1)
+for k,p in enumerate((72,76,79,84,88)): nt(13,27.12+k*.06,1.,p,66,1)
+nt(1,27.3,.2,60,74,1); nt(1,27.48,.2,64,78,1); nt(1,27.64,.2,67,84,1)
 # qaytish: mavzu gullaydi
 nt(4,25.1,.25,48,60); nt(4,25.55,.16,55,58); nt(4,25.95,.16,53,58)
 theme(0,26.25,.27,82); theme(12,26.25,.27,58,12)
@@ -70,7 +81,8 @@ def rd(p):
     q=subprocess.run(['ffmpeg','-loglevel','error','-i',p,'-ac','2','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout; return np.frombuffer(q,np.float32).reshape(-1,2).copy()
 mu=np.zeros((N,2)); m=rd(OUT+'/m.wav')[:N]; mu[:len(m)]=m
 fx=np.zeros((N,2))
-def put(a,t,g=1.,pan=0.,rate=1.,cut=None,fade=.03,skip=0.):
+def put(a,t,g=1.,pan=0.,rate=1.,cut=None,fade=.03,skip=0.,raw=0):
+    t=t if raw else sh(t)
     a=np.atleast_2d(a); a=a[int(skip*SR):]
     if rate!=1: x=np.arange(0,len(a)-1,rate); a=np.stack([np.interp(x,np.arange(len(a)),a[:,k]) for k in(0,1)],1)
     if cut: a=a[:int(cut*SR)]
@@ -99,7 +111,17 @@ amb=np.zeros((N,2))
 for n,g in(('birds',.5),('leaves',.35)):
     a=L(n); a=a/abs(a).max(); k=int(1.2*SR); w=np.ones(len(a)); w[:k]=np.linspace(0,1,k); w[-k:]=np.linspace(1,0,k); i=0
     while i<N: q=min(len(a),N-i); amb[i:i+q]+=(a*w[:,None])[:q]*g; i+=len(a)-k
+a0,a1=int(IN0*SR),int((IN0+INS)*SR); amb[a0:a1]=sosfilt(butter(2,420,'low',fs=SR,output='sos'),amb[a0:a1],axis=0)*.8   # ichkarida tashqari bo'g'iq
 fx+=amb*.16
+def tick(f): t=T(.05); return st(np.sin(2*np.pi*f*t)*np.exp(-t*160)+.4*bp(rng.normal(size=len(t)),1500,6000)*np.exp(-t*220))
+for k in range(10): put(tick(1500 if k%2 else 1150),22.6+k*.5,.13,.3,raw=1)
+for k in range(4): put(sosfilt(butter(2,300,'low',fs=SR,output='sos'),step(k),axis=0),22.5+k*.45,.20-.04*k,-.4,raw=1)   # bola uzoqlashadi
+put(swish(1.1,250,1100),22.62,.16,-.2,raw=1); put(swish(1.2,180,800),23.25,.20,-.2,raw=1)      # xo'rsinish
+put(cloth(.3),24.1,.22,raw=1); put(cloth(.22),27.26,.34,raw=1)
+if os.path.exists(f'{SF}/kids.wav'):
+    q=sosfilt(butter(2,[300,2600],'band',fs=SR,output='sos'),rd(f'{SF}/kids.wav')[:int(2.6*SR)],axis=0); w=np.sin(np.pi*np.linspace(0,1,len(q)))[:,None]; e=q*w
+    for d_,g_ in((.13,.5),(.29,.35),(.47,.2)): k=int(d_*SR); e[k:]+=q[:-k]*w[:-k]*g_
+    put(e,24.6,.30,.2,raw=1)          # xotiradagi stadion
 put(swish(.55,500,2600),.5,.4,-.2); put(on(L('glass')),1.05,.95,.5); put(on(L('glass2')),1.12,.4,.5)
 for i in range(7): put(step(i),1.5+i*.156,.34,-.55+i*.08)
 put(L('sand'),2.48,.35,-.1,cut=.35); put(cloth(.2),2.66,.25)
@@ -119,7 +141,7 @@ put(on(L('kick')),29.9,1.,-.4); put(swish(.45,600,3200),29.92,.45,.1); put(cloth
 put(cloth(.3),31.1,.3); put(b,30.78,.25,.5,cut=.24,fade=.12)
 # musiqa tovush zarbasida pasayadi
 env=np.ones(N)
-for t,d,g in((1.02,.4,.15),(17.84,1.05,.12),(30.34,.65,.12),(4.93,.5,.6)):
+for t,d,g in((1.02,.4,.15),(17.84,1.05,.12),(30.34+INS,.65,.12),(4.93,.5,.6)):
     i=int(t*SR); j=min(N,i+int(d*SR)); env[i:j]=np.minimum(env[i:j],g)
 k=int(.06*SR); env=np.convolve(np.pad(env,k,mode='edge'),np.ones(k)/k,'same')[k:-k]
 x=mu/abs(mu).max()*.8*env[:,None]+fx*.62; x[-int(.25*SR):]*=np.linspace(1,0,int(.25*SR))[:,None]; x=np.tanh(x*1.1)

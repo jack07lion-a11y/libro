@@ -2,7 +2,7 @@
 import sys, subprocess, os
 from cast import *; import sett
 from sett import DX0,DX1,DY0,DY1,WX0,WX1,WY0,WY1,K
-FPS=24; END=33.4
+FPS=24; IN0,IN1=22.4,27.8; INS=IN1-IN0; END=33.9
 def ez(u,k):
     u=min(1,max(0,u))
     if k=='lin': return u
@@ -27,6 +27,7 @@ B=Track({**BO0,'x':430,'by':70,'yaw':72,'es':1.05,'rx':-30,'lx':30},[
  (2.5,.22,{'x':1046,'lean':-26,'by':40},'out'),(2.72,.3,{'lean':0,'x':1040},'back'),
  (2.62,.24,{'rx':-62,'ry':-246,'lx':60,'ly':-246,'ra':-40,'la':-140,'rk':'open','lk':'open','by':12,'yaw':52,'mo':1,'mw':1.05,'es':1.22,'ps':.55,'bi':13,'bo':12,'hair':1,'sm':-.4,'sy':1.08},'ant'),(3.0,.4,{'sy':1,'hair':.3},'back'),
  # yaqin: yutinadi
+ (2.62,.2,{'arc':-9},'out'),(3.2,.3,{'arc':0},'io'),(5.74,.1,{'arc':13,'sh':12},'out'),(6.0,.4,{'arc':7,'sh':9},'io'),(9.2,0,{'arc':5,'sh':6},''),(9.6,.3,{'ba':3},'io'),(10.3,.3,{'ba':0,'sadl':.6},'io'),(11.4,0,{'arc':-5,'sh':0,'sadl':.8,'quiv':.5},''),(17.86,.08,{'arc':12,'sh':10},'out'),(18.1,.4,{'arc':2,'sh':0},'io'),(19.95,.75,{'arc':11,'sh':-7,'sadl':1},'io'),(19.6,.5,{'wet':1,'wob':1,'quiv':.8},'io'),(24.75,.3,{'arc':0,'sh':0,'wob':0,'quiv':0,'sadl':0},'io'),(25.2,0,{'wet':0},''),(28.45,.3,{'arc':-7,'sh':8,'ba':2},'back'),(29.05,0,{'arc':0,'sh':0,'ba':0},''),(29.5,.3,{'arc':-10},'io'),(29.84,.12,{'arc':10},'out'),(30.1,.3,{'arc':0},'io'),(30.42,.08,{'sh':12},'out'),(31.35,.3,{'sh':3},'io'),(31.75,.3,{'arc':-6,'sh':7},'back'),
  (3.75,.35,{'rx':-14,'ry':-104,'lx':16,'ly':-100,'ra':10,'la':170,'rk':'relax','lk':'relax','mo':.12,'mw':.7,'es':1.1,'sm':-.7,'by':22,'yaw':44,'hair':0},'io'),
  (4.15,.2,{'gx':.6,'gy':-.1},'out'),(4.4,.12,{'mo':0,'pitch':-9,'neck':183},'io'),(4.52,.14,{'pitch':10,'neck':168},'io'),(4.68,.2,{'pitch':0,'neck':176},'back'),
  (4.95,.1,{'neck':184,'es':1.2,'hair':.6},'out'),(5.1,.2,{'neck':174,'hair':.1},'io'),(5.22,.08,{'neck':186,'es':1.25,'hair':.9,'ps':.45},'out'),(5.32,.16,{'neck':170},'io'),
@@ -59,12 +60,13 @@ B=Track({**BO0,'x':430,'by':70,'yaw':72,'es':1.05,'rx':-30,'lx':30},[
 O=Track({**CH0,'x':1384,'y':892},[
  (5.6,0,{'by':-14,'yaw':-14,'lean':10,'neck':425,'lt':1,'bi':-8,'bo':8,'mo':0,'hold':1,'lk':'grip','lx':60,'ly':-250,'la':-60,'lf':1},''),
  (5.76,.2,{'lean':-34,'neck':468,'mo':.95,'lx':138,'ly':-545,'la':-75,'rx':-108,'ry':-250,'rk':'fist','ra':120,'must':.45,'sy':1.08,'lu':.12,'ll':.25,'sm':-.2},'back'),(6.0,.3,{'sy':1,'mo':.6},'back'),
+ (5.76,.2,{'sh':16},'back'),(6.2,.3,{'sh':5},'io'),(7.65,.3,{'sh':0,'ba':4},'io'),(8.75,.18,{'ba':0,'sh':8},'out'),(11.4,0,{'sh':0},''),(13.1,.3,{'ba':3.5},'io'),(14.75,.5,{'ba':0},'io'),(15.2,.6,{'sadl':.8,'wet':.55,'quiv':.5},'io'),(15.3,0,{'refl':1,'ps':2.1},''),(16.3,0,{'refl':0,'ps':1.,'quiv':0},''),(16.5,.2,{'sadl':0,'wet':0,'sh':12},'out'),(17.2,.3,{'sh':4},'io'),(22,0,{'sh':0},''),(25.6,.3,{'sh':8,'ba':3},'io'),(26.5,.5,{'sh':0,'ba':0},'io'),(27.05,.3,{'sh':12},'back'),(29.05,0,{'sh':6},''),(30.42,.1,{'sh':14},'out'),(31.6,.35,{'sh':6},'back'),
  (6.35,.36,{'yaw':64,'lean':8,'mo':0,'must':0},'ant'),(6.35,.3,{'gx':.7},'out'),(7.0,.42,{'yaw':-66,'lean':-34,'gx':-.8},'ant'),
  (7.65,.3,{'lt':0,'bi':4,'bo':10,'bb':8,'lu':.1,'ll':0,'yaw':-52,'gx':-.2,'ly':-236,'lx':122,'la':-10},'io'),(8.05,.2,{'gy':.9,'gx':-.4},'out'),(8.2,.45,{'pitch':30,'yaw':-46,'lean':-52,'neck':446},'io'),(8.75,.18,{'lt':1,'bi':-8,'bo':7,'bb':5,'ll':.25,'lu':.2},'out'),(8.8,.3,{'neck':430,'lean':-60},'back'),
  (11.4,0,{'lean':-44,'pitch':28,'by':-30,'ly':-230,'lx':92,'la':-30,'rx':-70,'ry':-196,'rk':'relax','ra':100},''),
  (11.95,.2,{'gy':.9,'gx':-.6},'out'),(12.15,.75,{'lean':-104,'neck':392,'pitch':34,'lt':.2,'bi':0,'bo':2},'io'),(13.1,.3,{'lt':0,'bi':8,'bo':1,'lu':.1},'io'),
  # yuzi yumshaydi
- (14.2,0,{'lean':-70,'neck':420,'pitch':20,'yaw':-36,'bi':6,'bo':1,'gx':-.6,'gy':.9,'ly':-300,'lx':58,'la':-50},''),(14.75,.45,{'ly':-352,'lx':52,'la':-72,'yaw':-2,'gx':.45,'gy':.8,'pitch':18},'io'),(15.2,.9,{'bi':14,'bo':-4,'lu':.26,'must':.22,'sm':.45,'roll':7,'ps':1.2},'io'),
+ (14.2,0,{'lean':-70,'neck':420,'pitch':20,'yaw':-36,'bi':6,'bo':1,'gx':-.6,'gy':.9,'ly':-320,'lx':122,'la':-60,'by':-6},''),(14.75,.45,{'ly':-352,'lx':52,'la':-72,'yaw':-2,'gx':.45,'gy':.8,'pitch':18},'io'),(15.2,.9,{'bi':14,'bo':-4,'lu':.26,'must':.22,'sm':.45,'roll':7},'io'),
  (16.3,.12,{'gx':-.9,'gy':.5},'out'),(16.5,.2,{'yaw':-34,'lt':1,'bi':-9,'bo':8,'roll':0,'must':-.12,'sm':0,'ps':.9,'lu':.22,'ll':.28,'pitch':10},'ant'),(16.8,.12,{'sy':1.05,'must':.15},'out'),(16.92,.2,{'sy':1,'must':-.1},'back'),
  (17.2,.35,{'lean':0,'neck':452,'pitch':0,'yaw':-24,'by':0,'ly':-240,'la':20},'ant'),(17.5,.3,{'yaw':70,'by':60},'io'),
  # qaytadi: qalpoq, qo'lqop
@@ -75,14 +77,14 @@ O=Track({**CH0,'x':1384,'y':892},[
  (29.95,.2,{'lean':62,'x':1440,'rx':60,'ry':-520,'lx':170,'ly':-500,'ra':-60,'la':-50,'neck':440,'yaw':50,'mo':.8,'sm':0,'sy':1.12,'ll':0,'bi':10,'bo':10},'ant'),(30.2,.3,{'sy':.95,'lean':30},'in'),
  (30.42,.1,{'neck':470,'yaw':60,'bi':14,'bo':12,'es':1.12,'ps':.6,'rx':-74,'ry':-545,'lx':74,'ly':-545,'ra':-60,'la':-120,'lean':0,'must':.6,'sy':1.08},'out'),(30.55,.3,{'sy':1,'neck':440,'mo':.2,'must':0},'back'),
  (31.0,.55,{'yaw':-54,'gx':-.5,'gy':.35,'pitch':10,'by':-10},'io'),(31.0,.4,{'rx':-90,'ry':-200,'lx':90,'ly':-200,'ra':95,'la':85,'rk':'relax','lk':'relax'},'io'),
- (31.6,.35,{'yaw':-38,'sm':1,'mo':.6,'must':1,'ll':.42,'bi':9,'bo':6,'es':1,'ps':1},'back'),
+ (31.68,.4,{'lean':-58,'neck':418,'roll':-7},'back'),(31.6,.35,{'yaw':-38,'sm':1,'mo':.6,'must':1,'ll':.42,'bi':9,'bo':6,'es':1,'ps':1},'back'),
 ])
 DOOR=Track({'o':0},[(5.66,.13,{'o':1},'out'),(17.72,.13,{'o':0},'in'),(22.75,1.1,{'o':.92},'io')])
 # kamera: (t0,t1, (cx,cy,z) -> (cx,cy,z))
-SH=[(0,3.5,(1190,610,.885),(1215,606,.93)),(3.5,5.5,(1050,775,2.0),(1052,768,2.18)),(5.5,9.2,(1230,610,1.22),(1225,622,1.28)),(9.2,11.4,(1040,708,3.9),(1040,704,4.1)),
-    (11.4,14.2,(1190,655,1.62),(1186,660,1.72)),(14.2,17.2,(1335,428,3.2),(1332,420,3.55)),(17.2,18.95,(1240,620,1.3),(1240,620,1.3)),(18.95,22.4,(1020,765,1.95),(960,772,2.05)),
-    (22.4,25.0,(1130,640,1.1),(1105,650,1.16)),(25.0,27.6,(1392,392,3.05),(1392,384,3.3)),(27.6,29.05,(838,704,3.9),(838,696,4.25)),(29.05,31.0,(1395,612,1.32),(1400,610,1.36)),(31.0,END,(1112,632,1.5),(1112,628,1.62))]
-SHAKE=[(1.05,.35,7),(4.95,.2,4),(5.22,.2,6),(5.74,.3,9),(17.85,.4,13),(30.36,.3,6)]
+SH=[(0,3.5,(1190,600,.93),(1215,606,.93)),(3.5,5.5,(1050,775,2.0),(1052,768,2.18)),(5.5,6.42,(1300,590,1.16),(1310,560,1.24)),(6.42,9.2,(1230,610,1.22),(1225,622,1.28)),(9.2,11.4,(1040,708,3.9),(1040,704,4.1)),
+    (11.4,12.1,(1086,752,6.2),(1088,750,6.7)),(12.1,14.2,(1190,655,1.62),(1186,660,1.72)),(14.2,15.3,(1335,428,3.2),(1332,422,3.4)),(15.3,16.3,(1324,412,7.4),(1325,409,8.3)),(16.3,17.2,(1322,424,3.5),(1316,420,3.75)),(17.2,18.95,(1240,620,1.3),(1240,620,1.3)),(18.95,20.0,(1040,765,2.0),(1036,765,2.1)),(20.0,20.9,(1022,722,4.3),(1024,726,4.6)),(20.9,22.4,(985,770,2.05),(950,775,2.1)),
+    (22.4,25.0,(1130,640,1.1),(1105,650,1.16)),(25.0,27.6,(1392,392,3.05),(1392,384,3.3)),(27.6,29.05,(838,704,3.9),(838,696,4.25)),(29.05,31.0,(1395,612,1.32),(1400,610,1.36)),(31.0,31.62,(1112,632,1.5),(1112,630,1.54)),(31.62,END,(1165,590,1.98),(1165,584,2.2))]
+SHAKE=[(1.05,.35,7),(4.95,.2,7),(5.22,.2,10),(5.74,.3,9),(17.85,.4,13),(30.36,.3,6)]
 def cam(t):
     a=next(q for q in SH if t<q[1] or q[1]>=END); u=(t-a[0])/(a[1]-a[0]); u=u*u*(3-2*u) if a[0]!=0 else u
     c=np.array(a[2])+(np.array(a[3])-np.array(a[2]))*u; r=np.random.default_rng(int(t*24+.5)); d=np.zeros(2)
@@ -130,6 +132,9 @@ def alive(tr,t,bl,off):
     if abs(v)>170: p['sx']=p['sx']*(1+min(.26,abs(v)/1900)); p['sy']*=.95; p['lu']=max(p['lu'],.8)
     for b in bl:
         if b<=t<b+.17: p['lu']=max(p['lu'],1. if b+.04<=t<b+.12 else .55)
+    vy=(tr(t+.03)['neck']-tr(t-.09)['neck']); vx=(q1['x']+q1['lean']-q0['x']-q0['lean'])
+    if 'hair' in p: p['hair']+=float(np.clip(-vy*.045,-.8,.9))+float(np.clip(-v*.0011,-.5,.5))
+    if 'sway' in p: a_=tr(t-.13); p['sway']+=float(np.clip((a_['x']+a_['lean']-p['x']-p['lean'])*.42,-26,26)); p['must']+=float(np.clip(vy*.007,-.25,.25)); p['roll']+=float(np.clip(-(p['lean']-a_['lean'])*.12,-7,7))
     p['neck']+=1.7*math.sin(t*2.3+off); p['roll']+=.9*math.sin(t*1.7+off); return p
 IM=None
 def bake():
@@ -151,12 +156,15 @@ def world(cv,t,td):
     if o>.3: cv.drawPath(poly([(DX0,888),(DX1,888),(DX1+60,945),(DX0-90,945)]),paint((255,190,100),.30*o,blur=9,mode=SCR))
     bl=ballpos(td if t>1.1 and not 23.7<t<24.7 and not 29.8<t<30.4 else t)
     if bl and t>=29.9 or (bl and t<2): pass
-    if vis and not inside: shadow(cv,op['x'],op['y']+6,100); chol(cv,op)
+    if vis and not inside:
+        shadow(cv,op['x'],op['y']+6,100); lit(cv,lambda c:chol(c,op),(op['x'],560),t); smear(cv,O,td,op,62)
     p=alive(B,td,BLB,0)
     if t>=1.4:
         for a,b,f in RUNS:
             if a<=t<b: p['ph']=(td-a)*f; k_=1 if f>2 else .45; p['neck']+=abs(math.sin(p['ph']*2*math.pi))*7*k_; z=math.sin(p['ph']*2*math.pi)*34*k_; p['rx'],p['lx']=-14-z,14+z; p['ry']=p['ly']=-96 if f>2 else -72; p['rk']=p['lk']='fist' if f>2 else 'relax'
-        shadow(cv,p['x'],p['y']+2,42-p['lift']*.3); bola(cv,p)
+        shadow(cv,p['x'],p['y']+2,42-p['lift']*.3)
+        if 11.4<=t<14.2: p['ry']+=math.sin(td*47)*1.6; p['rx']+=math.sin(td*39)*1.1
+        lit(cv,lambda c:bola(c,p),(p['x'],770),t,wall=(o<.02 or p['x']<1010)); smear(cv,B,td,p,44)
     if bl:
         (x,y),r,sq,d=bl; 
         if t>2 and t<29.9: shadow(cv,x,914,22)
@@ -181,11 +189,47 @@ def world(cv,t,td):
     # chol eshik taqillab yurgani: shovqin chiziqlari
     for a in(4.95,5.22):
         if a<=t<a+.16 and False: pass
+def pic(f):
+    r=skia.PictureRecorder(); f(r.beginRecording(skia.Rect.MakeLTRB(-300,-300,2700,1500))); return r.finishRecordingAsPicture()
+_r=np.random.default_rng(11); DAP=[(_r.uniform(-260,260),_r.uniform(-330,330),_r.uniform(22,52),_r.uniform(0,6)) for _ in range(17)]
+def lit(cv,f,c,t,wall=True,warm=(255,196,110),cool=(92,70,160),k=.34):
+    """devorga tushgan soya + gavdadagi nur va barg soyalari"""
+    p=pic(f)
+    if wall:
+        cv.save(); cv.clipPath(sett.R(822,96,2400,884),skia.ClipOp.kIntersect,True)
+        q=skia.Paint(ColorFilter=skia.ColorFilters.Blend(C((104,56,108),.40),skia.BlendMode.kSrcIn),ImageFilter=skia.ImageFilters.Blur(5,5),BlendMode=MUL); cv.translate(58,-6); cv.saveLayer(None,q); cv.drawPicture(p); cv.restore(); cv.restore()
+    cv.saveLayer(None,None); cv.drawPicture(p); x,y=c; T=skia.BlendMode.kSrcATop
+    cv.drawPaint(skia.Paint(BlendMode=T,Shader=skia.GradientShader.MakeLinear([skia.Point(x-95,y-160),skia.Point(x+110,y+150)],[C(warm,k),C(warm,0),C(cool,k)],[0,.5,1])))
+    for dx,dy,r,ph in DAP: cv.drawPath(circ((x+dx+math.sin(t*.9+ph)*7,y+dy+math.cos(t*.7+ph)*5),r,r*.7,ph),paint((84,44,104),.15,blur=6,mode=T))
+    cv.restore()
+def smear(cv,tr,t,p,R_):
+    """tez burilishda quruq mo'yqalam izlari"""
+    a=tr(t-.055)['yaw']; v=(p['yaw']-a)/.055
+    if abs(v)<260: return
+    hc=np.array([p['x']+p['lean'],p['y']-p['neck']-(58 if R_>50 else 44)]); r=np.random.default_rng(BOIL[0]); d=1 if v>0 else -1
+    for k in range(9):
+        yy=r.uniform(-.75,.75)*R_; x1=math.sin(math.radians(p['yaw']))*R_*.9; L_=r.uniform(.6,1.5)*R_; col=[(255,236,205),(160,92,80),(246,240,228)][k%3]
+        stroke(cv,[hc+[x1-d*L_,yy+4],hc+[x1-d*L_*.5,yy-2],hc+[x1-d*6,yy]],r.uniform(.6,1.7),c=col,a=.75)
+def motes(cv,t,n=46,a=.5):
+    r=np.random.default_rng(4)
+    for _ in range(n):
+        x,y,s,ph=r.uniform(0,1920),r.uniform(0,1080),r.uniform(1,3.4),r.uniform(0,6); x=(x+t*14*s*.5+math.sin(t*.8+ph)*22)%1920; y=(y-t*7*s*.5+math.cos(t*.6+ph)*16)%1080
+        cv.drawPath(circ((x,y),s),paint((255,232,170),a*(.4+.6*abs(math.sin(t*1.3+ph))),blur=1.2,mode=SCR))
+def persp(cv,kind):
+    D_={'past':[(250,-30),(1670,-30),(2070,1080),(-150,1080)],'baland':[(-170,0),(2090,0),(1710,1110),(210,1110)]}[kind]
+    m=skia.Matrix(); m.setPolyToPoly([skia.Point(0,0),skia.Point(1920,0),skia.Point(1920,1080),skia.Point(0,1080)],[skia.Point(*q) for q in D_]); cv.concat(m)
 FX=None
 def frame(i,scale=1.):
-    bake(); t=i/FPS+1e-4; ones=any(a<=t<b for a,b in((.45,1.3),(2.45,2.95),(5.6,6.05),(6.35,6.7),(7.0,7.4),(16.45,16.8),(17.2,18.05),(24.6,25.0),(29.4,30.7))) or 1.45<t<2.5 
+    bake(); T_=i/FPS+1e-4
+    if IN0<=T_<IN1: import ichki; return ichki.frame(T_-IN0,i,scale)
+    t=T_ if T_<IN0 else T_-INS; ones=any(a<=t<b for a,b in((.45,1.3),(2.45,2.95),(5.6,6.05),(6.35,6.7),(7.0,7.4),(16.45,16.8),(17.2,18.05),(24.6,25.0),(29.4,30.7))) or 1.45<t<2.5 
     td=t if ones else math.floor(t*12+.002)/12+1e-4; a0=max(q[0] for q in SH if q[0]<=t); td=max(td,a0+1e-4)
-    W,H=int(1920*scale),int(1080*scale); S=skia.Surface(W,H); cv=S.getCanvas(); cv.scale(scale,scale); cx,cy,z=cam(t); cv.save(); cv.translate(960,540); cv.scale(z,z); cv.translate(-cx,-cy)
+    W,H=int(1920*scale),int(1080*scale); S=skia.Surface(W,H); cv=S.getCanvas(); cv.scale(scale,scale); cx,cy,z=cam(t); cv.save()
+    if 5.5<=t<6.42: persp(cv,'past')
+    elif 9.2<=t<11.4: persp(cv,'baland')
+    cv.translate(960,540)
+    if 5.5<=t<6.42: cv.rotate(-3.5)
+    cv.scale(z,z); cv.translate(-cx,-cy)
     LW[0]=3.6*z**-.38; bp=skia.Paint()
     if z>1.5: s=min(7,(z-1.4)*3.6)*scale; bp.setImageFilter(skia.ImageFilters.Blur(s,s,skia.TileMode.kClamp))
     BOIL[0]=int(td*12+.5); window(cv,td)
@@ -197,25 +241,26 @@ def frame(i,scale=1.):
     if z<1.5: 
         cv.save(); cv.translate(960,540); k=z*1.16; cv.scale(k,k); cv.translate(-cx-0,-cy); 
         cv.translate(cx-960/k*1.0,cy-540/k); cv.translate(-(cx-1200)*.25,0); cv.scale(.86,.92); cv.drawImage(IM[1],0,0,LS); cv.restore()
+    motes(cv,t)
     # iliq nur, vinyetka
     cv.drawPaint(skia.Paint(BlendMode=skia.BlendMode.kSoftLight,Shader=skia.GradientShader.MakeLinear([skia.Point(0,0),skia.Point(1920,700)],[C((255,214,140),.42),C((120,80,150),.30)])))
     sad=ez((t-18.2)/2,'io')*(1-ez((t-26.3)/1.2,'io'))
     if sad>0: cv.drawPaint(paint((150,150,205),.30*sad,mode=MUL))
     cv.drawPaint(skia.Paint(BlendMode=MUL,Shader=skia.GradientShader.MakeRadial(skia.Point(960,520),1250,[C((255,255,255)),C((255,255,255)),C((150,110,150))],[0,.55,1])))
-    if t>32.35:
-        u=ez((t-32.35)/.7,'io'); r=1250*(1-u); q=skia.Path(); q.addRect(skia.Rect.MakeWH(1920,1080)); q.addCircle(930,560,max(r,.5)); q.setFillType(skia.PathFillType.kEvenOdd); cv.drawPath(q,paint((24,12,20)))
+    if t>32.95:
+        u=ez((t-32.95)/.7,'io'); r=1250*(1-u); q=skia.Path(); q.addRect(skia.Rect.MakeWH(1920,1080)); q.addCircle(930,560,max(r,.5)); q.setFillType(skia.PathFillType.kEvenOdd); cv.drawPath(q,paint((24,12,20)))
     a=S.toarray(colorType=skia.kBGRA_8888_ColorType)[...,:3]
     g=GR[(i//2)%4][:H,:W]; return np.clip(a.astype(np.int16)+g[...,None],0,255).astype(np.uint8)
 GR=[np.random.default_rng(k).normal(0,2.6,(1080,1920)).astype(np.int16) for k in range(4)]
 if __name__=='__main__':
-    m=sys.argv[1]
+    import film as _f; frame=_f.frame; END,INS=_f.END,_f.INS; m=sys.argv[1]
     if m=='sheet':
         ts=[float(x) for x in sys.argv[3].split(',')]; n=int(sys.argv[4]) if len(sys.argv)>4 else 4; im=[cv2.resize(frame(int(t*FPS+.01),.5),(640,360),interpolation=cv2.INTER_AREA) for t in ts]
         for a,t in zip(im,ts): cv2.putText(a,f'{t:.2f}',(8,24),0,.7,(255,255,255),2)
         while len(im)%n: im.append(im[0]*0)
         cv2.imwrite(sys.argv[2],np.vstack([np.hstack(im[k:k+n]) for k in range(0,len(im),n)]))
     else:
-        k,n=int(m),int(sys.argv[2]); T=int(END*FPS); a,b=T*k//n,T*(k+1)//n
+        k,n=int(m),int(sys.argv[2]); T=int((END+INS)*FPS); a,b=T*k//n,T*(k+1)//n
         P=subprocess.Popen(f'ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s 1920x1080 -r {FPS} -i - -c:v libx264 -crf 12 -preset veryfast -threads 1 -pix_fmt yuv420p {sys.argv[3]}/p{k:02d}.mp4'.split(),stdin=subprocess.PIPE)
         for i in range(a,b): P.stdin.write(frame(i).tobytes())
         P.stdin.close(); P.wait()
