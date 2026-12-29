@@ -33,3 +33,5 @@ python3 export_lib.py ../out s28               # tayyor .blend fayllar (docs/KUT
 - Tayyor video shaxsiy artefakt sahifada topshiriladi: tepada 360p, pastda asl fayl, 0-100 % to'ladigan bitta tugma (`src/page/build.py`). Bir chaqiruvda 64 MiB, versiyada jami 256 MiB; birinchi bo'lak `.mp4`, qolgani `.bin`; keyin `downloads` ruxsatini e'lon qil.
 - Ovozni quloq bilan eshitib bo'lmaydi, telefonda sinab bo'lmaydi: buni ochiq ayt.
 - `apps/robot_puppet/`: **Sayyoh robot** (`films/robot`, `claude/friendly-gauss-eb1f7m` tarmog'ida) kamera bilan jonli boshqariladi: yuz, qo'l, barmoq, oyoq (MediaPipe + three.js). `export_web.py` modelni `sayyoh.glb` qiladi, `python3 build.py` bitta `robot.html` yig'adi. "Robotimiz" deyilsa shu; yangi robot yasama.
+- `films/eshik/`: **"Eshik"**, 2D qo'lda chizilgan uslub (33 s, so'zsiz). Tez va mimikasi kuchli: butun film ~1.5 daqiqada chiziladi. Klassik multfilm so'ralsa shu dvigateldan (`ink.py`) boshla, qahramon yangi bo'lsin. `films/qorongi/`: 3D "Qo'rqoq tog'" syujeti va asosiy kadri (tasdiqlanmagan).
+- vidIQ tovush qidiruvi bepul (`includeAudioUrls`), yuklash uchun `mcp.vidiq.com` ruxsat etilgan.
