@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Chumoli</title>
+<style>
+html,body{margin:0;height:100%;background:#0b0503;overflow:hidden;font-family:"DejaVu Sans",system-ui,sans-serif;color:#fff3dc;user-select:none;touch-action:none}
+#c{position:fixed;inset:0;width:100vw;height:100vh}
+[hidden]{display:none!important}
+.u{position:fixed;font-size:2.3vh}
+#goal{left:4vw;top:2.4vh;padding:1.2vh 4vw;background:rgba(18,8,3,.62);border:1px solid rgba(255,205,120,.45);border-radius:1.6vh;line-height:1.5}
+#goal small{display:block;color:#ffcf6a;font-size:1.7vh;letter-spacing:.18em}
+#dist{font-size:1.8vh;color:#ffd98d}
+#energy{left:4vw;top:13vh;width:36vw;height:1vh;background:rgba(0,0,0,.55);border-radius:1vh}
+#energy i{display:block;height:100%;border-radius:1vh;background:linear-gradient(90deg,#ff8a1f,#ffe38a)}
+#joy{left:6vw;bottom:5vh;width:15vh;height:15vh;border-radius:50%;border:2px solid rgba(255,230,190,.45);background:rgba(20,8,2,.30)}
+#joy b{position:absolute;left:4.5vh;top:4.5vh;width:6vh;height:6vh;border-radius:50%;background:rgba(255,225,170,.75)}
+.btn{display:flex;align-items:center;justify-content:center;border-radius:50%;border:2px solid rgba(255,230,190,.45);background:rgba(20,8,2,.38);font-weight:bold;font-size:1.8vh}
+#climb{right:6vw;bottom:16vh;width:10vh;height:10vh}
+#act{right:22vw;bottom:5vh;width:10vh;height:10vh;opacity:.5}
+.btn.on{opacity:1!important;border-color:#ffd36a;background:rgba(255,170,40,.55);box-shadow:0 0 3vh #ffb53a}
+.btn.press{transform:scale(.9)}
+#warn{left:50%;top:18vh;transform:translateX(-50%);white-space:nowrap;padding:1vh 4vw;background:rgba(150,20,5,.78);border-radius:1.2vh;font-weight:bold}
+#menu,#win{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:9vh 0 8vh;box-sizing:border-box;background:linear-gradient(rgba(8,3,1,.72),rgba(8,3,1,0) 34%,rgba(8,3,1,0) 66%,rgba(8,3,1,.82))}
+h1{margin:0;font-size:8vh;letter-spacing:.12em;color:#ffe2a6;text-shadow:0 .4vh 2vh #000}
+h2{margin:.6vh 0 0;font-size:2.2vh;font-weight:normal;letter-spacing:.3em;text-align:center}
+button{font:bold 2.8vh "DejaVu Sans",system-ui,sans-serif;color:#2a1204;background:linear-gradient(#ffe29a,#ffa62b);border:0;border-radius:4vh;padding:1.9vh 14vw;box-shadow:0 0 4vh rgba(255,160,40,.6)}
+#load{left:50%;top:50%;transform:translate(-50%,-50%)}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="load" class="u">Uya ochilmoqda…</div>
+<div id="menu" class="u"><div style="text-align:center"><h1>CHUMOLI</h1><h2>UYA ICHIDA BIR KUN</h2></div><button id="play">BOSHLASH</button></div>
+<div id="hud" hidden>
+  <div id="goal" class="u"><small>1-BOSQICH</small>Donni malikaga olib boring<br><span id="dist"></span></div>
+  <div id="energy" class="u"><i></i></div>
+  <div id="warn" class="u" hidden>ASKARLAR! Devorga chiqing</div>
+  <div id="joy" class="u"><b></b></div>
+  <div id="climb" class="u btn">DEVOR</div>
+  <div id="act" class="u btn">BERISH</div>
+</div>
+<div id="win" class="u" hidden><div style="text-align:center"><h1 style="font-size:5.4vh">BARAKALLA!</h1><h2>MALIKA DONNI OLDI</h2></div><button id="again">YANA O'YNASH</button></div>
+<script type="module" src="game.js"></script>
+</body></html>
