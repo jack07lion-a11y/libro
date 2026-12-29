@@ -131,16 +131,16 @@ def brood():
 # ---------------------------------------------------------------- ombor: don va qo'ziqorin
 def grain_mesh():
     import ant
-    u, f = ico(5); v = u * [.47, .185, .165]; n = norm(u / [.47, .185, .165]); groove = np.exp(-(u[:, 1] / .12) ** 2) * (u[:, 2] > 0); v = v - n * (.045 * groove)[:, None] + n * (.004 * np.sin(np.arctan2(u[:, 2], u[:, 1]) * 22))[:, None]
+    u, f = ico(5); v = u * [.40, .115, .105]; n = norm(u / [.40, .115, .105]); groove = np.exp(-(u[:, 1] / .16) ** 2) * (u[:, 2] > 0); v = v - n * (.038 * groove)[:, None] + n * (.004 * np.sin(np.arctan2(u[:, 2], u[:, 1]) * 22))[:, None]
     v[:, 0] *= 1 + .12 * u[:, 0] ** 6
-    return [mdata(f'seed{k}', v, f, simple(f'seed{k}', c, .4, .35, (1, .6, .25), .08, .25, .35, 7, bump=.008)) for k, c in enumerate(((.62, .38, .11), (.44, .22, .06), (.75, .55, .22)))]
+    return [mdata(f'seed{k}', v, f, simple(f'seed{k}', c, .4, .35, (1, .6, .25), .08, .25, .35, 7, bump=.008)) for k, c in enumerate(((.55, .30, .045), (.36, .17, .025), (.66, .42, .09)))]
 def store():
     r = np.random.default_rng(21); sd = grain_mesh()
-    for s, side, n in ((45.0, -2.1, 190), (47.6, -2.4, 230), (49.6, -1.9, 120), (44.2, 2.3, 80)):
+    for s, side, n in ((45.0, -2.1, 420), (47.6, -2.4, 520), (49.6, -1.9, 260), (44.2, 2.3, 180)):
         T, R, U = frame(s); c = path(s) + R * side
         for k in range(n):
             o = r.normal(0, 1, 3) * [.62, .62, 0]; h = max(0, 1.5 - 1.15 * np.linalg.norm(o)) * r.uniform(.6, 1); p = c + o + [0, 0, .12 + h * .8]
-            inst(sd[r.integers(3)], TRS(p, r.normal(0, 1, 3), (r.normal(0, .5), r.normal(0, .5), 1), r.uniform(.75, 1.1)))
+            inst(sd[r.integers(3)], TRS(p, r.normal(0, 1, 3), (r.normal(0, .5), r.normal(0, .5), 1), r.uniform(.8, 1.1)))
     stem = simple('stem', (.70, .66, .50), .5, .7, (1, .8, .5), .1, var=.15)
     cap = simple('fcap', (.45, .75, .62), .35, .6, (.6, 1, .8), .1, .3, .2, 5, emit=(.20, .95, .65, 1), estr=.7)
     v, f = ico(3); cm = mdata('fcapm', v * [1, 1, .55] * np.where(v[:, 2:] < 0, A(1, 1, .25), 1), f, cap)
