@@ -32,4 +32,6 @@ python3 export_lib.py ../out s28               # tayyor .blend fayllar (docs/KUT
 - Ulagich orqali Google Drive'ga bitta fayl ko'pi bilan ~7 MB. Bu sessiyalardan GitHub Release yaratib bo'lmaydi.
 - Tayyor video shaxsiy artefakt sahifada topshiriladi: tepada 360p, pastda asl fayl, 0-100 % to'ladigan bitta tugma (`src/page/build.py`). Bir chaqiruvda 64 MiB, versiyada jami 256 MiB; birinchi bo'lak `.mp4`, qolgani `.bin`; keyin `downloads` ruxsatini e'lon qil.
 - Ovozni quloq bilan eshitib bo'lmaydi, telefonda sinab bo'lmaydi: buni ochiq ayt.
+- `films/chumoli_pov/`: "chumoli ko'zi bilan" 20 s film, storibord bosqichi (`shot.py`, `world.py`); katta render hali boshlanmagan.
+- `apps/chumoli_oyin/`: Chumoli o'yini prototipi, 1-bosqich (three.js). `export.py` yorug'likni pishiradi (~35 daqiqa, `data/`), `capture.js` storibord/video yozadi, `sound.py` tovush. APK hali yig'ilmagan.
 - `apps/robot_puppet/`: **Sayyoh robot** (`films/robot`, `claude/friendly-gauss-eb1f7m` tarmog'ida) kamera bilan jonli boshqariladi: yuz, qo'l, barmoq, oyoq (MediaPipe + three.js). `export_web.py` modelni `sayyoh.glb` qiladi, `python3 build.py` bitta `robot.html` yig'adi. "Robotimiz" deyilsa shu; yangi robot yasama.
