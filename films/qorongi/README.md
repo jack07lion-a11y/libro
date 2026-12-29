@@ -15,3 +15,6 @@ Bitta joy, ikki qahramon, bitta hazil, bitta mehr. Odam yo'q, gap yo'q: hammasi 
 
 `hero.py`: asosiy kadr, `python3 hero.py out.png 1600 32 1 [y]` (`y` = yaqin kadr). Tuk: numpy + Blender hair curves, tayyor modelsiz.
 Saboq: realistik odam yuzi bizda qo'g'irchoqdek chiqadi; junli, katta ko'zli maxluq va makro nur esa kino darajasida chiqadi.
+
+## Harakat sinovi (6 s) tayyor
+`shot.py` → `smooth.py <kadrlar> <chiqish>` (miltillashni kamaytiradi, 26 s) → `sound.py` → ffmpeg. 144 kadr, 1280x720, 5 namuna, ~35 s/kadr. To'liq 30 s film egasining tasdig'ini kutmoqda.
