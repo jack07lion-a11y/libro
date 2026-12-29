@@ -107,7 +107,7 @@ put(gulp(),4.44,.6)
 put(thud(58),4.95,.8,.3); put(thud(54),5.22,1.,.3); put(on(L('creak')),5.6,.35,.1,rate=2.2,cut=.3); put(thud(80,.25),5.78,.8,.1); put(step(0),5.95,.4,-.2)
 for t in(6.4,7.08): put(cloth(.3),t,.32,.1)
 put(ding(1900,.4),9.5,.10); put(cloth(.2),10.6,.35); put(coin(),11.0,.30); put(cloth(.35),12.3,.32); put(cloth(.3),14.8,.28); put(cloth(.16),16.55,.35); put(cloth(.3),17.3,.34)
-put(on(L('slam')),17.86,1.1,.1); put(thud(50,.5),17.87,.9)
+put(on(L('slam'),.7),17.86,1.1,.1); put(thud(50,.5),17.87,.9)
 f=1.12
 for i in range(6): put(step(i),21.5+i/(2*f),.26,-.2-i*.04)
 put(on(L('creak2')),22.72,.45,.12,cut=1.25,fade=.25)
