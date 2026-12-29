@@ -164,7 +164,7 @@ class Man:
         p, cam = s.p, G.cam; it = list(extra); k0 = float(cam.k(s.pel)[0])
         td = cam.d(np.array([s.pel, s.nk])); ld = {q: cam.d(np.array([s.leg[q]['hip'], s.leg[q]['kn'], s.leg[q]['ank']])) for q in (-1, 1)}
         for sg in (-1, 1): it.append((max(ld[sg], td + 1 + (ld[sg] > ld[-sg])), lambda sg=sg: s.dleg(cv, sg)))
-        if p['hat'] == 1: it.append((cam.d(s.nk - s.C[0] * 14 + UP * 4) + (2 if np.dot(s.hf, cam.b) > 0 else -6), lambda: s.tail(cv)))
+        if p['hat'] == 1: it.append((cam.d(s.nk - s.C[0] * 14 + UP * 4) + (70 if np.dot(s.hf, cam.b) > .1 else -6), lambda: s.tail(cv)))
         it.append((td, lambda: s.dtorso(cv)))
         for sg in (-1, 1):
             a = s.arm[sg]; it.append((min(cam.d(np.array([a['S'], a['E']])), 1e9) - (3 if cam.d(a['S']) < cam.d(s.nk) else -6), lambda a=a, sg=sg: s.dupper(cv, sg))); dd = cam.d(np.array([a['E'], a['W'], a['W'] + a['d'] * 9])); it.append((dd - 5, lambda a=a, sg=sg: s.dfore(cv, sg)))

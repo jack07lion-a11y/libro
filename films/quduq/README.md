@@ -13,3 +13,5 @@ Manba: https://sacred-texts.com/isl/bus/bus06.htm (saxovat bobi).
 - `bash build.sh <chiqish> <tovushlar> [ovoz]`: ~7 daqiqa (4 yadro).
 
 Qoliplardan dars: qo'l va tutqich yuzni to'smasin; soya yerda yassilansin; ikki kishi yaqin turgan yirik kadrda kim kimni to'sayotganini avval rasmda tekshir.
+
+Sahifa: `films/quduq/page/` (`python3 page/build.py film.mp4 kichik.mp4 poster.jpg chiqish kalit`).
