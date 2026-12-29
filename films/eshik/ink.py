@@ -28,7 +28,9 @@ def circ(c,r,ry=None,rot=0):
 def U(*ps):
     q=ps[0]
     for p in ps[1:]:
-        r=skia.Op(q,p,skia.PathOp.kUnion_PathOp); q=r if r is not None else q
+        try: r=skia.Op(q,p,skia.PathOp.kUnion_PathOp)
+        except RuntimeError: r=skia.Path(q); r.addPath(p)      # kamdan-kam: Skia qo'sha olmasa, ustma-ust
+        q=r if r is not None else q
     return q
 def D(a,b):
     r=skia.Op(a,b,skia.PathOp.kDifference_PathOp); return r if r is not None else a

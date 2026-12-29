@@ -37,6 +37,7 @@ def eyes(cv,v,ex,ey,ez,rx,ry,p,skin,pup,iris=None,w=.85,crease=True):
     """p: gx gy -1..1, lu ll qovoq 0..1, lt qovoq qiyaligi (+ jahl)"""
     o=sorted((-1,1),key=lambda s:v.z((s*ex,ey,ez)))
     for s in o:
+        if p.get('only') and s!=p['only']: continue
         n=np.array([s*.32,0,1.]); f=float((v.R@(n/np.linalg.norm(n)))[2])
         if f<.12: continue
         c=v.p((s*ex,ey,ez))[0]; k=v.k; rr=rx*k*min(1,f*1.05)*p.get('es',1); r2=ry*k*p.get('es',1); rot=math.atan2(v.M[1,0],v.M[0,0])
