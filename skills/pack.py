@@ -1,14 +1,6 @@
-import os,re,json,glob,shutil,zipfile,cv2,subprocess,sys
-B='/home/user/libro/skills'; S='/tmp'
-D={'2d-animatsiya-ikkinchi-versiya':"2D animatsiya ikkinchi versiya: Jasurbek's how-it-works Reels, AK-47 and Colt style, colour-coded ink cutaways and name tags. Use when he says 2D animatsiya 2 or ikkinchi versiya.",
-'2d-animatsiya-3-versiya':"2D animatsiya 3-versiya: Jasurbek's detailed how-it-works Reels, T-72 tank style, perspective ink drawing and flying camera. Use when he says 2D animatsiya 3 or 3-versiya."}
-for n,d in D.items():
-    assert len(d)<=200,len(d); K=f'{B}/{n}/skills/{n}'
-    p=K+'/SKILL.md'; s=open(p).read(); s=re.sub(r'^description: .*$',lambda m:'description: '+json.dumps(d),s,count=1,flags=re.M); open(p,'w').write(s)
-    p=f'{B}/{n}/.claude-plugin/plugin.json'; j=json.load(open(p)); j['description']=d; json.dump(j,open(p,'w'),indent=1,ensure_ascii=False)
-    for f in glob.glob(K+'/references/*.jpg'): cv2.imwrite(f,cv2.imread(f),[1,62])
-    for f in glob.glob(K+'/kit/films/ak47/fonts/*.ttf'):
-        subprocess.run([sys.executable,'-m','fontTools.subset',f,'--unicodes=U+0020-024F,U+0300-036F,U+0400-052F,U+2000-206F,U+20AC,U+2116,U+2122,U+2190-2199,U+2212,U+00D7','--layout-features=*','--output-file='+f+'.t'],check=True); os.replace(f+'.t',f)
+import os,sys,zipfile
+B=os.path.dirname(os.path.abspath(__file__)); S=sys.argv[1] if len(sys.argv)>1 else '/tmp'
+D=['2d-animatsiya-ikkinchi-versiya','2d-animatsiya-3-versiya']
 md='''# Buyruq: shu ikki skillni akkauntimga saqla
 
 Salom, Claude. Men bu zip faylni o'zim yubordim. Ichida ikkita tayyor skill bor. Ularni mening akkauntimga ikkita alohida skill qilib saqla.

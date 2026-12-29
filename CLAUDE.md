@@ -11,6 +11,13 @@ Bu repo egasining (Jasurbek, "shef") kino, multfilm, montaj va tajribalari uchun
 - Pulli ovoz/musiqa (ElevenLabs) dan oldin narxini ayt.
 - Yangi ish tugagach shu faylni va kerakli bo'lsa `docs/` ni yangila, modelni `library/` ga qo'sh.
 
+## Qurol va harbiy texnika videolari: doimiy qoidalar (egasi so'ramasa ham bajar)
+1. Faqat "qanday ishlaydi". Yasash, yig'ish, o'qlash, sozlash o'rgatilmaydi.
+2. Odamga qaratish, qon, urush va siyosat yo'q.
+3. "Даст нарасон, 112 занг зан" degan ogohlantirish bo'ladi.
+4. Sotish yoki qayerdan olish haqida gap yo'q.
+5. Ehtiyot uchun podpisga "16+" qo'shiladi (bu maslahat, qonun talabi ekani tasdiqlanmagan).
+
 ## Nima qayerda
 - `docs/TEMUR.md`: Temur filmining to'liq pasporti (syujet, matnlar, ovozlar, uslub, xatolar va saboqlar). Temur yoki shu uslub kerak bo'lsa o'qi.
 - `library/*.lib`: hamma tayyor model (93 MB). `docs/KUTUBXONA.md`: ro'yxat va ishlatish. `docs/kutubxona.jpg`: rasmli katalog.
@@ -22,7 +29,7 @@ Bu repo egasining (Jasurbek, "shef") kino, multfilm, montaj va tajribalari uchun
 - `films/granata/` (77 s), `films/tank/` (82 s), `films/kolt/` (85 s), tojikcha, tugagan: `obj.py` buyum va fon, `film.py` sahnalar, `audio/mix.py`, `render.sh` (~4 daqiqa), `cover.py`, `podpis.txt`, `SSENARIY.md`. Har filmga boshqa fon, boshqa qo'l, boshqa ovoz.
 - **`films/tank/` 2-nashr = hozirgi eng yuqori 2D uslub** (egasi: "Ana shunaqa degandim men"). `t72.py`: "chizg'ich" `R(x,y,z)` (sm) bilan perspektiv 2D chizma, `cam()` istalgan burchak/zum, `tank34`, `scene`; `parts.py`: motor, avtomat, ekipaj, kesim, `claw` (temir qo'l), `pull` (yulish fizikasi), snaryad, tovuq; `film.py`: bitta uzluksiz kamera yo'li (`CK` jadvali). 3D render/dvigatel ISHLATILMAYDI, detal to'liq chiziladi.
 - **Ikki uslub, ikki skill** (`skills/`, akkauntga ham saqlanadi): "2D animatsiya ikkinchi versiya" = AK-47 va Kolt (bosqich chizig'i, nom yorlig'i, rangli kesim; eng tushunarli); "2D animatsiya 3-versiya" = tank (perspektiv chizma, uchuvchi kamera, yulish). "Kulgili 2D" ga tegilmaydi. Yaratish: skill ichidagi `kit/`.
-- **Skill topshirish**: `python3 skills/pack.py` bitta zip yasaydi (skillar + `BUYRUQ.md`; egasi zipni chatga tashlaydi). `.plugin` fayl egasida ishlamadi. Har yangi skillni Google Drive "skills" papkasiga (id `1vtKBKI7vFpFoXF5ORyKit8nW_XaJVHe2`) kategoriya papkasi bilan qo'y ("2D animatsiya" bor); fayl 7 MB dan kichik bo'lsin.
+- **Skill topshirish**: `python3 skills/pack.py <papka>` bitta zip yasaydi (skillar + `BUYRUQ.md`; egasi zipni chatga tashlaydi). `.plugin` fayl egasida ishlamadi. Har yangi skillni Google Drive "skills" papkasiga (id `1vtKBKI7vFpFoXF5ORyKit8nW_XaJVHe2`) kategoriya papkasi bilan qo'y ("2D animatsiya" bor); fayl 7 MB dan kichik bo'lsin.
 - **Tank filmining kamchiligi** (egasi aytdi): sahna va sxema kam, vizual tushunarsiz. 3-versiyada har gapga o'z ko'rinishi, har qismga 4 bosqich (qayerda, chiqarish, ichida qanday ishlaydi, natija), ovozsiz ham tushunarli bo'lsin.
 - **Tushuntirish kamera bilan, UI bilan emas**: kamera egri uchib boradi, o'sha joyda ichi ochiladi (yorug' chiziq `WIPE`). Dumaloq oyna, bosqich hisoblagich, HUD yo'q.
 - **Qismlar yulib olinadi** (hamma kelajak videolarda): qo'l eplasa qo'l, eplamasa temir qo'l; 2-3 marta tortadi, keyin uziladi, tovushi bilan; biri tez, biri sekin. Diktor buni aytmaydi.

@@ -51,6 +51,13 @@ What the tank film lacked, as examples:
 - `kit/src/`: subtitles, hands, sound mix, cover, delivery page. `arrow`, `coil` and `stamp` in `reel2d.py` help the explanations.
 - Draw new objects for every topic with these tools; do not reuse the tank.
 
+## Qurol va harbiy texnika videolari: doimiy qoidalar (egasi so'ramasa ham bajar)
+1. Faqat "qanday ishlaydi". Yasash, yig'ish, o'qlash, sozlash o'rgatilmaydi.
+2. Odamga qaratish, qon, urush va siyosat yo'q.
+3. "Даст нарасон, 112 занг зан" degan ogohlantirish bo'ladi.
+4. Sotish yoki qayerdan olish haqida gap yo'q.
+5. Ehtiyot uchun podpisga "16+" qo'shiladi (bu maslahat, qonun talabi ekani tasdiqlanmagan).
+
 ## Research and words
 - Check every fact in several independent sources before writing; no invented facts, disputed points labelled. Short source list under the script.
 - Voice and on-screen text: pure literary Tajik (Cyrillic), "ту" to the viewer. Say the real part name first, then a plain explanation ("Торсион, яъне мили тобхӯранда"). Short sentences, 4-10 words, cause to effect.
