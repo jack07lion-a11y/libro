@@ -6,11 +6,15 @@ from uslub import *
 import oyin_yangi as Y
 from jang import horse,banner,QC
 from nayza import flier
-from sets import cloud,hills,adlan,ship
+from sets import cloud,hills
+import maxluq as M
+import qoshin as Q
+from olam2 import fon,noise,fbm,alanga
 import numpy as np,cv2
 W,H=2560,1180            # telefon yotiq holatda (19.5:9)
 FW,FH=3400,1640          # tekis chizma, keyin linza bilan egiladi
-CX,YH,F,CH=FW/2,662,1120,4.3     # ufq, fokus, kamera balandligi
+SS=1.5                   # chizish zichligi: natija 3840x1770
+CX,YH,F,CH=FW/2,662,1120,5.2     # ufq, fokus, kamera balandligi
 PU=390.                  # personaj chizmasida 1 birlik = 390 piksel
 SA=skia.SamplingOptions(skia.FilterMode.kLinear,skia.MipmapMode.kLinear)
 def pr(X,Z,y=0.):return CX+F*X/Z, YH+F*(CH-y)/Z
@@ -21,131 +25,262 @@ def fill(cv,sh,mode=None,rect=None):
     if mode is not None:p.setBlendMode(mode)
     cv.drawRect(rect or skia.Rect(0,0,FW,FH),p)
 # ---------------- tayyor bo'laklar (bir marta chiziladi)
-_S={}
+_S={};_R={}
+def hajm(b,rim):
+    """yassi chizmaga hajm: yuqoridan yorug', pastga soyalanadi, chetida rangli nur"""
+    al=b[...,3].astype(np.float32)/255;h,w=al.shape;rgb=b[...,:3].astype(np.float32);k=max(6,int(min(h,w)*.035))
+    def sh(dx,dy):return cv2.warpAffine(al,np.float32([[1,0,dx],[0,1,dy]]),(w,h))
+    soya=cv2.GaussianBlur(np.clip(al-sh(-k*1.6*rim,-k*1.9),0,1),(0,0),k*.55)*al
+    yorug=cv2.GaussianBlur(np.clip(al-sh(k*1.2*rim,k*1.4),0,1),(0,0),k*.45)*al
+    col=np.array([255,236,180] if rim>0 else [255,120,40],np.float32);sc=np.array([40,34,110] if rim>0 else [44,4,40],np.float32)
+    yy=np.linspace(0,1,h,dtype=np.float32)[:,None]
+    a1=(soya*.62)[...,None];rgb=rgb*(1-a1)+(rgb*sc/255)*a1
+    lum=rgb.mean(-1,keepdims=True)/255;rgb=rgb+(col*al[...,None]-rgb)*(yorug*.55)[...,None]*np.clip(lum*2.2,0,1)
+    rgb*=(1.09-.30*yy**1.6)[...,None]
+    edge=np.clip(al-sh(-7*rim,7),0,1)*.9;rgb=rgb*(1-edge[...,None])+col*(al*edge)[...,None]
+    out=b.copy();out[...,:3]=np.clip(np.minimum(rgb,al[...,None]*255),0,255).astype(np.uint8);return out
 def sprite(key,fn,w=2400,h=2000,ax=1200,ay=1650,rim=None):
     if key not in _S:
         sf=skia.Surface(w,h);c=sf.getCanvas();c.clear(0);c.translate(ax,ay);fn(c);a=sf.toarray(colorType=skia.kRGBA_8888_ColorType)
         ys,xs=np.where(a[...,3]>4);x0,y0=max(xs.min()-2,0),max(ys.min()-2,0);b=np.ascontiguousarray(a[y0:ys.max()+3,x0:xs.max()+3])
-        if rim:          # orqadagi quyoshdan yorug' hoshiya (rim: qaysi tomonda)
-            al=b[...,3].astype(np.float32)/255;sh=np.roll(np.roll(al,7,0),-7*rim,1);e=np.clip(al-sh,0,1)[...,None]*.8;col=np.array([255,214,130],np.float32)
-            rgb=b[...,:3].astype(np.float32);b[...,:3]=np.clip(rgb*(1-e)+col*al[...,None]*e,0,255).astype(np.uint8)
-        im=skia.Image.fromarray(b,colorType=skia.kRGBA_8888_ColorType,alphaType=skia.kPremul_AlphaType).withDefaultMipmaps()
-        _S[key]=(im,ax-x0,ay-y0)
+        if rim:b=hajm(b,rim)
+        _S[key]=(b,ax-x0,ay-y0)
     return _S[key]
-HZ=(236,150,120)
+HZG,HZB=(176,218,220),(182,82,52)
+def draw_(cv,sp,x,y,s,haze=0.,hz=HZG,rot=0,alpha=1.):
+    """(x,y): tayanch nuqtasi; s: sprite pikseli -> sahna birligi. Nishon o'lchamiga bir marta, sifatli kichraytiriladi."""
+    a,ax,ay=sp;k=s*SS;W_,H_=max(1,int(round(a.shape[1]*k))),max(1,int(round(a.shape[0]*k)))
+    key=(id(a),W_,H_,int(haze*24),hz)
+    if key not in _R:
+        r=cv2.resize(a,(W_,H_),interpolation=cv2.INTER_AREA if k<1 else cv2.INTER_CUBIC)
+        if haze>0:
+            h_=int(haze*24)/24;r=r.astype(np.float32);r[...,:3]=r[...,:3]*(1-h_)+np.array(hz,np.float32)*(r[...,3:]/255)*h_;r=np.clip(r,0,255).astype(np.uint8)
+        _R[key]=skia.Image.fromarray(np.ascontiguousarray(r),colorType=skia.kRGBA_8888_ColorType,alphaType=skia.kPremul_AlphaType)
+    cv.save();cv.resetMatrix();cv.translate(x*SS,y*SS);cv.rotate(rot);p=skia.Paint(AntiAlias=True,Alphaf=alpha)
+    cv.drawImage(_R[key],round(-ax*k),round(-ay*k),skia.SamplingOptions(skia.FilterMode.kLinear),p);cv.restore()
 def put(cv,sp,X,Z,k=1.,y=0.,haze=None,shadow=.45,rot=0):
-    im,ax,ay=sp;x,gy=pr(X,Z);s=F/Z/PU*k
-    if shadow:cv.drawPath(blob(ell(x,gy,260*s,46*s)),fillp('#1c0a1c',shadow,max(1,12*s)))
-    h=haze if haze is not None else min(.62,max(0,(Z-9)/75))
-    p=skia.Paint(AntiAlias=True)
-    if h>0:p.setColorFilter(skia.ColorFilters.Blend(skia.Color(*HZ,int(h*255)),skia.BlendMode.kSrcATop))
-    cv.save();cv.translate(x,gy-F*y/Z);cv.rotate(rot);cv.scale(s,s);cv.drawImage(im,-ax,-ay,SA,p);cv.restore()
+    x,gy=pr(X,Z);s=F/Z/PU*k
+    if shadow:cv.drawPath(blob(ell(x+(-1 if X<0 else 1)*40*s,gy,300*s,56*s)),fillp('#0c140c' if X<0 else '#140408',shadow,max(1,22*s)))
+    h=haze if haze is not None else min(.62,max(0,(Z-12)/85))
+    draw_(cv,sp,x,gy-F*y/Z,s,h,HZG if X<0 else HZB,rot)
 def bor(i,po,w,a,cl,rim=1,**k):
     who='askar%d'%(1+i%3)
-    return sprite(f'b{i}{po}{cl}{a}',lambda c:ch(c,0,0,1.2,who,po,w,a,1,cloth=QC[cl],shw_=False,**k),rim=rim)
-def jirk(who,po,w,a,rim=-1,**k):return sprite(f'j{who}{po}{a}',lambda c:ch(c,0,0,1.2,who,po,w,a,-1,shw_=False,**k),rim=rim)
-# ---------------- osmon, ufq, yer
-def osmon(cv):
-    fill(cv,G((0,0),(0,YH),[(34,28,84,255),(84,66,140,255),(186,98,140,255),(255,166,96,255),(255,232,160,255)],[0,.3,.58,.82,1]))
-    sx=CX+40
+    return sprite(f'b{i}{po}{cl}{a}{w and w.__name__}',lambda c:ch(c,0,0,1.2,who,po,w,a,1,cloth=QC[cl],shw_=False,**k),rim=rim)
+def jirk(who,po,w,a,rim=-1,**k):return sprite(f'j{who}{po}{a}{w and w.__name__}',lambda c:ch(c,0,0,1.2,who,po,w,a,-1,shw_=False,**k),rim=rim)
+# ---------------- manzara: chapda jannat, o'ngda yong'in
+def tog(cv,x0,x1,top,c1,c2,qor=None,seed=1):
+    g=np.random.default_rng(seed);P=[(x0,YH+8)]
+    n=11
+    for i in range(1,n):
+        t=i/n;h=math.sin(t*math.pi)**.8*(YH-top)*(1 if i%2 else .66)*g.uniform(.85,1.1);P.append((x0+(x1-x0)*t+g.uniform(-20,20),YH-h))
+    P.append((x1,YH+8));cv.drawPath(poly(P),fillp('#ffffff',shader=lin2((0,top),(0,YH),[c1,c2])))
+    cv.save();cv.clipPath(poly(P),True)
+    for i in range(1,len(P)-1):
+        px,py=P[i];cv.drawPath(poly([(px,py),(px+(x1-x0)*.11,YH+8),(px+(x1-x0)*.012,YH+8),(px+14,py+(YH-py)*.45)]),fillp('#102040',.22))
+        if qor and i%2:cv.drawPath(poly([(px,py-2),(px+46,py+54),(px+22,py+44),(px+6,py+70),(px-14,py+40),(px-40,py+52)]),fillp(qor,.95))
+    cv.restore()
+def daraxt(cv,x,y,s,tur,g):
+    cv.drawPath(blob(ell(x+18*s,y,74*s,15*s)),fillp('#06200c',.4,max(.5,5*s)))
+    if tur==2:                                   # sarv
+        P=blob([(x-30*s,y-20*s),(x-36*s,y-120*s),(x,y-260*s),(x+36*s,y-120*s),(x+30*s,y-20*s),(x,y-6*s)],.9)
+        cv.drawPath(P,fillp('#ffffff',shader=lin2((x-30*s,0),(x+34*s,0),['#63b84e','#14502e'])));cv.drawPath(P,strokep(max(1,4*s),'#0e3020'));return
+    cv.drawPath(poly([(x-12*s,y),(x-6*s,y-80*s),(x+6*s,y-80*s),(x+13*s,y)]),fillp('#5a3a22'))
+    pal=[('#1f6a34','#4aa63c','#a8dc52'),('#c4507a','#f08aac','#ffd6e4'),('#177050','#36ac6c','#94e69c'),('#c88a10','#f2bc2c','#ffe682')][tur if tur!=2 else 0]
+    for i in range(3):
+        for j in range(9):
+            a=g.uniform(0,6.283);r=g.uniform(0,52)*s;cx_,cy_=x+math.cos(a)*r*1.1-i*8*s,y-128*s+math.sin(a)*r*.75-i*11*s;R=(44-i*11)*s*g.uniform(.8,1.15)
+            cv.drawCircle(cx_,cy_,R,fillp(pal[i]))
+def jannat(cv):
+    for x0,y0,h,w in((250,478,170,20),(770,520,128,13)):   # sharshara
+        for i in range(5):cv.drawPath(curve([(x0+i*w*.25-w*.5,y0),(x0+i*w*.25-w*.4+6,y0+h*.5),(x0+i*w*.3-w*.6,y0+h)],False),strokep(w*.3,'#f4ffff',.85))
+        cv.drawPath(blob(ell(x0,y0+h,w*2.6,w)),fillp('#ffffff',.85,8))
+    g=np.random.default_rng(31)
+    for x0,x1,yy,c in((-200,760,612,'#4c9c4a'),(500,1420,636,'#6cb454'),(-200,420,648,'#58a846')):
+        cv.drawPath(blob([(x0,YH+30),(x0+(x1-x0)*.3,yy),(x0+(x1-x0)*.66,yy+18),(x1,YH+22)],.7),fillp(c))
+    for i in range(150):                          # uzoq o'rmon
+        x=g.uniform(-100,1350);y=g.uniform(YH-14,YH+34);s=.12+(y-YH+14)*.0026
+        daraxt(cv,x,y,s,[0,0,0,2,1,3][int(g.integers(6))],g)
+def olov(cv,x,y,s,g):
+    cv.drawCircle(x,y-30*s,170*s,fillp('#ff5a08',.22,max(.5,70*s)))
+    for i in range(int(g.integers(3,6))):
+        n=int(g.integers(6));sp=sprite(f'al{n}',None) if f'al{n}' in _S else _S.setdefault(f'al{n}',(alanga(n+1),110,322))
+        k=s*g.uniform(.55,1.25)*(1.25 if i==0 else .8)
+        draw_(cv,sp,x+(0 if i==0 else g.uniform(-95,95)*s),y+g.uniform(-6,10)*s,k)
+def tutun(cv,x,y,s,g,h=520):
     for i in range(26):
-        a=i*2*math.pi/26+.05;cv.drawPath(poly([(sx,YH),(sx+2600*math.cos(a-.035),YH+2600*math.sin(a-.035)),(sx+2600*math.cos(a+.035),YH+2600*math.sin(a+.035))]),fillp('#ffe8a8',.085))
-    fill(cv,RG((sx,YH),760,[(255,252,224,255),(255,216,124,205),(255,170,90,0)],[0,.3,1]),skia.BlendMode.kScreen)
-    cv.drawPath(blob(ell(sx,YH-20,120,120,n=28)),fillp('#fffbe0'))
-    for x,y,s,c,sh,a in((3320,120,1.6,'#3a2a60','#8a4a70',.9),(420,200,1.7,'#9c70aa','#f29a80',.9),(900,330,.9,'#d0849a','#ffc890',.8),(1220,120,1.0,'#70549a','#c87a94',.7),(2130,310,.9,'#c87c98','#ffb888',.8),(2640,190,1.9,'#4a3470','#b05c80',.95),(2990,330,1.3,'#3a2a60','#8a4a70',.9),(1850,90,.8,'#6a4a90','#c8708c',.6)):cloud(cv,x,y,s,c,sh,a)
-def yer(cv):
-    hills(cv,YH-14,22,'#a8627c','#8a4a68',11,0,210,True) if False else None
-    for x0,x1,hh,c in((-200,620,120,'#8a5a80'),(330,1150,78,'#a86c84'),(900,1420,40,'#c4808a')):
-        cv.drawPath(blob([(x0,YH+10),(x0+(x1-x0)*.28,YH-hh*.7),(x0+(x1-x0)*.5,YH-hh),(x0+(x1-x0)*.74,YH-hh*.55),(x1,YH+10)],.5),fillp(c))
-    fill(cv,G((0,YH),(0,FH),[(226,160,118,255),(188,122,88,255),(132,76,66,255),(70,36,48,255)],[0,.16,.52,1]),rect=skia.Rect(0,YH,FW,FH))
-    # dengiz (o'ngda)
-    sea=[pr(7,400),pr(2000,400),pr(70,14),pr(30,14),pr(23,24),pr(18,45),pr(12,90),pr(8,180)]
-    P=poly(sea);cv.drawPath(P,fillp('#ffffff',shader=lin2((0,YH),(0,YH+420),['#f4c496','#8a6a94','#35386c'])));cv.save();cv.clipPath(P,True)
-    g=np.random.default_rng(3)
-    for i in range(420):
-        Z=1/g.uniform(1/220,1/14);X=g.uniform(8,70);x,y=pr(X,Z);w=F*g.uniform(.5,1.6)/Z;cv.drawPath(blob(ell(x,y,w,max(1.2,w*.06))),fillp('#ffe0b0' if i%3 else '#2a2a58',.5))
-    cv.restore();cv.drawPath(poly(sea[2:],False),strokep(14,'#fff0d8',.85))
-    # o'rtadagi ochiq yo'lak va yer to'qimasi: perspektivani ko'rsatadi
-    road=[pr(-.5,300),pr(.5,300),pr(2.6,4),pr(-2.6,4)];cv.drawPath(poly(road),fillp('#ffd9a0',.20,18))
-    for i in range(900):
-        Z=1/g.uniform(1/90,1/4);X=g.uniform(-26,20);x,y=pr(X,Z);w=F*g.uniform(.05,.3)/Z
-        if X>10+Z*.2 and Z>14:continue
-        cv.drawPath(blob(ell(x,y,w,w*.14)),fillp('#3a1c2c' if i%2 else '#f0b888',.30))
-    for i in range(520):
-        Z=g.uniform(4.6,26);X=g.uniform(-18,13);x,y=pr(X,Z);s=F/Z
-        for d in(-1,0,1):cv.drawPath(poly([(x+d*.03*s,y),(x+d*.09*s,y-s*g.uniform(.12,.26))],False),strokep(max(1,s*.016),'#4a2a2c',.75))
+        t=i/25;cx_=x+t*t*190*s+g.uniform(-26,26)*s;cy_=y-t*h*s;r=(30+110*t)*s*g.uniform(.8,1.2)
+        cv.drawCircle(cx_,cy_,r,fillp('#160a12',.5*(1-t*.55),max(.5,r*.3)))
+        if t<.4:cv.drawCircle(cx_-r*.2,cy_+r*.35,r*.6,fillp('#ff5a14',.35*(1-t*2.4),max(.5,r*.3)))
+def quruq(cv,x,y,s,g):
+    def shox(a,ang,l,w,d):
+        b=(a[0]+math.sin(ang)*l,a[1]-math.cos(ang)*l);cv.drawPath(poly([a,b],False),strokep(max(1,w),'#120808'))
+        if d:shox(b,ang-g.uniform(.4,.9),l*.68,w*.6,d-1);shox(b,ang+g.uniform(.3,.8),l*.62,w*.6,d-1)
+    shox((x,y),g.uniform(-.15,.15),120*s,22*s,3)
+def xaroba(cv,x,y,s,g):
+    cv.drawPath(poly([(x-90*s,y),(x-96*s,y-150*s),(x-56*s,y-128*s),(x-38*s,y-186*s),(x-4*s,y-120*s),(x+30*s,y-142*s),(x+40*s,y-84*s),(x+92*s,y-96*s),(x+88*s,y)]),fillp('#1c0e10'))
+    for k in(-56,6,50):cv.drawPath(blob(ell(x+k*s,y-60*s,14*s,24*s)),fillp('#ff8a1c',.95,max(.5,2*s)))
+def dozax(cv):
+    g=np.random.default_rng(41)
+    vx,vy=2420,352                                 # otilayotgan vulqon
+    cv.drawPath(blob([(2120,YH+8),(2280,500),(2372,vy+6),(2412,vy+24),(2452,vy),(2560,520),(2740,YH+8)],.35),fillp('#ffffff',shader=lin2((0,vy),(0,YH),['#14060e','#6a2420'])))
+    tutun(cv,vx-6,vy,1.15,g,400);cv.drawCircle(vx-6,vy+4,84,fillp('#ffb030',.75,30))
+    for dx,n in((-66,6),(50,5),(4,5),(110,6)):
+        P=[(vx-6,vy+14)]
+        for i in range(1,n):P.append((vx+dx*i/n*2+g.uniform(-34,34),vy+i*(YH-vy)/n))
+        cv.drawPath(curve(P,False),strokep(26,'#ff3a08',.22));cv.drawPath(curve(P,False),strokep(7,'#f0540e',.9));cv.drawPath(curve(P,False),strokep(2,'#ffc850',.9))
+    olov(cv,vx-6,vy+22,.55,g)
+    for x,y,s in((1900,668,.42),(2120,690,.5),(2660,664,.36),(2900,680,.44),(3220,662,.4)):
+        tutun(cv,x,y-60*s,s*1.3,g);xaroba(cv,x,y,s,g);olov(cv,x-30*s,y-20*s,s*.7,g);olov(cv,x+58*s,y,s*.55,g)
+    def shox(P,w,d):
+        cv.drawPath(poly(P,False),strokep(w*4.5,'#d850ff',.16));cv.drawPath(poly(P,False),strokep(w*2,'#ffc0f0',.55));cv.drawPath(poly(P,False),strokep(w*.7,'#ffffff'))
+        if d:
+            for i in(2,5):
+                Q_=[P[i]]
+                for k in range(4):Q_.append((Q_[-1][0]+g.uniform(-38,38)+(22 if i==5 else -22),Q_[-1][1]+g.uniform(10,34)))
+                shox(Q_,w*.5,0)
+    for x,y in((2640,330),(3120,360),(2080,260)):   # chaqmoq
+        P=[(x,y)]
+        for i in range(12):P.append((P[-1][0]+g.uniform(-34,34),P[-1][1]+g.uniform(14,36)))
+        cv.drawCircle(x,y+10,90,fillp('#ffb0ff',.28,40));shox(P,5.5,1)
+def yer_narsa(cv):        # yerdagi daraxt, olov, xaroba: uzoqdan yaqinga
+    g=np.random.default_rng(51);obj=[]
+    for i in range(170):
+        Z=1/g.uniform(1/70,1/9.5);X=-g.uniform(4.5,1.7*Z+10);rc=-13.5+4.5*math.sin(Z/9+.6)
+        if abs(X-rc)<2.2 or(Z<40 and X>-19 and g.random()<.8):continue
+        obj.append((Z,X,'d',int(g.integers(4))))
+    for i in range(34):
+        Z=1/g.uniform(1/70,1/8.0);X=g.uniform(3.5,1.5*Z+6);obj.append((Z,X,['o','q','q','x'][int(g.integers(4))],0))
+    for Z,X,t,tur in sorted(obj,reverse=True):
+        x,y=pr(X,Z);s=F/Z/PU
+        if t=='d':daraxt(cv,x,y,s*3.4,tur,g)
+        elif t=='o':tutun(cv,x,y,s*1.5,g,340);olov(cv,x,y,s*2.0,g)
+        elif t=='q':
+            quruq(cv,x,y,s*3.4,g)
+            if g.random()<.5:olov(cv,x+10,y,s*.9,g)
+        else:xaroba(cv,x,y,s*2.2,g);olov(cv,x,y-8,s*1.5,g)
 def shahar(cv):
-    x,y=pr(-43,90);cv.saveLayer(None,None);adlan(cv,x,y,.62,.55);cv.drawPaint(fillp('#e89880',.30,0,skia.BlendMode.kSrcATop));cv.restore()
+    sp=sprite('adlan',lambda c:(c.scale(.5,.5),Q.adlan_(c)),w=2600,h=2200,ax=1300,ay=2000,rim=1)
+    draw_(cv,sp,CX-930,YH+132,.444)
 def kemalar(cv):
-    sh=[sprite('ship',lambda c:ship(c,0,0,1.6,sail='#7a2030',flip=-1),rim=-1)]
-    for X,Z,k in((20,190,3.0),(36,200,3.0),(62,170,3.0),(15,120,2.6),(31,105,2.6),(54,100,2.6),(84,110,2.6),(24,66,2.4),(46,60,2.4),(27,38,2.0),(33,27,1.8)):
-        put(cv,sh[0],X,Z,k,haze=min(.6,Z/300+.04),shadow=0)
+    sh=sprite('kema',lambda c:(c.scale(.62,.62),M.kema(c)),rim=-1)
+    sea=[pr(17,400),pr(2000,400),pr(70,15),pr(34,15),pr(27,26),pr(24,48),pr(21,90),pr(18,180)]
+    P=poly(sea);cv.drawPath(P,fillp('#ffffff',shader=lin2((0,YH),(0,YH+380),['#b84a2a','#4a1428','#0e0616'])));cv.save();cv.clipPath(P,True)
+    g=np.random.default_rng(3)
+    for i in range(520):
+        Z=1/g.uniform(1/220,1/15);X=g.uniform(17,70);x,y=pr(X,Z);w=F*g.uniform(.5,1.6)/Z;cv.drawPath(blob(ell(x,y,w,max(1.2,w*.09))),fillp(['#ffb050','#100418','#ff6a20','#100418'][i%4],.62,max(.5,w*.03)))
+    cv.restore();cv.drawPath(poly(sea[2:],False),strokep(10,'#ffc890',.8))
+    for X,Z,k in((26,210,3.4),(52,200,3.4),(80,215,3.4),(27,130,3.2),(56,135,3.2),(30,82,3.0),(58,88,3.0),(31,52,2.8),(31,34,2.7),(38,26,2.5)):
+        put(cv,sh,X,Z,k,haze=min(.55,Z/330+.02),shadow=0)
 # ---------------- qo'shinlar
+def katta(key,fn,sc=.6,rim=-1):return sprite(key,lambda c:(c.scale(sc,sc),fn(c)),w=2600,h=2600,ax=1300,ay=2250,rim=rim),1/sc
 def lashkarlar(cv):
     g=np.random.default_rng(12);obj=[]
-    # Borono: tartibli saflar, har o'lka o'z rangi va bayrog'i bilan
-    for bi,(X0,Z0,cl,kind) in enumerate(((-9.5,11,0,0),(-16,13,1,1),(-9,19,2,1),(-18,23,3,0),(-8,30,4,0),(-19,37,5,1),(-9,46,1,0),(-22,56,0,1),(-10,66,2,0),(-30,30,4,1),(-27,15,5,0))):
-        for r in range(3):
-            for c in range(5):
-                X,Z=X0+c*1.15+g.uniform(-.08,.08),Z0+r*1.9
-                sp=bor(c%3,'tur' if kind else 'sanch',SPEAR,6 if kind else 80,cl,sh='dumaloq' if kind else 'baland') if True else None
-                obj.append((Z,sp,X,1.0))
-        bn=sprite(f'bn{cl}',lambda cv_:banner(cv_,0,0,1.9,QC[cl]),rim=1);obj.append((Z0+5.8,bn,X0+2.3,1.0))
-    # Jirkanchlar: tartibsiz to'da, qirg'oqdan bostirib kelyapti
-    J_=[('jir','chop',AXE,20),('jir3','yugur',CLEAVER,40),('jir2','sanch',SPEAR,74),('jir','yur',CLUB,24),('jir3','chop',CLUB,30),('jir2','yugur',CLEAVER,30)]
-    for i in range(360):
-        Z=1/g.uniform(1/78,1/10.5);X=g.uniform(3.2+Z*.04,8.6+Z*.13)
-        if 7.0<X<14.5 and 17<Z<30:continue          # Zug'um atrofi ochiq
-        w,po,wp,a=J_[int(g.integers(len(J_)))];obj.append((Z,jirk(w,po,wp,a),X,float(g.uniform(.82,1.15))))
-    # otliqlar oldingi safda hujumda
-    for X,Z,cl,col,ph in((-4.6,15,0,'#8a5230',0),(-4.0,21,1,'#c8a070',1),(-5.0,28,2,'#4a3024',0)):
-        sp=sprite(f'ot{cl}',lambda c:(c.scale(1.2,1.2),horse(c,0,0,.95,col,ph,lambda q:ch(q,-10,-175,.86,'askar1',dict(al=(-50,60),ar=(170,-30),lean=8),SPEAR,74,cloth=QC[cl],shw_=False),QC[cl])),rim=1);obj.append((Z,sp,X,1.0))
-    obj.append((22.5,sprite('zug',lambda c:ch(c,0,0,1.2,'jzug',dict(al=(-190,-30),ar=(150,-190),lean=6,foot=(-40,0,46,0),mouth='A'),HAMMER,-18,-1,shw_=False),rim=-1),10.6,2.9))
-    obj.append((11.6,jirk('jbosh','yur',HAMMER,26),7.6,1.05))
-    for Z,sp,X,k in sorted(obj,key=lambda o:-o[0]):
-        put(cv,sp,X,Z,k,haze=(0.03 if sp is _S.get('zug') else None),shadow=.4)
-# ---------------- o'qlar va uchar jirkanchlar
+    def add(sp,X,Z,k=1.,y=0.,sh=.4):obj.append((Z,sp,X,k,y,sh))
+    def big(key,fn,X,Z,k=1.,y=0.,sh=.45,sc=.6,rim=-1):sp,m=katta(key,fn,sc,rim);add(sp,X,Z,k*m,y,sh)
+    def qism(X0,Z0,cl,turi,qator=3,ustun=4):   # bir o'lka bo'linmasi: bayroq, sardor, saf
+        for r in range(qator):
+            for c in range(ustun):
+                i=int(g.integers(3));X,Z=X0+c*1.25+g.uniform(-.1,.1),Z0+r*2.1+g.uniform(-.2,.2)
+                if turi=='nayza':sp=bor(i,['sanch','tur'][r%2],PIKE if r==0 else SPEAR,[80,8,70][int(g.integers(3))],cl,sh='baland')
+                elif turi=='qilich':sp=bor(i,['chop','yur','yugur'][int(g.integers(3))],[SABER,AXE,CLEAVER][int(g.integers(3))],[26,-10,44][int(g.integers(3))],cl,sh='dumaloq')
+                else:sp=sprite(f'kam{cl}{c%2}',lambda cv_:(cv_.scale(1.2,1.2),Q.kamonchi(cv_,0,0,.96,-40+8*(c%2))),rim=1)
+                if any((X-a)**2+((Z-b)*.45)**2<c*c for a,b,c in CHAP):continue
+                add(sp,X,Z)
+        add(sprite(f'bn{cl}',lambda c:banner(c,0,0,1.9,QC[cl]),rim=1),X0+ustun*.5,Z0+qator*1.8+.3)
+    CHAP=[(-6.4,14.5,2.1),(-11.5,13.8,2.2),(-13,24,2.6),(-17,55,3.0),(-18.5,17,1.8),(-22,33,3.0),(-9.6,11,1.8)]
+    # ---- Borono: chapda, har o'lka o'z qurolida
+    for X0,Z0,cl,t in((-7.6,12.6,0,'nayza'),(-8.8,19.5,2,'kamon'),(-7.6,27,4,'nayza'),(-16,31,5,'kamon'),(-24,34,0,'nayza'),(-8.6,38,1,'qilich'),(-18,45,2,'nayza'),(-10,52,4,'kamon'),(-24,62,5,'nayza'),(-9,64,0,'qilich')):
+        qism(X0,Z0,cl,t)
+    for X,Z,k in((-6.4,14.5,1.12),(-13,24,1.15),(-17,55,1.15)):big('fil',Q.fil,X,Z,k,rim=1)
+    for X,Z in((-11.5,13.8),(-22,33),(-31,46)):big('manj',Q.manjaniq,X,Z,.92,rim=1)
+    for X,Z in((-18.5,17),(-29,38),(-13,66)):big('minora',Q.minora,X,Z,1.08,rim=1,sc=.55)
+    big('nog',Q.nogora,-9.2,10.9,.95,rim=1,sc=1.);big('karn',Q.karnay,-10.9,10.0,.98,rim=1,sc=1.)
+    for X,Z,cl,col,ph in((-3.2,15.5,0,'#8a5230',0),(-2.9,19.5,1,'#c8a070',1),(-3.5,23.5,2,'#4a3024',0),(-3.0,28,4,'#e8dcc8',1),(-3.6,34,5,'#6a3c24',0),(-3.1,41,3,'#4a3024',1)):
+        add(sprite(f'ot{cl}',lambda c:(c.scale(1.2,1.2),horse(c,0,0,.95,col,ph,lambda q:ch(q,-10,-175,.86,'askar1',dict(al=(-50,60),ar=(170,-30),lean=8),SPEAR,74,cloth=QC[cl],shw_=False),QC[cl])),rim=1),X,Z)
+    # ---- Jirkanchlar: o'ngda, katta maxluqlar va ularning malaylari
+    J_=[('jir','chop',AXE,20),('jir3','yugur',CLEAVER,40),('jir2','sanch',SPEAR,74),('jir','yur',CLUB,24),('jir3','chop',CLUB,30),('jir2','yugur',CLEAVER,30),('jir','yugur',SPEAR,60),('jir3','yur',HAMMER,20)]
+    BOSH=[(14.5,26,4.2),(28,50,5.0),(6.8,20,2.2),(9.2,11.6,2.4),(12.5,16,2.6),(12,37,2.8),(5.3,12.6,1.5),(6.2,16,1.5),(21,30,3.0)]
+    n=0
+    while n<230:
+        Z=1/g.uniform(1/80,1/11.5);X=g.uniform(2.9+Z*.035,6.5+Z*.2)
+        if any((X-a)**2+((Z-b)*.55)**2<c*c for a,b,c in BOSH):continue
+        w,po,wp,a=J_[int(g.integers(len(J_)))];add(jirk(w,po,wp,a),X,Z,float(g.uniform(.8,1.16)));n+=1
+    big('vel',M.velikan,14.8,25.5,1.55,sc=.55);big('vel',M.velikan,29,50,1.5,sc=.55);big('vel',M.velikan,19,88,1.6,sc=.55)
+    big('zug',lambda c:ch(c,0,0,1.2,'jzug',dict(al=(-190,-30),ar=(150,-190),lean=6,foot=(-40,0,46,0),mouth='A'),HAMMER,-18,-1,shw_=False),6.8,20,2.25,sc=1.)
+    big('orgR',lambda c:M.orgimchak(c,chavandoz=True),9.6,11.4,1.42,sc=.8)
+    big('org2',lambda c:M.orgimchak(c,'#3f4a6a','#e0a030'),12.6,16,1.6,sc=.8)
+    big('org3',lambda c:M.orgimchak(c,'#6a3448','#f0d060',chavandoz=True),11.5,37,2.1,sc=.8)
+    big('org2',lambda c:None,24,66,2.0,sc=.8)
+    big('it0',lambda c:M.it(c),5.2,12.4,1.22,sc=.9);big('it1',lambda c:M.it(c,'#5a5468',1),7.1,9.4,1.05,sc=.9);big('it1',lambda c:None,5.9,16,1.25,sc=.9);big('it0',lambda c:None,5.0,24,1.05,sc=.9)
+    big('itboqar',lambda c:ch(c,0,0,1.2,'jbosh',dict(al=(-190,-40),ar=(150,-190),lean=-8,mouth='A'),CLUB,-20,-1,shw_=False),7.0,13.4,1.15,sc=1.)
+    for Z,sp,X,k,y,sh in sorted(obj,key=lambda o:-o[0]):
+        put(cv,sp,X,Z,k,y=y,shadow=sh)
+# ---------------- o'qlar, manjaniq toshlari va uchar jirkanchlar
 def oqlar(cv):
     g=np.random.default_rng(21);oq_=sprite('oq',lambda c:(c.scale(2,2),c.translate(-170,0),Y.oq(c)),ax=1200,ay=1000)
-    for i in range(34):
-        u=g.uniform(.12,.9);Z=g.uniform(14,34);X0,X1=-13+g.uniform(-3,3),8+g.uniform(-3,3);peak=g.uniform(4.2,6.2)
-        def at(t):return np.array(pr(X0+(X1-X0)*t,Z,1.5+4*peak*t*(1-t)))
-        a,b=at(u),at(u+.015);ang=math.degrees(math.atan2(*(b-a)[::-1]));s=F/Z/390*1.1
-        cv.drawPath(poly([tuple(at(u-.05)),tuple(a)],False),strokep(max(1.2,6*s),'#fff0d0',.35))
-        cv.save();cv.translate(*a);cv.rotate(ang);cv.scale(s,s);cv.drawImage(oq_[0],-oq_[1],-oq_[2],SA);cv.restore()
+    for i in range(46):
+        u=g.uniform(.2,.88);Z=g.uniform(18,44);X0,X1=-9+g.uniform(-3,3),9+g.uniform(-3,4);peak=g.uniform(3.6,6.4)
+        def at(t):return np.array(pr(X0+(X1-X0)*t,Z,1.6+4*peak*t*(1-t)))
+        a,b=at(u),at(u+.015);ang=math.degrees(math.atan2(*(b-a)[::-1]));s=F/Z/390*1.05
+        cv.drawPath(poly([tuple(at(u-.06)),tuple(a)],False),strokep(max(1.2,6*s),'#fff0d0',.35))
+        draw_(cv,oq_,a[0],a[1],s,rot=ang)
+    for P,r in(([(CX-540,520),(CX-250,230),(CX+80,300),(CX+260,420)],26),([(CX-900,600),(CX-600,300),(CX-380,330)],19),([(CX-80,560),(CX+260,350),(CX+560,520)],16)):   # yonayotgan toshlar
+        x,y=P[-1];p0,p1,p2=np.array(P[-3 if len(P)>2 else 0],float),np.array(P[-2],float),np.array(P[-1],float)
+        for i in range(22):
+            t=i/22;q=(1-t)**2*p0+2*t*(1-t)*p1+t*t*p2
+            cv.drawPath(blob(ell(q[0]+g.uniform(-7,7),q[1]+g.uniform(-7,7),r*(.2+.55*t),r*(.18+.5*t))),fillp('#ffb060' if t>.72 else '#6a4a68',.12+.45*t,3+6*(1-t)))
+        cv.drawPath(blob(ell(x,y,r*2,r*2)),fillp('#ff8a20',.5,r));cv.drawPath(poly([(x-r*.9,y-r*.2),(x-r*3,y+r*.5),(x-r*.6,y+r*.9)]),fillp('#ff9a2a',.9,2))
+        cv.drawPath(blob([(x-r,y),(x-r*.5,y-r*.9),(x+r*.6,y-r*.7),(x+r,y+r*.2),(x+r*.3,y+r*.9),(x-r*.6,y+r*.7)],.4),fillp('#8a5a50'));cv.drawPath(blob(ell(x+r*.3,y-r*.25,r*.45,r*.4)),fillp('#ffd050'))
 def uchar(cv):
-    for i,(x,y,s,ph,c) in enumerate(((CX+880,250,.36,0,'#8a4a5e'),(CX+640,400,.22,1,'#7a5a8e'),(CX+430,500,.14,0,'#8a4a5e'),(CX+1180,200,.22,1,'#7a5a8e'),(CX+1050,450,.14,1,'#7a5a8e'))):
-        cv.save();cv.translate(x,y);cv.scale(s,s);flier(cv,ph,c);cv.restore()
+    def q(key,x,y,sc,fn,haze=0.,rim=-1):
+        sp=sprite(key,lambda c:(c.scale(.7,.7),fn(c)),w=1800,h=1600,ax=900,ay=700,rim=rim);draw_(cv,sp,x,y,sc/.7,haze,HZB)
+    q('k1',CX+1130,330,.33,lambda c:M.korshapalak(c,.85));q('k2',CX+700,250,.17,lambda c:M.korshapalak(c,.25,'#6a4a7a'),.2);q('k3',CX+1420,560,.19,lambda c:M.korshapalak(c,.6,'#7a3a4a'),.1)
+    q('a1',CX+470,470,.16,lambda c:M.ajdar(c,.7),.15);q('a2',CX+1470,160,.12,lambda c:M.ajdar(c,.1,'#6a5a86'),.1)
+    q('p1',CX+330,530,.14,M.pufak);q('p2',CX+1190,520,.12,lambda c:M.pufak(c,'#8a6ab0'),.15)
+    for i,(x,y,s) in enumerate(((CX+300,370,.045),(CX+380,320,.032),(CX+940,520,.055),(CX+1540,380,.06),(CX+880,120,.04))):
+        q('kk',x,y,s,lambda c:M.korshapalak(c,.7,'#3a1a40',False),.1)
+    g=np.random.default_rng(8)                                  # jannat tomonda oq kaptarlar
+    for i in range(16):
+        x,y=CX-g.uniform(150,620),g.uniform(130,470);s=g.uniform(7,17)
+        cv.drawPath(blob([(x-s*2,y-s*.7),(x-s*.4,y-s*.1),(x,y+s*.2),(x+s*.5,y-s*.2),(x+s*2,y-s),(x+s*.6,y+s*.35),(x,y+s*.6),(x-s*.6,y+s*.35)],.5),fillp('#ffffff'))
 # ---------------- oldingi plan: sarkarda va uning safi (o'yindagi tartib)
 def oldi(cv):
     kid=sprite('kid',lambda c:ch(c,0,0,1.2,'nberuvchi',dict(al=(-60,90),ar=(200,-60),lean=8,foot=(-20,0,24,0)),JV(-70),0,1,k=1.,shw_=False),rim=1)
     kid2=sprite('kid2',lambda c:ch(c,0,0,1.2,'nberuvchi2','tur',JV(-80),0,1,k=1.,shw_=False),rim=1)
     sark=sprite('sark',lambda c:ch(c,0,0,1.2,'sarkarda',dict(al=(-128,-196),ar=(214,-60),lean=-6,foot=(-60,0,56,0),hl='grip',hR='open',mouth='A',pl=rotp(JV(-17,1.55,200),0,False,1.)),wind=90,shw_=False),rim=1)
     hm=sprite('him',lambda c:ch(c,0,0,1.2,'himoyachi',dict(al=(-90,100),ar=(170,60),lean=3),PIKE,77,1,sh='baland',k=.8,shw_=False),rim=1)
-    put(cv,kid,-5.0,9.0,1.0,haze=0);put(cv,kid2,-4.55,7.5,.95,haze=0)
-    put(cv,hm,-1.85,8.9,1.02,haze=0);put(cv,sark,-3.1,7.3,1.14,haze=0);put(cv,hm,-1.3,7.15,1.02,haze=0)
-    for X,Z,w,po,wp,a,k in((5.4,10.0,'jir2','sanch',SPEAR,76,1.0),(3.1,9.2,'jir3','yugur',CLEAVER,40,.98),(4.6,7.6,'jir','chop',AXE,20,1.08),(2.4,7.5,'jir','yugur',CLUB,28,.9)):
+    put(cv,kid,-4.7,10.4,1.0,haze=0);put(cv,kid2,-4.25,8.9,.95,haze=0)
+    put(cv,hm,-1.6,10.3,1.02,haze=0);put(cv,sark,-2.85,8.7,1.16,haze=0);put(cv,hm,-1.05,8.5,1.02,haze=0)
+    for X,Z,w,po,wp,a,k in((4.2,10.2,'jir2','sanch',SPEAR,76,1.0),(2.5,10.8,'jir3','yugur',CLEAVER,40,.98),(4.9,8.9,'jir','chop',AXE,20,1.04),(3.1,8.8,'jir','yugur',CLUB,28,.92),(1.9,9.6,'jir3','chop',CLUB,30,.86)):
         put(cv,jirk(w,po,wp,a),X,Z,k,haze=0)
 def chang_(cv):
     g=np.random.default_rng(9)
-    for i in range(130):
-        Z=1/g.uniform(1/60,1/9);X=g.uniform(2,9+Z*.2) if i%3 else g.uniform(-14,-4);x,y=pr(X,Z,g.uniform(0,.5));r=F*g.uniform(.4,1.0)/Z
-        cv.drawPath(blob(ell(x,y,r,r*.55)),fillp('#ffd0a0',.17,r*.35))
-    for i in range(150):
-        x,y,r=g.uniform(0,FW),g.uniform(150,FH),g.uniform(2,6);cv.drawPath(blob(ell(x,y,r*3,r*3)),fillp('#ffb040',.28,r*1.6));cv.drawPath(blob(ell(x,y,r,r*1.3)),fillp('#fff2b0',g.uniform(.5,1)))
+    for i in range(90):
+        Z=1/g.uniform(1/60,1/11);X=g.uniform(2,9+Z*.2) if i%3 else g.uniform(-12,-3);x,y=pr(X,Z,g.uniform(0,.5));r=F*g.uniform(.4,1.0)/Z
+        cv.drawPath(blob(ell(x,y,r,r*.55)),fillp('#e8f4c8' if X<0 else '#ff9a5a',.11,r*.4))
+    for i in range(260):                                          # o'ngda cho'g', chapda nur zarrasi va gulbarg
+        L_=i%3==0
+        x=g.uniform(0,CX) if L_ else g.uniform(CX,FW);y=g.uniform(120,FH-100);r=g.uniform(2,5.5)
+        cv.drawCircle(x,y,r*3,fillp('#fff0a0' if L_ else '#ff5a10',.25,r*1.6))
+        cv.drawPath(blob(ell(x,y,r*(1.5 if i%2 else 1),r*.8)),fillp(('#ffd0e0' if i%2 else '#fffbe0') if L_ else '#ffd860',g.uniform(.6,1)))
 def tekis():
-    sf=skia.Surface(FW,FH);cv=sf.getCanvas()
-    osmon(cv);yer(cv);shahar(cv);kemalar(cv);lashkarlar(cv);chang_(cv);oqlar(cv);uchar(cv);oldi(cv)
-    fill(cv,RG((CX,YH+40),700,[(255,214,140,60),(255,190,120,0)]),skia.BlendMode.kScreen)
-    return sf.toarray(colorType=skia.kRGBA_8888_ColorType)
-def linza(a,k=.30):      # 0.5x: baliqko'z egilishi va chetlarda xiyol soya
-    u,v=np.meshgrid((np.arange(W)-W/2+.5)/(W/2),(np.arange(H)-H/2+.5)/(W/2));r2=u*u+v*v;m=1+k*(r2-.3)
-    b=cv2.remap(a,(FW/2+u*m*W/2).astype(np.float32),(FH/2+v*m*W/2-95*(u*u-.25)).astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT).astype(np.float32)
-    d=np.clip((r2-.45)/.75,0,1)[...,None];b[...,:3]=b[...,:3]*(1-d*.55)+np.array([30,8,44])*d*.55;b[...,3]=255
-    return np.clip(b,0,255).astype(np.uint8)
+    a=fon(FW,FH,SS,CX,YH,F,CH);sf=skia.Surface(a,colorType=skia.kRGBA_8888_ColorType);cv=sf.getCanvas();cv.scale(SS,SS)
+    jannat(cv);dozax(cv);kemalar(cv);shahar(cv);yer_narsa(cv);lashkarlar(cv);chang_(cv);oqlar(cv);uchar(cv);oldi(cv)
+    sf.flushAndSubmit();del cv,sf
+    return a
+def linza(a,k=.30):      # 0.5x: baliqko'z egilishi, nur taralishi va chetlarda soya
+    Wo,Ho=int(W*SS),int(H*SS)
+    u,v=np.meshgrid((np.arange(Wo,dtype=np.float32)-Wo/2+.5)/(Wo/2),(np.arange(Ho,dtype=np.float32)-Ho/2+.5)/(Wo/2));r2=u*u+v*v;m=1+k*(r2-.3)
+    b=cv2.remap(a,((FW/2+u*m*W/2)*SS).astype(np.float32),((FH/2+v*m*W/2-95*(u*u-.25))*SS).astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REFLECT)[...,:3].astype(np.float32)
+    sm_=cv2.resize(b,(Wo//6,Ho//6),interpolation=cv2.INTER_AREA);br=sm_*np.clip((sm_.max(-1,keepdims=True)-205)/50,0,1)
+    gl=cv2.resize(cv2.GaussianBlur(br,(0,0),7),(Wo,Ho))*.55;b=255-(255-b)*(255-np.clip(gl,0,255))/255
+    bl=cv2.GaussianBlur(b,(0,0),1.6);b=b+(b-bl)*.45                              # o'tkirlik
+    lum=b.mean(-1,keepdims=True);b=lum+(b-lum)*1.09;b=(b-128)*1.05+128
+    d=np.clip((r2-.55)/.75,0,1)[...,None];b=b*(1-d*.5)+np.array([16,8,30],np.float32)*d*.5
+    out=np.full((Ho,Wo,4),255,np.uint8);out[...,:3]=np.clip(b,0,255);return out
 def img(a):return skia.Image.fromarray(np.ascontiguousarray(a),colorType=skia.kRGBA_8888_ColorType)
 def yozuv(a,foiz=.64):   # ko'rinish: nom va yuklanish chizig'i
-    sf=skia.Surface(W,H);cv=sf.getCanvas();cv.drawImage(img(a),0,0)
+    sf=skia.Surface(int(W*SS),int(H*SS));cv=sf.getCanvas();cv.drawImage(img(a),0,0);cv.scale(SS,SS)
     tf=skia.Typeface.MakeFromFile('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf')
     def mat(t,x,y,sz,col,sp=0,st=0):
         f=skia.Font(tf,sz);f.setEdging(skia.Font.Edging.kAntiAlias);ws=[f.measureText(c) for c in t];X=x-(sum(ws)+sp*(len(t)-1))/2
