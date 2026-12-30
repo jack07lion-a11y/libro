@@ -37,3 +37,9 @@ python3 export_lib.py ../out s28               # tayyor .blend fayllar (docs/KUT
 - `apps/robot_puppet/`: **Sayyoh robot** (`films/robot`, `claude/friendly-gauss-eb1f7m` tarmog'ida) kamera bilan jonli boshqariladi: yuz, qo'l, barmoq, oyoq (MediaPipe + three.js). `export_web.py` modelni `sayyoh.glb` qiladi, `python3 build.py` bitta `robot.html` yig'adi. "Robotimiz" deyilsa shu; yangi robot yasama.
 - **Videolar ro'yxati (egasining doimiy talabi):** har yangi videodan keyin Google Drive "Z Projects" papkasidagi jadvalga (ID `1hQBO8Ql58Gl9bAXw-XA6KdUH-N8gfm_Ef7ZdzEgK5QI`) qator qo'sh: №, sana, video nomi, kanal (Z Projects), davomiyligi (soniya), ElevenLabs krediti, holati, havola.
 - Tushuntiruvchi video saboqlari: boshida portlash/sinov qisqa (~2 s); qismlar avval tashqaridan, keyin ichkaridan, birma-bir ("bu shu ishni qiladi"); sahna ko'p; oxirida boshqacha va ovozi baland sinov. Dvigatel: `films/v3/kit/src/core.py` (+`fx.py`, `align.py` bepul so'z vaqtlari, `mksubs.sh`, `check.py`, `deliver.sh`). Namunalar: `films/v3/kit/films/{bomba2,samolyot,kema,mashina}`.
+
+## "Ilm video" (bu narsa qanday ishlaydi)
+- Yo'riqnoma Google Drive hujjatida: "Ilm video" (ID `1SB7O8WW4RapGx1clYAQYrzcj21AqDAEJEZDgp88Z9Xs`), 2-versiya. Har ish oldidan o'shani o'qi.
+- Skill yangilansa: eski nusxa "skills/Ko'hna skillar (arxiv, ISHLATILMAYDI)" papkasiga (ID `1W29IL_HHvnL7g0JG-7Vww4ninazcXywR`), yangisi o'sha hujjatning o'ziga. Faqat yangisi ishlatiladi.
+- Majburiy: boy, blur qilingan tirik fon; har bir obyekt aniq chizilgan; asbob qismni to'smaydi; har qismning tabiiy tovushi; oxirida interaktiv savol.
+- Namuna: `films/v3/kit/films/kompyuter/` (`bg.py` fon, `art.py` qismlar, `storib.py`).

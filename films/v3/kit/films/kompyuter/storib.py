@@ -1,214 +1,195 @@
-"""«Компютер чӣ тавр кор мекунад?» — storibord: 24 kadr. python3 storib.py -> out/storib_1.jpg, storib_2.jpg"""
-import sys, os, math; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE+'/../../src')
+"""«Компютер чӣ тавр кор мекунад?» — storibord v2. python3 storib.py [kadr raqamlari] -> out/"""
+import sys, os, math, random; HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE+'/../../src'); sys.path.insert(0, HERE)
 from core import *
-import numpy as np, cv2
+import reel2d; reel2d.IAY = 46; reel2d.IAK = .55
+import numpy as np, cv2, skia
+import art as A
+from bg import Room
 
-CASE = dict(d='#07090d', s='#141a24', b='#252f3f', l='#3d4b62', h='#9db4d8'); PCB = dict(d='#04160f', s='#0a3424', b='#126041', l='#1f8b5c', h='#9ff0c4')
-AL = dict(d='#2a3038', s='#6b7683', b='#aab4c0', l='#dce3ea', h='#ffffff'); GOLD = dict(d='#3a2804', s='#7d5a0c', b='#c9971a', l='#f0c544', h='#fff3b8')
-BK = dict(d='#030406', s='#0c0f14', b='#1a1f28', l='#2e3644', h='#7c8aa0'); RD = dict(d='#3a0505', s='#7d0f0c', b='#c4241c', l='#ee4b3c', h='#ffc4b8')
-BL = dict(d='#071730', s='#12315a', b='#1f5594', l='#3f86cc', h='#bfe0ff')
-
-def room(cv, lamp='#cfe6ff'): studio(cv, 1.0, ('#0b111c', '#1c2a40', '#3b4a63'), ('#5a4a3c', '#2e251e', '#100d0b'), lamp)
-def fan(cv, x, y, r, a=0., C=BK):
-    box(cv, x-r-14, y-r-14, x+r+14, y+r+14, C, .1, 26); cv.drawCircle(x, y, r, pt('#05070b'))
-    for i in range(7):
-        an = a+i*.8976
-        q = [(x+r*f*math.cos(an+g), y+r*f*math.sin(an+g)) for f, g in ((.22, 0), (.6, -.1), (.94, .18), (.92, .62), (.55, .66), (.24, .5))]
-        plate(cv, cat(q, True, 5), AL, -.15, ol=3, rough=0, wear=0)
-    disk(cv, x, y, r*.24, BK, .3); halo(cv, x, y, r*.5, '#5fd8ff', .55)
-def chip(cv, x, y, s, glow_=0., name='CPU'):
-    box(cv, x-s, y-s, x+s, y+s, PCB, .1, s*.08)
-    for i in range(15):
-        u = -s*.86+i*s*.123
-        for yy in (-s*.93, s*.87): cv.drawRect(skia.Rect.MakeXYWH(x+u, y+yy, s*.05, s*.06), pt('#f0c544'))
-    box(cv, x-s*.68, y-s*.68, x+s*.68, y+s*.68, AL, .25, s*.1)
-    if glow_: halo(cv, x, y, s*1.6, '#5fd8ff', glow_)
-    if name: text(cv, name, x, y+s*.14, s*.36, '#2a3038', 900)
-def board_mb(cv, parts=True):
-    box(cv, 150, 420, 930, 1300, PCB, .1, 30)
-    g = np.random.default_rng(4)
-    for i in range(46):
-        x, y = g.uniform(190, 890), g.uniform(460, 1260); dx = g.uniform(-170, 170)
-        ink(cv, [(x, y), (min(900, max(180, x+dx*.5)), y), (min(900, max(180, x+dx)), min(1270, y+60))], 4, '#3fbf83', .55, v=0)
-    for x, y in ((190, 460), (890, 460), (190, 1260), (890, 1260)): disk(cv, x, y, 22, AL, .2)
-    if parts:
-        box(cv, 330, 540, 640, 850, AL, .1, 16); box(cv, 370, 580, 600, 810, BK, .1, 10)
-        for i in range(4): box(cv, 700+i*46, 500, 726+i*46, 950, BK, .15*(i % 2), 6)
-        for y in (990, 1110): box(cv, 250, y, 760, y+46, BK, .2, 8)
-        for i in range(9): disk(cv, 230, 560+i*44, 15, AL, .3)
-        box(cv, 700, 1180, 840, 1260, BK, .2, 10)
-def psu(cv, x, y, s=1.):
-    cv.save(); cv.translate(x, y); cv.scale(s, s)
-    for i, c in enumerate(('#ffd23f', '#e8483a', '#20242c', '#ff9a2e', '#ffd23f', '#20242c')):
-        ink(cv, cat([(200, -90+i*34), (330, -60+i*44), (380, 80+i*50), (330, 250+i*36)], False, 12), 18, c, v=0)
-    box(cv, -270, -170, 220, 170, BK, .2, 26); fan(cv, -80, 0, 118); text(cv, '500W', 130, 110, 44, '#ffd23f', 900); cv.restore()
-def ram(cv, x, y, s=1., a=0.):
-    cv.save(); cv.translate(x, y); cv.rotate(a); cv.scale(s, s); box(cv, -330, -70, 330, 60, PCB, .2, 12)
-    for i in range(8): box(cv, -305+i*78, -45, -245+i*78, 25, BK, .1, 6)
-    for i in range(52):
-        if not 24 < i < 28: cv.drawRect(skia.Rect.MakeXYWH(-318+i*12.2, 62, 7, 34), pt('#f0c544'))
-    cv.restore()
-def ssd(cv, x, y, s=1.):
-    cv.save(); cv.translate(x, y); cv.scale(s, s); box(cv, -220, -310, 220, 310, AL, .15, 34); box(cv, -180, -260, 180, 90, BK, .1, 20)
-    text(cv, 'SSD', 0, -60, 120, '#ffffff', 900); text(cv, '1 ТБ', 0, 40, 58, '#5fd8ff', 900)
-    for i in range(14): cv.drawRect(skia.Rect.MakeXYWH(-160+i*23, 312, 13, 36), pt('#f0c544'))
-    cv.restore()
-def gpu(cv, x, y, s=1.):
-    cv.save(); cv.translate(x, y); cv.scale(s, s); box(cv, -440, -175, -405, 215, AL, .2, 8); box(cv, -410, -160, 420, 150, BK, .2, 40)
-    for dx in (-190, 200): fan(cv, dx, -5, 126, dx)
-    box(cv, -300, 150, 120, 178, PCB, .2, 4)
-    for i in range(30): cv.drawRect(skia.Rect.MakeXYWH(-285+i*13, 176, 8, 30), pt('#f0c544'))
-    ink(cv, [(-390, -145), (400, -145)], 8, '#5fd8ff', .9, v=0); cv.restore()
-def tower(cv, x=540, y=830, s=1., open_=False, glow_=1.):
-    cv.save(); cv.translate(x, y); cv.scale(s, s)
-    cv.drawOval(skia.Rect.MakeLTRB(-340, 450, 340, 540), pt('#000000', .5, 0, 24))
-    box(cv, -290, -470, 290, 480, CASE, .1, 36)
-    if not open_:
-        box(cv, -250, -430, 250, 440, BK, .25, 24); ink(cv, [(-220, -400), (-60, -400), (-220, 120)], 4, '#3d4b62', .8, v=0)
-        for k, dy in enumerate((-230, 30, 290)): fan(cv, 40, dy, 105, k)
-        disk(cv, -185, 380, 30, AL, .3); halo(cv, -185, 380, 90, '#5fd8ff', glow_)
-    else:
-        cv.drawRect(skia.Rect.MakeLTRB(-260, -440, 260, 450), pt('#0b0f16'))
-        cv.save(); cv.translate(-222, -420); cv.scale(.55, .55); cv.translate(-150, -420); board_mb(cv); fan(cv, 485, 695, 125); cv.restore()
-        psu(cv, -60, 340, .48); cv.save(); cv.translate(-20, 130); gpu(cv, 0, 0, .5); cv.restore(); ssd(cv, 180, 340, .22)
-    cv.restore()
-def monitor(cv, x, y, s=1., ch='', on=True):
-    cv.save(); cv.translate(x, y); cv.scale(s, s); box(cv, -60, 230, 60, 330, BK, .2, 10); box(cv, -190, 320, 190, 355, AL, .2, 14)
-    box(cv, -420, -280, 420, 250, BK, .2, 26); cv.drawRect(skia.Rect.MakeLTRB(-390, -250, 390, 215), pt('#0d3a78' if on else '#05070b'))
-    if on: halo(cv, 0, -20, 420, '#4fc3ff', .45)
-    if ch: text(cv, ch, 0, 90, 300, '#ffffff', 900, out='#10131c', ow=18)
-    cv.restore()
-def keyb(cv, x, y, s=1., down=None):
-    cv.save(); cv.translate(x, y); cv.scale(s, s); box(cv, -430, -150, 430, 160, CASE, .2, 30)
-    for r, row in enumerate(('QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM')):
-        for i, c in enumerate(row):
-            kx = -385+i*78+r*30; ky = -120+r*86; hit = c == down
-            box(cv, kx, ky+(10 if hit else 0), kx+68, ky+70+(10 if hit else 0), GOLD if hit else BK, .2, 10); text(cv, c, kx+34, ky+50+(10 if hit else 0), 36, '#10131c' if hit else '#e8f0ff', 900)
-    cv.restore()
-def finger(cv, x, y, s=1.):
-    arm(cv, SOLDIER, (x, y), 100, (x+60, y+300), (x+200, y+700), 'grip', 1.25*s)
-def bits(cv, s, y, size=74, c='#8dff70', on=None):
+ROOM = Room()
+def bg(c, t, dim=0., tint='#060a14'):
+    ROOM.draw(c, t)
+    if dim: c.drawColor(col(tint, dim))
+def zoom(c, z=1., x=540, y=900, r=0.): c.translate(540, 900); c.rotate(r); c.scale(z, z); c.translate(-x, -y)
+def head(c, s, y=390, size=84, col_='#ffd23f'):
+    f = reel2d.font(900, size); w = f.measureText(s)
+    if w > 1000: size = size*1000/w
+    text(c, s, 540, y, size, col_, 900, out='#0a0e18', ow=size*.22)
+def sub(c, s, y=470, size=52, col_='#ffffff'): head(c, s, y, size, col_)
+def tag(c, s, x, y, tx, ty, size=58):
+    A.line(c, [(x, y+18), (tx, ty)], '#0a0e18', 9); A.line(c, [(x, y+18), (tx, ty)], '#ffe27a', 4); c.drawCircle(tx, ty, 13, pt('#0a0e18')); c.drawCircle(tx, ty, 8, pt('#ffe27a'))
+    f = reel2d.font(900, size); w = f.measureText(s)/2+30
+    c.drawPath(A.RR(x-w, y-size*.95, x+w, y+24, 22), pt('#0b1222', .88)); c.drawPath(A.RR(x-w, y-size*.95, x+w, y+24, 22), pt('#ffd23f', 1, 4))
+    text(c, s, x, y, size, '#fff3c4', 900)
+def sparks(c, x, y, r, col_='#bfefff', n=16):
+    A.glow(c, x, y, r*1.4, col_, .7)
+    for i in range(n): a = i*6.283/n; A.line(c, [(x+r*.5*math.cos(a), y+r*.5*math.sin(a)), (x+r*(1+.35*(i % 2))*math.cos(a), y+r*(1+.35*(i % 2))*math.sin(a))], col_, 8)
+def beam(c, pts_, col_='#ffd23f', dot=None):
+    A.line(c, pts_, col_, 26, .5, 12); A.line(c, pts_, col_, 11); A.line(c, pts_, '#ffffff', 4)
+    if dot is not None: A.glow(c, *pts_[dot], 70, '#ffffff', 1)
+def arrowh(c, x, y, ang, col_='#8dff9a', L=110):
+    c.save(); c.translate(x, y); c.rotate(ang); c.drawPath(A.P([(-L, -18), (-34, -18), (-34, -46), (26, 0), (-34, 46), (-34, 18), (-L, 18)]), pt(col_)); c.drawPath(A.P([(-L, -18), (-34, -18), (-34, -46), (26, 0), (-34, 46), (-34, 18), (-L, 18)]), pt('#0a0e18', 1, 5)); c.restore()
+def panel(c, x0, y0, x1, y1): A.shadow(c, A.RR(x0, y0, x1, y1, 30), 20, 26, .5); c.drawPath(A.RR(x0, y0, x1, y1, 30), pt('#0b1428', .86)); c.drawPath(A.RR(x0, y0, x1, y1, 30), pt('#5fd8ff', .8, 4))
+def bits(c, s, y, size=80):
     for i, ch in enumerate(s):
-        x = 540+(i-(len(s)-1)/2)*size*1.55; h = ch == '1'
-        disk(cv, x, y, size*.62, GOLD if h else BK, .2); text(cv, ch, x, y+size*.34, size, '#10131c' if h else '#c8d6ea', 900)
-def switch(cv, x, y, on):
-    box(cv, x-190, y+40, x+190, y+110, CASE, .2, 18)
-    disk(cv, x-120, y+40, 30, GOLD, .3); disk(cv, x+120, y+40, 30, GOLD, .3)
-    ink(cv, [(x-120, y+40), (x+120, y+40) if on else (x+70, y-90)], 30); ink(cv, [(x-120, y+40), (x+120, y+40) if on else (x+70, y-90)], 16, '#dce3ea', v=0)
-    disk(cv, x, y-190, 74, GOLD if on else BK, .25)
-    if on: halo(cv, x, y-190, 230, '#ffe27a', .85)
-    text(cv, '1' if on else '0', x, y+260, 190, '#8dff70' if on else '#ff8a70', 900, out='#10131c', ow=22)
-def heading(cv, s, c='#ffd23f', size=80, y=360): title(cv, s, y, 1, size, c)
-def tag(cv, s, x, y, tx, ty, size=54): label(cv, s, x, y, tx, ty, size)
-def signal(cv, pts_, c='#5fd8ff'):
-    ink(cv, pts_, 14, c, .9, v=0)
-    for p in pts_[1:-1]: halo(cv, p[0], p[1], 70, '#ffffff', .9)
+        x = 540+(i-(len(s)-1)/2)*118; h = ch == '1'
+        A.box(c, x-50, y-66, x+50, y+56, 22, ('#ffe08a', '#d79a10') if h else ('#2c333f', '#10141b'), depth=16, sh=True)
+        if h: A.glow(c, x, y, 110, '#ffd23f', .45)
+        text(c, ch, x, y+size*.33, size, '#171004' if h else '#dfe8f5', 900)
 
-# ===================== 24 kadr
-def k01(c): room(c); monitor(c, 540, 700, .9); tower(c, 830, 1050, .55); keyb(c, 400, 1300, .72); heading(c, 'КОМПЮТЕР', size=120); heading(c, 'чӣ тавр кор мекунад?', '#ffffff', 66, 480)
+# ---------- kadrlar
+def cover(c):
+    bg(c, 2.0, .18); A.case(c, 540, 1080, .93, .4); head(c, 'КОМПЮТЕР', 360, 140); sub(c, 'ДАР ДОХИЛАШ ЧӢ ҲАСТ?', 465, 62)
+def k01(c): bg(c, .4); A.monitor(c, 470, 850, .72); A.case(c, 830, 1100, .48, .2); A.keyboard(c, 450, 1370, .7); head(c, 'КОМПЮТЕР', 390, 130); sub(c, 'чӣ тавр кор мекунад?', 490, 66)
 def k02(c):
-    room(c); tower(c, 540, 860, 1.05, glow_=1); halo(c, 345, 1259, 260, '#ffffff', .8); finger(c, 350, 1275, .8)
-    for i in range(16): a = i*.3927; ink(c, [(345+90*math.cos(a), 1259+90*math.sin(a)), (345+(170+60*(i % 2))*math.cos(a), 1259+(170+60*(i % 2))*math.sin(a))], 9, '#bfefff', v=0)
-    heading(c, 'ПАХШ!', '#5fd8ff', 130)
-def k03(c): room(c); tower(c, 500, 870, .98, open_=True); arm(c, SOLDIER, (792, 560), 204, (1000, 720), (1300, 860), 'grip', 1.2); heading(c, '«КОРПУС»')
-def k04(c): room(c); psu(c, 470, 820, 1.25); tag(c, '«БЛОК ПИТАНИЯ»', 540, 450, 420, 640); heading(c, 'манбаи барқ', '#ffffff', 60, 1230)
+    bg(c, .9, .25); c.save(); zoom(c, 1.55, 700, 620); A.case(c, 540, 1000, .9, 1.7); c.restore()
+    px, py = 540+1.55*(540+372*.9-700), 900+1.55*(1000-505*.9-620)
+    sparks(c, px, py, 130); A.arm_seg(c, (1250, 1250), (900, 800), 90); A.arm_seg(c, (900, 800), (px+70, py+70), 62); A.joint(c, 900, 800, 58); A.joint(c, px+78, py+78, 40)
+    c.drawCircle(px+30, py+30, 30, pt('#14171d')); A.line(c, [(px+30, py+30), (px+70, py+70)], '#c9d2dc', 30)
+    head(c, 'ПАХШ!', 1300, 150, '#6fe0ff')
+def k03(c):
+    bg(c, 1.4, .15); A.case(c, 470, 1010, .86, .9)
+    c.save(); c.translate(905, 990); c.skew(0, -.14); A.box(c, -105, -430, 105, 430, 20, ('#4a5a70', '#1a2230'), depth=18, sh=True); A.rect(c, -80, -405, 80, 405, '#8fd8ff', .22, 10); A.line(c, [(-55, -370), (20, -130)], '#ffffff', 10, .5); c.restore()
+    A.gripper(c, 800, 1010, 800, 560, 1); A.driver(c, 214, 561, 150, .62); A.spin_arrow(c, 214, 561, 46); head(c, '«КОРПУС»', 330, 96)
+def k04(c): bg(c, 2.1, .2); A.psu(c, 500, 1000, 1.02, .5); A.gripper(c, 164, 800, 990, 735, 1); tag(c, '«БЛОК ПИТАНИЯ»', 390, 370, 420, 790); sub(c, 'манбаи барқ', 1470, 60)
 def k05(c):
-    board(c, 0); heading(c, '220 В → 12 В')
-    w = [(60+i*8, 700-140*math.sin(i*.19)) for i in range(122)]; ink(c, w, 14, '#ff6a4a', v=0); psu(c, 500, 940, .66); ink(c, [(80, 1280), (1000, 1280)], 16, '#8dff70', v=0)
-    text(c, 'аз розетка', 540, 500, 46, '#ff8a70', 900, out='#10131c', ow=10); text(c, 'паст ва ҳамвор', 540, 1360, 50, '#8dff70', 900, out='#10131c', ow=10)
-def k06(c): room(c); board_mb(c); tag(c, '«МАТЕРИНСКАЯ ПЛАТА»', 540, 300, 540, 440, 58)
+    bg(c, 2.6, .45); A.psu(c, 520, 930, .72, 1.0)
+    w = [(70+i*8, 560-120*math.sin(i*.2)) for i in range(62)]; beam(c, w+[(560, 700)], '#ff5a3a', 20)
+    beam(c, [(640, 1140), (640, 1270)]+[(640+i*8, 1270) for i in range(48)], '#6dff8a', -20)
+    head(c, '220 В → 12 В', 340, 90); text(c, 'аз розетка: баланд ва мавҷнок', 540, 750, 40, '#ffb0a0', 900, out='#0a0e18', ow=10); text(c, 'ба компютер: паст ва ҳамвор', 540, 1370, 44, '#a8ffb8', 900, out='#0a0e18', ow=10)
+def k06(c): bg(c, 3.0, .2); A.motherboard(c, 540, 1010, .9); A.gripper(c, 162, 918, 900, 560, 1); tag(c, '«МАТЕРИНСКАЯ ПЛАТА»', 540, 300, 300, 640, 56); sub(c, 'тахтаи асосӣ', 1545, 56)
 def k07(c):
-    micro(c, 2); c.save(); cam(c, 540, 860, 1.12, 0, 540, 860); board_mb(c)
-    for p in ([(485, 695), (485, 900), (790, 900), (790, 760)], [(485, 695), (270, 695), (270, 1013), (600, 1013)], [(485, 695), (640, 660), (720, 1200), (790, 1220)]): signal(c, p)
-    c.restore(); heading(c, 'РОҲҲОИ СИГНАЛ', '#5fd8ff', 66, 280)
-def k08(c): board(c, 0); chip(c, 540, 820, 300, .6); tweezers(c, 800, 640, -35, 1.0, 60); tag(c, '«ПРОЦЕССОР»', 540, 400, 470, 650); heading(c, 'МАҒЗ', '#ffffff', 80, 1260)
+    bg(c, 3.5, .35); c.save(); zoom(c, 1.3, 540, 830); A.motherboard(c, 540, 1010, .9)
+    for q, d in (([(537, 806), (537, 990), (415, 1090), (415, 1110)], 1), ([(537, 806), (690, 806), (760, 740)], 1), ([(537, 806), (400, 806), (400, 1000), (520, 1180), (750, 1280)], 2), ([(537, 806), (250, 700), (200, 760)], 1)): beam(c, q, '#38d8ff', d)
+    c.restore(); head(c, 'РОҲҲОИ СИГНАЛ', 330, 76, '#6fe0ff')
+def k08(c): bg(c, 4.0, .3); A.glow(c, 540, 950, 600, '#4fc8ff', .35); A.cpu(c, 540, 1010, 1.25, -4); A.gripper(c, 228, 852, 1010, 680, 1); tag(c, '«ПРОЦЕССОР»', 420, 370, 380, 800, 68); sub(c, 'мағзи компютер', 1470, 60)
 def k09(c):
-    micro(c, 5); g = np.random.default_rng(2)
-    for j in range(13):
-        for i in range(10):
-            x, y = 90+i*100, 470+j*76; on = g.random() < .45; box(c, x-34, y-24, x+34, y+24, GOLD if on else BL, .1, 8)
-            if on: halo(c, x, y, 66, '#ffe27a', .6)
-            ink(c, [(x+34, y), (x+66, y)], 3, '#5fd8ff', .5, v=0)
-    heading(c, '«ТРАНЗИСТОР»'); text(c, 'миллиардҳо', 540, 1540, 62, '#ffffff', 900, out='#10131c', ow=12)
-def k10(c): board(c, 0); switch(c, 290, 860, True); switch(c, 790, 860, False); heading(c, 'КАЛИДЧА', '#ffffff')
+    bg(c, 4.6, .55); A.die(c, 540, 960, 1.08, .3); head(c, 'ДАР ДОХИЛИ МАҒЗ', 330, 74); sub(c, 'миллиардҳо «транзистор»', 1490, 62, '#6fe0ff')
+def k10(c):
+    bg(c, 5.0, .55); panel(c, 60, 430, 1020, 900); panel(c, 60, 940, 1020, 1410)
+    A.transistor(c, 500, 700, 1.25, True, .1); A.transistor(c, 500, 1210, 1.25, False)
+    for y, ch, cl_ in ((560, '1', '#8dff9a'), (1070, '0', '#ff8a70')): text(c, ch, 910, y+60, 170, cl_, 900, out='#0a0e18', ow=20)
+    head(c, 'КАЛИДЧА', 340, 96); text(c, 'ҷараён ҳаст', 540, 880, 40, '#8dff9a', 900); text(c, 'ҷараён нест', 540, 1390, 40, '#ff8a70', 900)
 def k11(c):
-    micro(c, 9); g = np.random.default_rng(8)
-    for i in range(170):
-        x, y = g.uniform(0, 1080), g.uniform(300, 1500); s = g.uniform(30, 110); text(c, '01'[g.integers(2)], x, y, s, '#7ff5c0', 900, a=.15+.55*(s/110))
-    heading(c, '0 ва 1', '#8dff70', 180, 800)
-def k12(c): board(c, 0); keyb(c, 540, 1340, .8, 'A'); text(c, 'A', 540, 720, 380, '#ffffff', 900, out='#10131c', ow=24); bits(c, '01000001', 1085, 68)
-def k13(c): room(c); board_mb(c); fan(c, 485, 695, 215, .3); arm(c, SOLDIER, (715, 540), 204, (960, 690), (1280, 830), 'grip', 1.2); tag(c, '«КУЛЕР»', 540, 330, 480, 520, 70)
+    bg(c, 5.5, .6); g = random.Random(8)
+    for i in range(130):
+        x, y, s = g.uniform(0, 1080), g.uniform(420, 1600), g.uniform(26, 90); text(c, '01'[g.randrange(2)], x, y, s, '#7ff5c0', 900, a=.12+.6*s/90)
+    for x, ch, cs in ((330, '0', ('#2c333f', '#10141b')), (750, '1', ('#ffe08a', '#d79a10'))):
+        A.glow(c, x, 940, 320, '#5fd8ff', .35); A.box(c, x-170, 720, x+170, 1160, 60, cs, depth=40, sh=True); text(c, ch, x, 1050, 320, '#dfe8f5' if ch == '0' else '#171004', 900)
+    head(c, 'ФАҚАТ ДУ РАҚАМ', 360, 82, '#8dff9a')
+def k12(c):
+    bg(c, 6.0, .4); A.keyboard(c, 540, 1280, .92, 'A'); A.glow(c, 540, 640, 330, '#ffd23f', .35); text(c, 'A', 540, 770, 370, '#ffffff', 900, out='#0a0e18', ow=26)
+    arrowh(c, 540, 870, 90, '#ffd23f', 60); bits(c, '01000001', 990)
+def k13(c): bg(c, 6.4, .2); A.cooler(c, 520, 1040, .95, .6); A.gripper(c, 290, 752, 760, 752, 1); A.driver(c, 334, 1346, 125, .7); A.spin_arrow(c, 334, 1346, 48); tag(c, '«КУЛЕР»', 360, 350, 380, 800, 76); sub(c, 'хунуккунак', 1540, 56)
 def k14(c):
-    board(c, 0); chip(c, 540, 1180, 200, 0); halo(c, 540, 1100, 300, '#ff5a20', .8)
-    for i in range(12): box(c, 320+i*38, 800, 342+i*38, 990, AL, .1*(i % 3), 5)
-    fan(c, 540, 640, 200, 1.1)
+    bg(c, 7.0, .35); A.cpu(c, 540, 1360, .62, 0, .85); A.cooler(c, 540, 870, .85, 1.3)
     for k in (-1, 1):
-        for j in range(3): x = 540+k*(250+j*60); ink(c, cat([(x, 1050), (x+k*50, 880), (x+k*10, 700), (x+k*70, 520)], False, 10), 12, '#ff8a3a', .9-j*.2, v=0)
-    heading(c, 'ГАРМӢ БЕРУН', '#7fd0ff', 74, 330)
-def k15(c): room(c); ram(c, 540, 830, 1.35, -14); tweezers(c, 930, 690, -30, 1.0, 40); tag(c, '«ОПЕРАТИВНАЯ ПАМЯТЬ»', 540, 440, 420, 760, 52); heading(c, 'хотираи корӣ', '#ffffff', 60, 1230)
+        for j in range(3):
+            x = 540+k*(265+j*70); q = [(x+k*24*math.sin(i*.9+j), 1220-i*55) for i in range(12)]; beam(c, q, '#ff8a3a')
+            arrowh(c, q[-1][0], q[-1][1]-20, -90, '#ffb060', 40)
+    head(c, 'ГАРМӢ БЕРУН МЕРАВАД', 360, 66, '#6fe0ff')
+def k15(c):
+    bg(c, 7.5, .2); c.save(); c.translate(540, 1270); A.box(c, -440, -24, 440, 46, 10, ('#3a424e', '#141920'), depth=20, sh=True); A.rect(c, -410, -6, 410, 14, '#05070a')
+    for k in (-1, 1): A.box(c, k*425-24, -86, k*425+24, 30, 8, ('#eef2f7', '#8b95a3'), depth=14)
+    c.restore(); A.ram(c, 540, 920, 1.1, 0); A.gripper(c, 96, 984, 900, 796, 1); arrowh(c, 540, 1140, -90, '#8dff9a', 80)
+    tag(c, '«ОПЕРАТИВНАЯ ПАМЯТЬ»', 470, 370, 300, 830, 52); sub(c, 'хотираи корӣ', 1470, 60)
 def k16(c):
-    board(c, 0)
-    for x, on in ((300, True), (780, False)):
-        ram(c, x, 800, .62, -90)
-        if on:
-            for i, t_ in enumerate(('АКС', 'БОЗӢ', 'САЙТ')): box(c, x+70, 640+i*130, x+220, 730+i*130, BL, .2, 14); text(c, t_, x+145, 700+i*130, 40, '#ffffff', 900)
-        else:
-            g = np.random.default_rng(1)
-            for i in range(60): cv_x, cv_y = x+g.uniform(40, 260), g.uniform(560, 1100); c.drawCircle(cv_x, cv_y, g.uniform(3, 14), pt('#bfe6ff', g.uniform(.2, .7)))
-    text(c, 'барқ ҳаст', 300, 1200, 56, '#8dff70', 900, out='#10131c', ow=12); text(c, 'барқ нест', 780, 1200, 56, '#ff8a70', 900, out='#10131c', ow=12); heading(c, 'ТЕЗ, ВАЛЕ...', '#ffffff', 76)
-def k17(c): room(c); ssd(c, 500, 850, 1.15); tag(c, '«SSD»', 760, 390, 600, 560, 80); heading(c, 'анбор', '#ffffff', 66, 1350)
+    bg(c, 8.0, .45); panel(c, 40, 430, 1040, 900); panel(c, 40, 950, 1040, 1420)
+    A.ram(c, 540, 760, .95)
+    for i, (t_, cs) in enumerate((('АКС', ('#4aa0f0', '#1f5594')), ('БОЗӢ', ('#ff6a5a', '#a8201c')), ('САЙТ', ('#ffd768', '#c98a14')))):
+        A.box(c, 210+i*240, 500, 390+i*240, 595, 22, cs, depth=14, sh=True); text(c, t_, 300+i*240, 566, 46, '#ffffff', 900, out='#0a0e18', ow=8)
+    c.saveLayerAlpha(None, 90); A.ram(c, 540, 1240, .95); c.restore(); g = random.Random(1)
+    for i in range(150): x, y = g.uniform(100, 980), g.uniform(990, 1200); A.rect(c, x, y, x+g.uniform(8, 22), y+g.uniform(8, 22), g.choice(('#4aa0f0', '#ff6a5a', '#ffd768')), g.uniform(.15, .8), 3)
+    text(c, 'барқ ҳаст — ҳама дар ёд', 540, 875, 42, '#8dff9a', 900); text(c, 'барқ нест — ҳама гум шуд', 540, 1390, 42, '#ff8a70', 900); head(c, 'ТЕЗ, ВАЛЕ...', 340, 90, '#ffffff')
+def k17(c):
+    bg(c, 8.6, .2); A.ssd(c, 530, 950, 1.0, -6); A.gripper(c, 130, 900, 975, 830, 1); A.screw(c, 800, 1130, 30); A.driver(c, 800, 1130, 42, .72); A.spin_arrow(c, 800, 1130, 54)
+    tag(c, '«SSD»', 400, 390, 400, 880, 90); sub(c, 'анбор', 1420, 70)
 def k18(c):
-    board(c, 0); ssd(c, 540, 1050, .72)
-    for i, (t_, x, C) in enumerate((('АКС', 260, BL), ('БОЗӢ', 540, RD), ('ФИЛМ', 820, GOLD))):
-        box(c, x-110, 470+40*(i % 2), x+110, 650+40*(i % 2), C, .25, 24); text(c, t_, x, 585+40*(i % 2), 56, '#ffffff', 900, out='#10131c', ow=10); arrow(c, x+(540-x)*.35, 730, 90-math.degrees(math.atan((540-x)/300)), 100, 30, '#8dff70')
-    heading(c, 'БЕ БАРҚ ҲАМ МЕМОНАД', '#8dff70', 60, 330)
-def k19(c): room(c, '#b0e8ff'); gpu(c, 540, 830, 1.08); tag(c, '«ВИДЕОКАРТА»', 540, 440, 520, 660, 66)
+    bg(c, 9.0, .35); A.ssd(c, 540, 1230, .95)
+    for i, (t_, x, cs) in enumerate((('АКС', 210, ('#4aa0f0', '#1f5594')), ('БОЗӢ', 540, ('#ff6a5a', '#a8201c')), ('ФИЛМ', 870, ('#ffd768', '#c98a14')))):
+        y = 560+70*(i % 2); A.box(c, x-135, y, x+135, y+230, 34, cs, depth=22, sh=True)
+        if i == 0: c.drawCircle(x-50, y+60, 24, pt('#fff6d0')); c.drawPath(A.P([(x-100, y+150), (x-30, y+80), (x+10, y+120), (x+50, y+60), (x+105, y+150)]), pt('#ffffff', .95))
+        elif i == 1: A.rect(c, x-75, y+70, x+75, y+140, '#ffffff', .95, 34); A.line(c, [(x-52, y+105), (x-20, y+105)], '#a8201c', 12); A.line(c, [(x-36, y+89), (x-36, y+121)], '#a8201c', 12); c.drawCircle(x+30, y+96, 10, pt('#a8201c')); c.drawCircle(x+50, y+114, 10, pt('#a8201c'))
+        else: c.drawPath(A.P([(x-38, y+56), (x+52, y+106), (x-38, y+156)]), pt('#ffffff'))
+        text(c, t_, x, y+208, 44, '#ffffff', 900, out='#0a0e18', ow=8); arrowh(c, x+(540-x)*.4, 1010, 90-math.degrees(math.atan((540-x)/330)), '#8dff9a', 90)
+    head(c, 'БЕ БАРҚ ҲАМ МЕМОНАД', 360, 68, '#8dff9a')
+def k19(c): bg(c, 9.6, .2); c.save(); zoom(c, 1.0, 540, 900, -4); A.gpu(c, 558, 1000, .96, .5); A.gripper(c, 62, 1016, 990, 775, 1); c.restore(); tag(c, '«ВИДЕОКАРТА»', 450, 370, 420, 850, 68); sub(c, 'рассоми компютер', 1430, 56)
+def scene_pix(c):
+    c.drawPaint(A.lin((0, -286), (0, 238), ['#2a6ad0', '#8fd8ff', '#ffd9a0']))
+    c.drawCircle(250, -150, 70, pt('#fff0a0')); c.drawPath(A.P([(-470, 240), (-250, -90), (-40, 150), (110, -10), (470, 240)]), pt('#4a5a9a')); c.drawPath(A.P([(-290, -30), (-250, -90), (-205, -35)]), pt('#ffffff'))
+    c.drawPath(A.P([(-470, 240), (-470, 110), (-100, 60), (240, 170), (470, 90), (470, 240)]), pt('#2f9e58'))
+    c.drawRect(skia.Rect.MakeLTRB(0, -300, 480, 250), pt('#06101c', .0))
+    for i in range(0, 470, 26):
+        for j in range(-286, 238, 26): A.rect(c, i+2, j+2, i+24, j+24, '#ffffff', .14 if (i+j) % 52 else .03)
+    for i in range(0, 481, 26): A.line(c, [(i, -290), (i, 240)], '#06101c', 3, .8)
 def k20(c):
-    board(c, 0); monitor(c, 540, 680, 1.0)
-    g = np.random.default_rng(6)
-    for j in range(9):
-        for i in range(16):
-            v = j/9
-            col_ = ('#8fd8ff', '#5ab4f0')[(i+j) % 2] if j < 4 else ('#2f9e58', '#23804a')[(i*j) % 2]
-            if (i-12)**2+(j-2)**2 < 3: col_ = '#ffd23f'
-            if i < 10+g.integers(0, 2) or j < 5: c.drawRect(skia.Rect.MakeXYWH(162+i*47.5, 442+j*50, 45, 48), pt(col_))
-    gpu(c, 540, 1270, .6); heading(c, 'миллионҳо нуқта', '#ffffff', 68, 300)
-def flow(c, hl, ch):
-    micro(c, 3); keyb(c, 300, 1320, .55, 'A'); chip(c, 790, 1150, 110, 0); gpu(c, 320, 850, .55); monitor(c, 700, 560, .62, ch)
-    seg_ = [[(300, 1250), (450, 1150), (680, 1150)], [(790, 1040), (750, 900), (560, 850)], [(320, 750), (320, 560), (440, 560)]]
-    for i, p in enumerate(seg_): signal(c, p, '#ffe27a') if i < hl else ink(c, p, 8, '#4a6070', v=0)
-def k21(c): board(c, 0); keyb(c, 540, 900, 1.15, 'A'); finger(c, 185, 915, 1.0); heading(c, 'ПАХШИ «A»', '#ffd23f', 90, 430)
-def k22(c): flow(c, 1, ''); heading(c, 'СИГНАЛ → CPU', '#ffe27a', 68, 300)
-def k23(c): flow(c, 3, 'A'); heading(c, '< 1 СОНИЯ', '#8dff70', 96, 300)
+    bg(c, 10.0, .3); A.monitor(c, 540, 800, .98, scene_pix); A.gpu(c, 560, 1380, .5, 1.1)
+    for x in (380, 540, 700): beam(c, [(x, 1250), (x, 1200)])
+    head(c, 'МИЛЛИОНҲО НУҚТА', 350, 76, '#ffffff')
+def k21(c):
+    bg(c, 10.5, .25); c.save(); zoom(c, 2.05, 290, 990, -3); A.keyboard(c, 540, 1010, 1.0, 'A'); c.restore()
+    A.arm_seg(c, (1250, 250), (890, 470), 96); A.arm_seg(c, (890, 470), (540, 790), 66); A.joint(c, 890, 470, 62); A.joint(c, 540, 790, 40)
+    A.line(c, [(540, 790), (402, 930)], '#c9d2dc', 30); c.drawCircle(392, 940, 22, pt('#14171d'))
+    for i in range(9): q = math.radians(180+i*30); A.line(c, [(392+52*math.cos(q), 930+52*math.sin(q)), (392+100*math.cos(q), 930+100*math.sin(q))], '#ffe27a', 8)
+    head(c, 'ПАХШИ «A»', 390, 96)
+def flow(c, t, n, ch):
+    bg(c, t, .4)
+    A.monitor(c, 540, 600, .5, (lambda q: text(q, ch, 0, 150, 420, '#ffffff', 900, out='#0a0e18', ow=20)) if ch else None)
+    A.gpu(c, 310, 1010, .47, t); A.cpu(c, 790, 1100, .46); A.keyboard(c, 520, 1460, .5, 'A')
+    seg_ = [[(330, 1345), (560, 1280), (790, 1225)], [(668, 1100), (600, 1010), (566, 1006)], [(320, 885), (320, 700), (320, 620)]]
+    for i, q in enumerate(seg_):
+        if i < n: beam(c, q, '#ffd23f', 1)
+        else: A.line(c, q, '#8ea0b8', 9, .6)
+    for i, (s_, x, y) in enumerate((('1', 560, 1330), ('2', 660, 970), ('3', 250, 760))):
+        if i < n: c.drawCircle(x, y, 38, pt('#ffd23f')); c.drawCircle(x, y, 38, pt('#0a0e18', 1, 5)); text(c, s_, x, y+17, 50, '#0a0e18', 900)
+def k22(c): flow(c, 11.0, 1, ''); head(c, 'КЛАВИАТУРА → ПРОЦЕССОР', 320, 54, '#ffe27a')
+def k23(c): flow(c, 11.6, 3, 'A'); head(c, 'КАМТАР АЗ 1 СОНИЯ!', 320, 68, '#8dff9a')
 def k24(c):
-    room(c, '#ff9a6a'); board_mb(c); chip(c, 485, 695, 150, 0); halo(c, 485, 695, 420, '#ff2a10', .85)
-    g = np.random.default_rng(5)
-    for i in range(16): x = 340+g.uniform(0, 290); y = 650-i*22; halo(c, x, y, 70+i*5, '#c8b8b0', .5)
-    fan(c, 850, 500, 105, .9); arm(c, SOLDIER, (940, 420), 215, (1130, 520), (1400, 650), 'grip', 1.1)
-    heading(c, '100 °C !', '#ff5a3a', 150, 1420)
-    c.drawRect(skia.Rect.MakeLTRB(0, 0, 1080, 1920), pt('#ff2010', .10))
+    bg(c, 12.0, .2); A.cpu(c, 500, 1230, .7, 0, .3); A.cooler(c, 560, 760, .7, 2.2); A.gripper(c, 390, 730, 560, 550, 1); arrowh(c, 180, 800, -90, '#8dff9a', 130)
+    head(c, 'КУЛЕРРО МЕГИРЕМ', 1540, 76, '#ffffff')
+def smoke(c, x, y, n, seed):
+    g = random.Random(seed)
+    for i in range(n): u = i/n; A.glow(c, x+g.uniform(-130, 130)*u+40*math.sin(i*.7), y-u*620, 50+u*150, '#d8cfc8', .34*(1-u*.6))
+def k25(c):
+    bg(c, 12.6, .15, '#2a0604'); c.drawColor(col('#ff2a10', .12)); A.cpu(c, 540, 1060, 1.2, 0, 1.0); smoke(c, 540, 1000, 24, 4); A.glow(c, 540, 1060, 640, '#ff3a10', .35)
+    head(c, '100 °C!', 450, 180, '#ff5a3a'); sub(c, 'ХАТАР!', 1500, 76, '#ffd23f')
+def k26(c):
+    bg(c, 13.0, .72, '#010205'); c.saveLayerAlpha(None, 150); A.monitor(c, 540, 820, .9, None, False); c.restore(); A.case(c, 800, 1230, .42, 0, False); smoke(c, 800, 1000, 10, 9)
+    head(c, 'ХОМӮШ!', 420, 150, '#ffffff'); sub(c, 'компютер худро наҷот дод', 1560, 56, '#a8ffb8')
+def k27(c):
+    bg(c, 13.6, .15); A.case(c, 540, 1180, .7, .9); head(c, 'Ту компютер дорӣ?', 400, 96); sub(c, 'Дар шарҳ навис!', 510, 66)
+    for x, cs in ((300, ('#8dff9a', '#1f9a4a')), (780, ('#ff9a8a', '#c4241c'))):
+        A.box(c, x-150, 580, x+150, 690, 55, cs, depth=18, sh=True); text(c, 'ҲА 👍' if False else ('ҲА' if x < 540 else 'НЕ'), x, 658, 66, '#ffffff', 900, out='#0a0e18', ow=10)
 
-K = [k01, k02, k03, k04, k05, k06, k07, k08, k09, k10, k11, k12, k13, k14, k15, k16, k17, k18, k19, k20, k21, k22, k23, k24]
-CAP = ['Компютер чӣ тавр кор мекунад?', 'Санҷиш: як тугма — миллиардҳо амал', 'Ин «корпус»: паҳлӯяш кушода мешавад', 'Ин «блок питания»: манбаи барқ', 'Барқро паст ва ҳамвор мекунад', 'Ин «материнская плата»', 'Ҳамаи қисмҳо бо ҳам гап мезананд', 'Ин «процессор»: мағз',
-       'Миллиардҳо «транзистор»', 'Ҷараён ҳаст: 1. Нест: 0', 'Танҳо ҳамин ду рақам', 'Ҳарфи «A» = 01000001', 'Ин «кулер»', 'Аз гармӣ нигоҳ медорад', 'Ин «оперативная память»', 'Бе барқ ҳама чизро фаромӯш мекунад',
-       'Ин «SSD»: анбор', 'Бе барқ ҳам мемонанд', 'Ин «видеокарта»', 'Расми экранро месозад', 'Ту «A»-ро пахш мекунӣ', 'Процессор коркард мекунад', 'Ҳарф дар экран!', 'Санҷиши охир: бе кулер → хомӯш']
+# (kadr, ssenariy gapi, tovush)
+K = [(cover, 'Муқова', 'muqova, ovozsiz'), (k01, 'Компютер чӣ тавр кор мекунад?', 'ustaxona: yomg\'ir, past g\'uvillash'), (k02, 'Як тугма — миллиардҳо амал', 'tugma "chiq", ventilyator aylanib ketadi'), (k03, 'Ин «корпус»', 'vint buraladi, shisha devor "tak"'),
+     (k04, 'Ин «блок питания»', 'vintlar, metall sirg\'alishi, sim shitiri'), (k05, 'Барқро паст ва ҳамвор мекунад', 'tok g\'ing\'illashi, tekislanadi'), (k06, 'Ин «материнская плата»', 'vintlar chiqadi, plata ko\'tariladi'), (k07, 'Ҳамаи қисмҳо бо ҳам гап мезананд', 'mayda elektron "chirs-chirs"'),
+     (k08, 'Ин «процессор»: мағз', 'soket richagi "tiq", metall jaranglaydi'), (k09, 'Миллиардҳо «транзистор»', 'ichkariga kirish shovqini, mayda impuls'), (k10, 'Ҷараён ҳаст: 1. Нест: 0', 'kalit "chiq" — yonadi, "chiq" — o\'chadi'), (k11, 'Танҳо ду рақам', 'ikkita aniq "tik"'),
+     (k12, 'Ҳарфи «A» — ҳашт сифру як', 'tugma, 8 ta ketma-ket tik'), (k13, 'Ин «кулер»', 'vintlar, qisqich "tiq", metall qovurg\'a'), (k14, 'Аз гармӣ нигоҳ медорад', 'ventilyator shamoli'), (k15, 'Ин «оперативная память»', 'ikki yon qulf "chiq", slotdan sug\'uriladi'),
+     (k16, 'Бе барқ фаромӯш мекунад', 'quvvat so\'nishi, sochilib ketish'), (k17, 'Ин «SSD»: анбор', 'mayda vint buraladi, plata "tiq"'), (k18, 'Бе барқ ҳам мемонанд', 'uchta fayl tushadi: "tup, tup, tup"'), (k19, 'Ин «видеокарта»', 'qulf "chiq", slotdan chiqadi, kuller'),
+     (k20, 'Расми экранро месозад', 'kuller tezlashadi, nuqtalar yonadi'), (k21, 'Ту «A»-ро пахш мекунӣ', 'mexanik klaviatura "tak"'), (k22, 'Сигнал ба процессор меравад', 'signal "viz"'), (k23, 'Ҳарф дар экран!', 'viz — viz — "ding"'),
+     (k24, 'Акнун кулерро мегирем', 'qisqich, vintlar, ventilyator to\'xtaydi'), (k25, 'Ҳарорат ба 100° наздик', 'ogohlantirish signali, vizillash'), (k26, 'Компютер худро хомӯш мекунад', 'quvvat o\'chishi "buuu-tup", jimlik'), (k27, 'Ту компютер дорӣ?', 'tugma tovushi, yomg\'ir')]
 
 if __name__ == '__main__':
-    W, H, G, CH, HD = 420, 747, 18, 62, 90
-    s = skia.Surface(1080, 1920); c = s.getCanvas(); os.makedirs(HERE+'/out', exist_ok=True); frames = []
-    for f in K:
-        c.clear(skia.ColorBLACK); c.save(); f(c); ilmafzo(c); c.restore()
-        frames.append(cv2.resize(s.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[..., :3], (W, H), interpolation=cv2.INTER_AREA))
-    for p in range(2):
-        SW, SH = 4*W+5*G, HD+3*(H+CH)+4*G
+    W, H, G, CH, HD = 540, 960, 20, 108, 90
+    s = skia.Surface(1080, 1920); c = s.getCanvas(); os.makedirs(HERE+'/out', exist_ok=True)
+    only = [int(a) for a in sys.argv[1:]]; frames = {}; big = {}
+    for i, (f, *_) in enumerate(K):
+        if only and i not in only: continue
+        c.clear(skia.ColorBLACK); c.save(); f(c); c.restore(); ilmafzo(c)
+        a = s.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[..., :3]
+        if only: cv2.imwrite(f'{HERE}/out/k{i:02d}.jpg', a, [cv2.IMWRITE_JPEG_QUALITY, 92])
+        big[i] = a.copy(); frames[i] = cv2.resize(a, (W, H), interpolation=cv2.INTER_AREA)
+    if only: sys.exit()
+    cv2.imwrite(f'{HERE}/out/muqova.jpg', big[0], [cv2.IMWRITE_JPEG_QUALITY, 92])
+    for p in range(3):
+        SW, SH = 3*W+4*G, HD+3*(H+CH)+3*G
         sh = skia.Surface(SW, SH); d = sh.getCanvas(); d.clear(col('#0d1017'))
-        text(d, f'КОМПЮТЕР — сториборд {p+1}/2', SW/2, 62, 46, '#ffd23f', 900)
-        for n in range(12):
-            i = p*12+n; x = G+(n % 4)*(W+G); y = HD+(n//4)*(H+CH+G)
-            im = np.dstack([frames[i], np.full((H, W), 255, np.uint8)]).copy()
+        text(d, f'КОМПЮТЕР — сториборд {p+1}/3', SW/2, 62, 48, '#ffd23f', 900)
+        for n in range(9):
+            i = p*9+n+1; x = G+(n % 3)*(W+G); y = HD+(n//3)*(H+CH+G)
+            im = np.ascontiguousarray(np.dstack([frames[i], np.full((H, W), 255, np.uint8)]))
             d.drawImage(skia.Image.fromarray(im, colorType=skia.kBGRA_8888_ColorType), x, y)
-            fs = 25; fw = font(700, fs).measureText(CAP[i])
-            if fw > W-52: fs = fs*(W-52)/fw
-            text(d, str(i+1), x+20, y+H+40, 32, '#ffd23f', 900); text(d, CAP[i], x+W/2+20, y+H+38, fs, '#e8eef8', 700)
-        a = sh.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[..., :3]
-        cv2.imwrite(f'{HERE}/out/storib_{p+1}.jpg', a, [cv2.IMWRITE_JPEG_QUALITY, 90])
+            for t_, dy, fs, cl_, wt in ((f'{i}. {K[i][1]}', 42, 31, '#ffffff', 900), ('Tovush: '+K[i][2], 84, 25, '#8fd8ff', 700)):
+                fs = min(fs, fs*(W-12)/reel2d.font(wt, fs).measureText(t_)); text(d, t_, x+W/2, y+H+dy, fs, cl_, wt)
+        cv2.imwrite(f'{HERE}/out/storib_{p+1}.jpg', sh.makeImageSnapshot().toarray(colorType=skia.kBGRA_8888_ColorType)[..., :3], [cv2.IMWRITE_JPEG_QUALITY, 88])
