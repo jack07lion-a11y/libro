@@ -49,4 +49,9 @@ function chiz(ts){if(S.st==='oyin'&&S.t>.3)return;requestAnimationFrame(chiz);co
     if(S.kut)yoz('Davom etish uchun bosing',W/2,H*.5,H*.05,'#fff',H*.01);
     if(S.skip){const w=H*.3,h=H*.085,x=W-w-H*.05,y=H-h-H*.05;S.sk={x,y,w,h};kv(x,y,w,h,h/2);g.fillStyle='rgba(20,10,24,.66)';g.fill();g.lineWidth=H*.004;g.strokeStyle='rgba(255,255,255,.75)';g.stroke();yoz("O'tkazish ›",x+w/2,y+h/2,h*.42,'#fff')}
     else{g.globalAlpha=.34;yoz("ekran 10 marta bosilsa: o'tkazish",W/2,H*.972,H*.022,'#fff',H*.004);g.globalAlpha=1}}}
+// telefon ilovasi (APK) uchun: ikonka ekrani kerak emas, fonga o'tsa to'xtaydi, "orqaga" tugmasi
+window.toxta=()=>{v.pause();if(G.phase==='play'){act('pause')}SND.ctx&&SND.ctx.suspend()};
+window.davom=()=>{if(S.st==='intro'||S.st==='treyler')v.play().catch(()=>{S.kut=true});if(S.st!=='oyin'||G.phase!=='pause')SND.ctx&&SND.ctx.resume()};
+window.orqaga=()=>{if(S.st!=='oyin')return false;const p=G.phase;if(p==='play'){act('pause');return true}if(p==='pause'){act('resume');return true}if(p==='shop'||p==='info'){act('back');return true}if(p==='levels'){act('map');return true}return false};
+if(APK)boshla();
 requestAnimationFrame(chiz)})();

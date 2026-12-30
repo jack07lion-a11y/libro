@@ -1,3 +1,4 @@
+const APK=location.search==='?apk';
 // Tovush: tabiiy effektlar, muhit va vaziyatga qarab almashadigan musiqa
 const SND={ctx:null,buf:{},raw:{},last:{},on:true,mus:{},amb:{}};
 const SFX=['otish','sanch','bosh','koz','suyak','qirish','yer','qalqon','qon','ogriq','olim','hujum','semiz','boss','qadam','yugurik','uchar','kuch','sark_ogriq','himoya_olim','tanga','sandon','shox','galaba','maglub','shamol','yiqildi','ushla','bolga','qilich','jang','dengiz','m_jang','m_sokin','m_boss','olov'];
