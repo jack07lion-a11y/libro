@@ -11,6 +11,8 @@ Bu repo egasining (Jasurbek, "shef") kino, multfilm, montaj va tajribalari uchun
 - Pulli ovoz/musiqa (ElevenLabs) dan oldin narxini ayt.
 - Yangi ish tugagach shu faylni va kerakli bo'lsa `docs/` ni yangila, modelni `library/` ga qo'sh.
 
+- Tushuntiruvchi videolar (egasining talabi): avval obyektning o'zi ko'rsatiladi, keyin katta realistik simulyatsiya, oxirida **boshqacha** simulyatsiya va ovozlar. Asbob narsaga mos (atomga pinset, boltga kalit). Video qilishdan oldin har mavzudan 3 kadr ko'rsatib tasdiq ol. Namuna: `films/v3/kit/films/bomba/` (2D, `toon.py`).
+
 ## Nima qayerda
 - `docs/TEMUR.md`: Temur filmining to'liq pasporti (syujet, matnlar, ovozlar, uslub, xatolar va saboqlar). Temur yoki shu uslub kerak bo'lsa o'qi.
 - `library/*.lib`: hamma tayyor model (93 MB). `docs/KUTUBXONA.md`: ro'yxat va ishlatish. `docs/kutubxona.jpg`: rasmli katalog.
@@ -33,3 +35,5 @@ python3 export_lib.py ../out s28               # tayyor .blend fayllar (docs/KUT
 - Tayyor video shaxsiy artefakt sahifada topshiriladi: tepada 360p, pastda asl fayl, 0-100 % to'ladigan bitta tugma (`src/page/build.py`). Bir chaqiruvda 64 MiB, versiyada jami 256 MiB; birinchi bo'lak `.mp4`, qolgani `.bin`; keyin `downloads` ruxsatini e'lon qil.
 - Ovozni quloq bilan eshitib bo'lmaydi, telefonda sinab bo'lmaydi: buni ochiq ayt.
 - `apps/robot_puppet/`: **Sayyoh robot** (`films/robot`, `claude/friendly-gauss-eb1f7m` tarmog'ida) kamera bilan jonli boshqariladi: yuz, qo'l, barmoq, oyoq (MediaPipe + three.js). `export_web.py` modelni `sayyoh.glb` qiladi, `python3 build.py` bitta `robot.html` yig'adi. "Robotimiz" deyilsa shu; yangi robot yasama.
+- **Videolar ro'yxati (egasining doimiy talabi):** har yangi videodan keyin Google Drive "Z Projects" papkasidagi jadvalga (ID `1hQBO8Ql58Gl9bAXw-XA6KdUH-N8gfm_Ef7ZdzEgK5QI`) qator qo'sh: №, sana, video nomi, kanal (Z Projects), davomiyligi (soniya), ElevenLabs krediti, holati, havola.
+- Tushuntiruvchi video saboqlari: boshida portlash/sinov qisqa (~2 s); qismlar avval tashqaridan, keyin ichkaridan, birma-bir ("bu shu ishni qiladi"); sahna ko'p; oxirida boshqacha va ovozi baland sinov. Dvigatel: `films/v3/kit/src/core.py` (+`fx.py`, `align.py` bepul so'z vaqtlari, `mksubs.sh`, `check.py`, `deliver.sh`). Namunalar: `films/v3/kit/films/{bomba2,samolyot,kema,mashina}`.

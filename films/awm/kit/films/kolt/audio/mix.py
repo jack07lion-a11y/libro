@@ -1,0 +1,16 @@
+import sys, os; D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D+'/../../../src')
+from reelmix import *
+G1, G2, G3 = 49.49, 64.93, 73.32; gaps = [(G1, .55), (G2, 1.0), (G3, .55)]
+def T(v): return v+.25+sum(g for a, g in gaps if v > a)
+END = T(81.69)+1.1; M = Mix(D, T, END, gaps); p = M.put; SHOT = T(48.05); FAN = [T(63.02)+.30*i for i in range(6)]; DROP = T(72.62); LOCK = T(36.52); REL = T(42.75); HIT = T(46.42)
+p('lift', .03, .4); p('tag', .33, .28); p('spin', .5, .9, hit=False); p('tag', T(3.35), .28); p('whoosh', T(4.5), .28, 1.2); p('tag', T(4.65), .24); p('tag', T(5.7), .26)
+p('whoosh', T(6.55), .26); [p('trigger', T(6.95)+.09*i, .4, 1.2+.05*i) for i in range(6)]; [p('load', T(8.55)+.21*i, .75, 1+.03*i, dur=.35) for i in range(5)]; p('tag', T(10.12), .34, .8); p('whoosh', T(10.86), .22)
+p('whoosh', T(12.13), .26); p('tag', T(12.85), .28); p('bolt', T(12.95), .7); p('lift', T(13.1), .5); [p('load', T(15.75)+.17*i, .7, 1+.03*i, dur=.35) for i in range(6)]; p('spin', T(17.15), .95, hit=False); p('spin', T(18.3), .7, 1.1, hit=False); p('tag', T(18.45), .26)
+p('whoosh', T(19.6), .24); p('tag', T(20.2), .28); p('cock', T(22.4), 1.0); [p('hammer', T(25.6)+.22*i, .45, 1.1+.1*i) for i in range(3)]; p('tag', T(25.42), .3)
+p('whoosh', T(26.8), .24); p('spring_load', T(27.75), .85, hit=False); p('whoosh', T(29.6), .24); [p('trigger', T(30.5)+.3*i, .6, .9+.05*i) for i in range(5)]; p('spin', T(32.45), .6, dur=.7, hit=False); p('bolt', T(33.3), .7, 1.2); p('whoosh', T(34.08), .24); p('cock', LOCK-.02, .8, 1.2); p('bolt', LOCK, .95, 1.1); p('slow', T(37.55), .24, hit=False)
+p('whoosh', T(38.97), .24); p('tag', T(39.55), .28); p('trigger', T(41.35), .8, .8); p('trigger', REL-.02, .9); p('spring_go', REL, .85); p('slow', REL+.2, .4, hit=False); p('tag', T(44.9), .24); p('hammer', HIT, 1.0); p('powder', T(47.0), .8, hit=False); p('shot', SHOT, .5, .7); p('shot', SHOT+.5, 1.05, big=True); p('bullet', SHOT+.55, .5, hit=False)
+p('whoosh', T(49.52), .26); p('tag', T(50.15), .3, .8); p('hammer', T(52.0), .6, .7); p('whoosh', T(52.65), .28, .7); p('tag', T(53.3), .28); p('slow', T(54.0), .25, hit=False); [p('gas', T(56.75)+.75*i, .95, 1+.05*i) for i in range(2)]; p('tag', T(56.8), .22); p('gas', T(58.7), .5, 1.2); p('hammer', T(59.07), .6, .7)
+p('whoosh', T(60.05), .3); p('tag', T(60.2), .24); [p('cock', T(60.95)+1.2*i, .5, 1.3) for i in range(2)]; [p('shot', f, .98, .97+.02*(i % 3), dur=.9 if i < 5 else None, big=True) for i, f in enumerate(FAN)]; [p('cock', f+.12, .5, 1.6) for f in FAN[:-1]]; [p('shell', f+.2, .2) for f in FAN[::2]]
+p('whoosh', T(64.97), .26); [p('bullet', T(65.75)+.16*i, .45, 1+.05*i, hit=False) for i in range(6)]; [p('hammer', T(65.77)+.16*i, .35, 1.3) for i in range(6)]; p('tag', T(66.8), .35, .8); p('spin', T(67.5), .45, hit=False); p('tag', T(68), .32); p('whoosh', T(69.1), .24); p('tag', T(70.3), .4, .7); p('whoosh', T(71.55), .5, .8); p('drop', T(72.5), .95); p('shot', DROP, 1.1, .92, big=True)
+p('whoosh', T(73.34), .24); p('lift', T(74.3), .3); p('tag', T(74.8), .28); p('load', T(75.35), .7); p('whoosh', T(76.08), .3); p('tag', T(76.65), .32, .8); p('cock', T(78.65), .7); p('tag', T(78.65), .24); p('bolt', T(79.4), .8, .8); p('tag', T(79.4), .24); p('tag', T(80.4), .4, 1.1); [p('trigger', T(80.55)+.08*i, .22, 2) for i in range(6)]
+M.finish(bed='wind', silence=[SHOT+.5, DROP])

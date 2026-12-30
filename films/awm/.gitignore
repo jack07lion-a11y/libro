@@ -1,0 +1,3 @@
+kit/films/*/out/
+__pycache__/
+*.wav
