@@ -43,3 +43,4 @@ python3 export_lib.py ../out s28               # tayyor .blend fayllar (docs/KUT
 - Skill yangilansa: eski nusxa "skills/Ko'hna skillar (arxiv, ISHLATILMAYDI)" papkasiga (ID `1W29IL_HHvnL7g0JG-7Vww4ninazcXywR`), yangisi o'sha hujjatning o'ziga. Faqat yangisi ishlatiladi.
 - Majburiy: boy, blur qilingan tirik fon; har bir obyekt aniq chizilgan; asbob qismni to'smaydi; har qismning tabiiy tovushi; oxirida interaktiv savol.
 - Namuna: `films/v3/kit/films/kompyuter/` (`bg.py` fon, `art.py` qismlar, `storib.py`).
+- Kompyuter videosi tayyor (97 s, 1080x1920, 60 fps, 15 Mbit CBR, 749 kredit): `film.py` (animatsiya; `still`, `render n k`), `audio/mix.py`, `finish.sh`; sahifa `src/page2d/build.py`. 4 yadroda render ~8 daqiqa, yig'ish ~5.
