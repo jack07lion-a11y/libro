@@ -19,7 +19,7 @@ def fig(cv,who,lx,cl=None,**k):
 OUT={}
 BOR=['sarkarda','himoyachi','nberuvchi','nberuvchi2','usta','askar1','askar2','askar3'];ORC=['jir','jir3','jir2','jbosh']
 for who in BOR+ORC:
-    c=CFG[who];orc=who in ORC;lx=-1 if orc else 1;K=.62 if who in('jbosh','sarkarda') else .5;g=lambda cv,**k:fig(cv,who,lx,**k)
+    c=CFG[who];orc=who in ORC;lx=-1 if orc else 1;K=.8 if who in('jbosh','askar1') else .7 if who=='sarkarda' else .6;g=lambda cv,**k:fig(cv,who,lx,**k)
     for n,k in(('n',{}),('a',dict(mouth='A')),('h',dict(eyes='shut' if orc else 'squeeze',mouth='GASP'))):part(f'{who}.head_{n}',lambda cv:(cv.translate(0,c['heady']),skin(who,lambda:g(cv,**k).head())),K)
     CL=[(None,'')] if not who.startswith('askar') else [(QC[i],str(i)) for i in range(4)]
     for cl,t in CL:part(f'{who}.body{t}',lambda cv:skin(who,lambda:fig(cv,who,lx,cl).body()),K)
@@ -55,12 +55,12 @@ for who in BOR+ORC:
     sl=c2.SLEEVE[who];OUT[who]=dict({k:c[k] for k in('H','hw','hh','heady','shy','shw','U','F','R','hip','leg')},aw=c['aw'],skin=SK.get(who,'#ffffff'),pants=L['pants'],sleeve=sl[1],short=1 if (sl[0] and not big) else 0,bare=1 if big else 0,cuff=sl[3],orc=int(orc))
 # ---- qurollar: ushlash nuqtasi (0,0)
 def SHD(c):return lambda cv:qalqon(cv,0,-10,230,370,c)
-for n,f in dict(jav=JAV,spear=SPEAR,axe=AXE,cleaver=CLEAVER,club=CLUB,hammer=HAMMER,pike=PIKE,saber=SABER,shield=SHD(NAVY),shield1=SHD(QC[1]),round0=lambda cv:round_(cv,0,0,104,QC[0]),round1=lambda cv:round_(cv,0,0,104,QC[2])).items():part('w.'+n,f,.5)
+for n,f in dict(jav=JAV,spear=SPEAR,axe=AXE,cleaver=CLEAVER,club=CLUB,hammer=HAMMER,pike=PIKE,saber=SABER,shield=SHD(NAVY),shield1=SHD(QC[1]),round0=lambda cv:round_(cv,0,0,104,QC[0]),round1=lambda cv:round_(cv,0,0,104,QC[2])).items():part('w.'+n,f,.8 if n in('hammer','saber','round0','round1','shield') else .62)
 def smith(cv):       # sandon va cho'g'li o'choq
     S(cv,blob([(-70,0),(-52,-60),(52,-60),(70,0)],.3),'#6b4320',10,8);S(cv,blob([(-120,-118),(-70,-128),(100,-128),(104,-92),(50,-84),(40,-56),(-40,-56),(-50,-84),(-80,-92)],.35),'#75798a',10,9)
-part('w.sandon',smith,.5)
+part('w.sandon',smith,.6)
 def bolga(cv):stick(cv,(0,60),(0,-110),15,'#7a5232');O(cv,poly([(-52,-160),(48,-160),(48,-100),(-52,-100)]),'#8f96a6',LW)
-part('w.bolga',bolga,.5)
+part('w.bolga',bolga,.6)
 # ---- yugurik va uchar: uzluksiz harakat kadrlari
 def beast2(cv,t,c='#7a6a94',m='n'):
     a=(1-math.cos(t*2*math.pi))/2;d=mix(c,'#1d1a20',.4);A_=[[(-110,-120),(-210,-100),(-270,-30)],[(120,-120),(200,-90),(290,-50)]];B_=[[(-110,-120),(-90,-60),(-20,-14)],[(120,-120),(90,-70),(20,-20)]]
@@ -79,8 +79,8 @@ def beast2(cv,t,c='#7a6a94',m='n'):
     if m=='n':eyes3(cv,-276,-236,17)
     else:[cv.drawPath(curve([(x-14,-240),(x,-230),(x+14,-242)],False),strokep(9)) for x in(-296,-250)]
     cv.restore()
-for i in range(8):part(f'yug.{i}',lambda cv:beast2(cv,i/8),.42)
-part('yug.h',lambda cv:beast2(cv,.1,m='h'),.42)
+for i in range(8):part(f'yug.{i}',lambda cv:beast2(cv,i/8),.52)
+part('yug.h',lambda cv:beast2(cv,.1,m='h'),.52)
 def flier2(cv,t,c='#8a4a5e',m='n'):
     d=mix(c,'#1d1a20',.35);u=math.cos(t*2*math.pi)*.85-.2
     for sg in(1,-1):
@@ -90,8 +90,8 @@ def flier2(cv,t,c='#8a4a5e',m='n'):
     O(cv,blob([(-92,18),(-20,14),(40,24),(0,66 if m=='n' else 40),(-66,62 if m=='n' else 36)],.6),'#4a1420',10);teeth(cv,[(-74,20),(-46,18),(-16,18),(14,22)],26)
     if m=='n':eyes3(cv,-50,-14,17)
     else:[cv.drawPath(curve([(x-14,-22),(x,-12),(x+14,-24)],False),strokep(9)) for x in(-60,-14)]
-for i in range(8):part(f'uch.{i}',lambda cv:flier2(cv,i/8),.42)
-part('uch.h',lambda cv:flier2(cv,.35,m='h'),.42)
+for i in range(8):part(f'uch.{i}',lambda cv:flier2(cv,i/8),.52)
+part('uch.h',lambda cv:flier2(cv,.35,m='h'),.52)
 def hr(cv,ph):horse(cv,0,0,1,'#8a5230',ph,None,QC[2])
 for i in(0,1):part(f'ot.{i}',lambda cv:hr(cv,i),.3)
 # ---- uzoq lashkar qatorlari
@@ -100,12 +100,12 @@ def row(fn,n,dx,k):
         g=np.random.default_rng(4)
         for i in range(n):cv.save();cv.translate((i-n/2)*dx+g.uniform(-10,10),g.uniform(-8,8));fn(cv,i);cv.restore()
     return f
-for q in range(4):part(f'qator.b{q}',row(lambda c,i:ch(c,0,0,1,('askar1','askar2')[i%2],'tur',SPEAR,4,cloth=QC[q],sh='dumaloq',shw_=False),7,150,.1),.2,2600)
-for q in range(2):part(f'qator.j{q}',row(lambda c,i:ch(c,0,0,1,OW[(i+q)%3][0],'yur',(SPEAR,CLUB,AXE)[(i+q)%3],6,-1,1,shw_=False),6,185,.1),.2,2600)
+for q in range(4):part(f'qator.b{q}',row(lambda c,i:ch(c,0,0,1,('askar1','askar2')[i%2],'tur',SPEAR,4,cloth=QC[q],sh='dumaloq',shw_=False),7,150,.1),.36,1500)
+for q in range(2):part(f'qator.j{q}',row(lambda c,i:ch(c,0,0,1,OW[(i+q)%3][0],'yur',(SPEAR,CLUB,AXE)[(i+q)%3],6,-1,1,shw_=False),6,185,.1),.36,1500)
 # ---- fon bo'laklari
-for i,(s,c,sh) in enumerate(((1.7,'#ffb888','#d0707a'),(1.2,'#ffc89a','#d8807c'),(.9,'#ffd4a4','#e08a7a'))):part(f'bulut.{i}',lambda cv:cloud(cv,0,0,s,c,sh,1),.8)
-part('kema',lambda cv:shipd(cv,0,0,1),.45)
-[part(f'tosh.{i}',lambda cv:rock(cv,0,0,1,c),1.) for i,c in enumerate(('#8a6460','#8a6a68'))]
+for i,(s,c,sh) in enumerate(((1.7,'#ffb888','#d0707a'),(1.2,'#ffc89a','#d8807c'),(.9,'#ffd4a4','#e08a7a'))):part(f'bulut.{i}',lambda cv:cloud(cv,0,0,s,c,sh,1),1.4)
+part('kema',lambda cv:shipd(cv,0,0,1),.66)
+[part(f'tosh.{i}',lambda cv:rock(cv,0,0,1,c),1.5) for i,c in enumerate(('#8a6460','#8a6a68'))]
 def pack(sp,MW=2048):
     sp=sorted(sp,key=lambda s:-s[1].shape[0]);pages=[];x=y=h=0;pg=0;pos={}
     for n,a,ox,oy,k in sp:
@@ -117,12 +117,12 @@ def pack(sp,MW=2048):
     return pages,pos
 pages,pos=pack(SP)
 for i,p in enumerate(pages):
-    Image.fromarray(p).save(f'{W}/a{i}.webp',quality=90,method=5,exact=False)
+    Image.fromarray(p).save(f'{W}/a{i}.webp',lossless=True,quality=80,method=5)
 json.dump(dict(cfg=OUT,sp=pos,pages=len(pages)),open(W+'/atlas.json','w'),separators=(',',':'))
 # ---- katta fon rasmlari 2400 keng
-def big(name,fn,h,y0,alpha=True,k=.8):
+def big(name,fn,h,y0,alpha=True,k=1.4):
     sf=skia.Surface(int(2400*k),int(h*k));cv=sf.getCanvas();cv.clear(0);cv.scale(k,k);cv.translate(0,-y0);fn(cv);im=Image.fromarray(sf.toarray(colorType=skia.kRGBA_8888_ColorType))
-    im.save(f'{W}/{name}.webp',quality=90) if alpha else im.convert('RGB').save(f'{W}/{name}.jpg',quality=90)
+    im.save(f'{W}/{name}.webp',quality=93,method=5) if alpha else im.convert('RGB').save(f'{W}/{name}.jpg',quality=94,subsampling=0)
 def wide(fn):return lambda cv:(cv.save(),cv.scale(1.25,1),fn(cv),cv.restore())
 def sky(cv):
     grad(cv,['#33204a','#8a3a52','#ee7a48','#ffc878','#ffe6a8'],0,520);glow(cv,1450,440,620,'#ffe0a0',.75);cv.drawPath(blob(ell(1450,420,76,76,n=28)),fillp('#fff6d0'));wide(lambda c:hills(c,440,34,'#b8607a','#8a4468',5,0,170))(cv)
