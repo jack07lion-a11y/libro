@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<title>Borono sinov: yuklash</title>
+<meta name="claude:search" content="Loading screen test for the Borono cartoon strategy game: a looping animated wide picture (green homeland against a burning monster land), its own music, and a 0 to 100 percent progress bar. Uzbek.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<style>html,body{margin:0;height:100%;background:#0b0610;overflow:hidden;touch-action:none}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}video{position:fixed;width:2px;height:2px;opacity:.01;left:0;top:0;pointer-events:none}</style>
+</head><body>
+<canvas id="c"></canvas><video id="v" muted loop playsinline preload="auto"></video>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),v=document.getElementById('v'),rasm=new Image();rasm.src='fon.jpg';
+let W,H,boshlandi=false,t0=0,pct=0,yuk=0,AC,buf,src,xom=null;
+const MIN=12;                                   // sinovda chiziq shuncha soniyada to'ladi (yoki yuklanish tugaguncha)
+function olcham(){const d=Math.min(devicePixelRatio||1,3);c.width=Math.round(innerWidth*d);c.height=Math.round(innerHeight*d)}
+addEventListener('resize',olcham);olcham();
+function asos(){const tik=c.height>c.width;W=tik?c.height:c.width;H=tik?c.width:c.height;if(tik)g.setTransform(0,1,-1,0,c.width,0);else g.setTransform(1,0,0,1,0,0)}  // tik telefonda yotqizib chizamiz
+async function ol(url,ulush){const r=await fetch(url);if(!r.ok)throw 0;const n=+r.headers.get('content-length')||0;if(!r.body||!n){const a=await r.arrayBuffer();yuk+=ulush;return a}
+  const q=r.body.getReader(),b=[];let k=0,oldin=0;for(;;){const{done,value}=await q.read();if(done)break;b.push(value);k+=value.length;const h=Math.min(1,k/n)*ulush;yuk+=h-oldin;oldin=h}yuk+=ulush-oldin;return new Blob(b).arrayBuffer()}
+const vid=ol('fon.mp4',.85).then(a=>{v.src=URL.createObjectURL(new Blob([a],{type:'video/mp4'}));if(boshlandi)v.play().catch(()=>{})}).catch(()=>{v.src='fon.mp4';yuk+=.85});
+const mus=ol('musiqa.mp3',.15).then(a=>{xom=a;och()}).catch(()=>{yuk+=.15});
+function och(){if(!AC||!xom)return;const a=xom;xom=null;AC.decodeAudioData(a,b=>{buf=b;chal()},()=>{})}
+function chal(){if(src||!buf)return;const k=AC.createGain(),T=AC.currentTime;k.gain.setValueAtTime(0,T);k.gain.linearRampToValueAtTime(1,T+1.2);k.connect(AC.destination);
+  src=AC.createBufferSource();src.buffer=buf;src.loop=true;src.loopStart=.025;src.loopEnd=Math.min(buf.duration,28.025);src.connect(k);src.start(0,.025)}
+function bos(){if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();och()}AC.resume();
+  if(!boshlandi){boshlandi=true;t0=performance.now();pct=0;if(v.src)v.play().catch(()=>{})}else{v.play().catch(()=>{});if(pct>=1){t0=performance.now();pct=0}}}
+addEventListener('pointerup',bos);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){v.pause();AC&&AC.suspend()}else if(boshlandi){v.play().catch(()=>{});AC&&AC.resume()}});
+function kv(x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}
+function yozuv(t,x,y,px,rang,kontur){g.font=`700 ${px}px Georgia,"DejaVu Serif",serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=kontur;g.strokeStyle='#2a1030';g.strokeText(t,x,y);g.fillStyle=rang;g.fillText(t,x,y)}
+function chiz(){requestAnimationFrame(chiz);g.setTransform(1,0,0,1,0,0);g.fillStyle='#0b0610';g.fillRect(0,0,c.width,c.height);asos();
+  const m=boshlandi&&v.readyState>=2?v:rasm.complete&&rasm.naturalWidth?rasm:null;
+  if(m){const mw=m.videoWidth||m.naturalWidth,mh=m.videoHeight||m.naturalHeight,k=Math.max(W/mw,H/mh);g.imageSmoothingQuality='high';g.drawImage(m,(W-mw*k)/2,(H-mh*k)*.35,mw*k,mh*k)}
+  const so=g.createLinearGradient(0,H*.76,0,H);so.addColorStop(0,'rgba(20,6,28,0)');so.addColorStop(1,'rgba(20,6,28,.85)');g.fillStyle=so;g.fillRect(0,H*.76,W,H*.24);
+  if(!boshlandi){g.fillStyle='rgba(12,4,18,.35)';g.fillRect(0,0,W,H);yozuv('Boshlash uchun bosing',W/2,H*.84,H*.055,'#fff3d0',H*.012);return}
+  const vaqt=(performance.now()-t0)/1000,nishon=Math.min(1,vaqt/MIN,yuk+.02);pct=Math.max(pct,pct+(nishon-pct)*.12);if(nishon>=1&&pct>.995)pct=1;
+  const bw=Math.min(W*.44,H*1.15),bh=H*.034,x=(W-bw)/2,y=H*.902;
+  kv(x,y,bw,bh,bh/2);g.fillStyle='#241028';g.fill();g.save();g.clip();
+  const gr=g.createLinearGradient(0,y,0,y+bh);gr.addColorStop(0,'#ffe282');gr.addColorStop(.5,'#f6a828');gr.addColorStop(1,'#ce681a');g.fillStyle=gr;g.fillRect(x,y,bw*pct,bh);
+  g.fillStyle='rgba(255,255,255,.45)';g.fillRect(x,y+bh*.15,bw*pct,bh*.18);
+  if(pct<1&&pct>0){const s=x+((vaqt*.7)%1)*bw*pct;const l=g.createLinearGradient(s-bh*2,0,s+bh*2,0);l.addColorStop(0,'rgba(255,255,255,0)');l.addColorStop(.5,'rgba(255,255,255,.55)');l.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=l;g.fillRect(x,y,bw*pct,bh)}
+  g.restore();kv(x,y,bw,bh,bh/2);g.lineWidth=bh*.24;g.strokeStyle='#0e0810';g.stroke();kv(x-bh*.2,y-bh*.2,bw+bh*.4,bh*1.4,bh*.7);g.lineWidth=Math.max(1,bh*.09);g.strokeStyle='#e2a93f';g.stroke();
+  yozuv(Math.floor(pct*100)+'%',W/2,y+bh*2.05,H*.042,'#fff0c8',H*.01)}
+chiz();
+</script></body></html>

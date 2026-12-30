@@ -12,7 +12,7 @@ def sm(a,b,x):t=np.clip((x-a)/(b-a),0,1);return t*t*(3-2*t)
 def mix_(a,b,t):return a+(np.asarray(b,np.float32)-a)*t[...,None]
 def ramp(t,stops):
     p=[s[0] for s in stops];return np.stack([np.interp(t,p,[s[1][i] for s in stops]) for i in range(3)],-1).astype(np.float32)
-def fon(FW,FH,SS,CX,YH,F,CH):
+def fon(FW,FH,SS,CX,YH,F,CH,orqa=True):
     w,h=int(FW*SS),int(FH*SS);x,y=np.meshgrid(np.arange(w,dtype=np.float32)/SS,np.arange(h,dtype=np.float32)/SS)
     img=np.zeros((h,w,3),np.float32);hy=int(YH*SS)+1
     # ---------------- osmon
@@ -76,14 +76,16 @@ def fon(FW,FH,SS,CX,YH,F,CH):
     g*=(1-.34*sm(9.5,4.5,Z))[...,None]
     img[hy:]=g
     out=np.zeros((h,w,4),np.uint8);out[...,:3]=np.clip(img,0,255);out[...,3]=255
+    if not orqa:return out
     # orqa manzara: tog'lar va qora bulut
-    qora_bulut(out,SS,CX)
+    qora_bulut(out,SS,CX);toglar(out,SS,YH)
+    return out
+def toglar(out,SS,YH):
     pg=[(0,(58,92,170)),(.5,(108,150,214)),(1,(214,234,250))];snow=[(0,(150,178,226)),(.5,(220,234,252)),(1,(255,252,244))]
     tizma(out,SS,-300,1050,215,YH+4,3,pg,snow);tizma(out,SS,520,1640,360,YH+4,8,pg,snow,tk=.75)
     tizma(out,SS,-200,700,455,YH+8,5,[(0,(20,74,70)),(.5,(46,128,88)),(1,(138,200,110))],tk=.45)
     tizma(out,SS,1750,2900,430,YH+4,9,[(0,(14,6,14)),(.5,(44,16,22)),(1,(140,52,30))],tuman=(190,80,40),tk=.55)
     tizma(out,SS,2500,3700,455,YH+6,4,[(0,(10,4,10)),(.5,(34,10,18)),(1,(110,36,24))],tuman=(170,66,36),tk=.5,lava=True)
-    return out
 
 # ---------------- tog'lar: qirrali, qorli, yon nurli
 def tizma(img,SS,x0,x1,top,base,seed,pal,qor=None,tuman=(200,228,240),tk=.6,lava=False):
@@ -133,13 +135,16 @@ def qora_bulut(img,SS,CX):
     c*=(.78+.45*fbm(x/90,y/70,5))[...,None]
     reg=img[:Y1,X0:,:3].astype(np.float32);reg+=(c-reg)*(al*.98)[...,None];img[:Y1,X0:,:3]=np.clip(reg,0,255)
 # ---------------- olov tili (tayyor sprite, shovqinli)
-def alanga(seed,w=220,h=340):
+def alanga(seed,w=220,h=340,p=0.):
+    """p: 0..1 loop ichidagi payt; shovqin tepaga oqadi, ikki nusxa almashib ulanadi"""
     x,y=np.meshgrid(np.arange(w,dtype=np.float32),np.arange(h,dtype=np.float32));u=(x-w/2)/(w/2);v=(h-18-y)/(h-40)
-    n=fbm(x/34+seed*5,(y)/58+seed*3,5);n2=fbm(x/17+seed,y/26,4)
-    ux=u+(n-.5)*1.5*np.clip(v+.15,0,1);vv=v+(n2-.5)*.55
+    def f(sx,sy,add,o):
+        a=fbm(x/sx+add,(y+o)/sy+add*.6,5);b=fbm(x/sx+add,(y+o-150)/sy+add*.6,5);return a*(1-p)+b*p
+    n=f(34,58,seed*5,p*150);n2=f(17,26,seed,p*150)
+    ux=u+(n-.5)*1.7*np.clip(v+.15,0,1);vv=v+(n2-.5)*.6
     wid=np.clip(1-vv,0,1)**.75*(.55+.3*sm(0,.25,vv))
     I=sm(wid,wid*.25,np.abs(ux))*sm(1.0,.45,vv)*sm(-.12,.05,v)
-    I=I*(.45+.9*fbm(x/26+seed*9,(y)/40,4))
+    I=I*(.45+.9*f(26,40,seed*9,p*150))
     col=ramp(np.clip(I,0,1),[(0,(120,10,6)),(.25,(214,40,8)),(.5,(255,122,12)),(.72,(255,200,50)),(.95,(255,250,206))])
     a=sm(.03,.32,I)
     gl=cv2.GaussianBlur(a,(0,0),16)*.55
