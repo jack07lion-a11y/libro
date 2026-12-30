@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<title>Borono sinov: intro</title>
+<meta name="claude:search" content="The Z Projects studio intro for the Borono mobile game, a five second logo animation with sound. A burning spark draws the letter Z in three strokes, a drum hit lights an orange coin, then the name Z Projects and the line Made with AI appear. Tap to play and replay. Splash screen, logo sting, Uzbek.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#08070a;color-scheme:dark}
+#s{position:absolute;left:50%;top:50%;width:100vw;height:100dvh;transform:translate(-50%,-50%);background:#08070a}
+video{width:100%;height:100%;object-fit:contain;display:block}
+button{position:absolute;inset:0;width:100%;border:0;background:none;color:#fff;font:600 17px system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button span{display:flex;align-items:center;gap:12px;padding:15px 28px 15px 24px;border-radius:40px;background:#f0803c;color:#1b0d06}
+button:focus-visible span{outline:3px solid #fff;outline-offset:4px}button.y span{display:none}
+@media(orientation:portrait) and (max-width:700px){#s{width:100dvh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}}
+</style></head><body><div id="s"><video id="v" src="z.mp4" playsinline preload="auto"></video>
+<button id="b" aria-label="Introni ko'rish"><span><svg width="18" height="20" viewBox="0 0 18 20" aria-hidden="true"><path d="M1 1v18l16-9z" fill="currentColor"/></svg><i style="font-style:normal">Ko'rish</i></span></button></div>
+<script>
+const v=document.getElementById('v'),b=document.getElementById('b'),y=b.querySelector('i');
+b.onclick=()=>{if(!v.paused&&!v.ended)return;b.classList.add('y');v.currentTime=0;v.play().catch(()=>b.classList.remove('y'))};
+v.onended=()=>{y.textContent='Yana';b.classList.remove('y')};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!v.paused){v.pause();b.classList.remove('y')}});
+</script></body></html>
