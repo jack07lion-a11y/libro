@@ -154,8 +154,8 @@ def p(cv):
 @shot(7,(540,1050,1.7),"REKTOR: Unda men bilan do'st bo'ling.  AHMAD: Bajonidil!","YIRIK qo'l siqish, ikkovi kuladi. Kamera tepaga, oyga ko'tariladi.")
 def p(cv):
     night(cv,False,True)
-    A(cv,'rektor',300,1550,1.05,ar=(128,168),hR='grip',eyes='happy',mouth='GRIN',turn=.6);A(cv,'ahmad',740,1550,1.08,al=(-122,88),hl='grip',eyes='happy',mouth='A',turn=-.6)
-    clasp(cv,512,1312)
+    A(cv,'rektor',300,1550,1.05,ar=(128,168),hR='grip',eyes='happy',mouth='GRIN',turn=.6);A(cv,'ahmad',740,1550,1.08,al=(-122,88),hl='grip',eyes='happy',mouth='A',turn=-.6,fl=2)
+    pass
 # ===== 3-BOB: rektorat
 @shot(9,(540,1100,1.25),"XODIM: Fotima kim?  FOTIMA: Menman...  XODIM: Otangiz Ahmadmi? Kirakashlik qiladimi?  FOTIMA: Ha... ha...","Qo'l-oyog'i titraydi, daftar tushib ketadi.")
 def p(cv):
