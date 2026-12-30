@@ -41,3 +41,6 @@ python3 export_lib.py ../out s28               # tayyor .blend fayllar (docs/KUT
 - `films/fotima/`: heroes.py, sets.py, turn.py (personajni burish: yon, 3/4, orqa; `yaw`), board.py (41 kadr), anim_lib.py + film.py (harakat), sound.py (miks), cover.py, page.py.
 - Render: `OUT=papka python3 film.py video` (4 yadro, ~10 daqiqa), `python3 sound.py`, keyin ffmpeg bilan birlashtirish, `python3 page.py $OUT`. Ko'rib chiqish: `python3 film.py sheet 7 8`.
 - Burilish kerak bo'lgan har yangi Stick 2D ishda `turn.py` usulini ishlat (egasi so'ragan).
+
+## Kredit hisobi
+- Egasining kreditlar jadvali: Google Drive "Jasurbek - kredit hisobi" papkasi, "Jasurbek - kreditlar jadvali" (ID `1h1wBs8X73Yfk_JNLnrIpfYnOEsX7Gh-kK8HC4v0wS2c`). So'rasa yangila. Jumanazar ovozi jadvali alohida, unga aralashtirma.
