@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<title>Borono treyler</title>
+<meta name="claude:search" content="Borono, trailer of a hand-drawn 2D strategy game in Uzbek, for adults. The page plays a small preview at once and has one button that downloads the original 1080p video, showing progress from 0 to 100 percent and resuming after an interruption.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:wght@600&family=Commissioner:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#140a10;--ink:#f1e8de;--dim:#b3a398;--tile:#3fc1bb;--deep:#5a1c1a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Commissioner,system-ui,sans-serif;overflow-x:clip}
+video{display:block;width:100%;max-height:78vh;aspect-ratio:16/9;background:#000}
+main{max-width:1000px;margin:auto;padding:24px 16px 56px}
+h1{font:600 clamp(38px,8vw,52px)/1.05 Cormorant,Georgia,serif;margin:0 0 4px}
+p{margin:0;color:var(--dim)}
+button{position:relative;display:block;width:100%;min-height:72px;margin:24px 0 12px;padding:0 20px;border:0;border-radius:10px;overflow:hidden;background:var(--deep);color:#fff;font:600 20px/1.2 Commissioner,system-ui,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#fill{position:absolute;inset:0;background:#c4472c;transform-origin:left;transform:scaleX(0);transition:transform .25s linear}
+#label{position:relative;font-variant-numeric:tabular-nums}
+#note{min-height:3.1em}
+@media(prefers-reduced-motion:reduce){#fill{transition:none}}
+</style>
+</head>
+<body>
+<video id="film" src="preview_360.mp4" poster="poster.jpg" controls playsinline autoplay preload="auto"></video>
+<main>
+<h1>Borono</h1>
+<p>O‘yin treyleri, 66 soniya, 18+. Yuqorida tez ochiladigan 360p nusxa, pastdagi tugmada asl video: 55 MB, 1920×1080.</p>
+<button id="go" type="button"><span id="fill"></span><span id="label">Yuklab olish</span></button>
+<p id="note" role="status">Tugmani bir marta bosing. Internet uzilsa, qolgan joyidan davom etadi.</p>
+</main>
+<script>
+{
+// Each part: [file, bytes, sha256]
+const PARTS=[["p00.mp4", 4194304, "da37d0b121867364b34b765d60ab37fd031f376047a9fd07087e5939e6620d42"], ["p01.bin", 4194304, "3aee72f2f5066993bcecb5901d6fde73f68bd1ac2cdd420c053343b3adbeb5c2"], ["p02.bin", 4194304, "2cf85b8dd0d3d64281d695b900dfa4a1c8240876e738307516e9be167853cf71"], ["p03.bin", 4194304, "a1c1246afe72bc203a25a28b364452db6603f07c8209a0208d2d16b7e131a793"], ["p04.bin", 4194304, "12efb2b2eb5b231366ca8d31b16c94add6c852dacb066be387160110a3559688"], ["p05.bin", 4194304, "5e6c34f348f0258df78134d70fa091e17d1d7252c5236a0e8eee2f2de6544da5"], ["p06.bin", 4194304, "c1124c5a2771be197bd3663f9054e4595743684a979139813d53dedc96dd7282"], ["p07.bin", 4194304, "3c80b2f9e94fea39c311d32faa94d30abcf2e7cf9464f259b4739c012beb2e44"], ["p08.bin", 4194304, "979cbbc67ce415c411a65887c09b4d03e40b9e73658d7de2978c1cb889524ad1"], ["p09.bin", 4194304, "c485ab72e07d7028b0aa259624e4f08def9b9574446c960006d1a300cecfcd1d"], ["p10.bin", 4194304, "893ccb22aee411f34e02a34e3174f23a37cd36dbf28d8cc6a3e10799aa20d43b"], ["p11.bin", 4194304, "5ff8f500998ef8cb25e9058c62caf82d240b4f47862d0b8d5ee691642a4ccf0e"], ["p12.bin", 4194304, "4d931b2498b04f13217e57358df7d59a721d7869857279f699bbd88d70cf0e21"], ["p13.bin", 922874, "e089fc05300b9ad7df2fe21cfa8849aa9a5ce33c07e711b45c09242ea60a7da3"]], KEY='borono1-', NAME='Borono_treyler_1080p.mp4';
+const total=PARTS.reduce((s,p)=>s+p[1],0);
+const $=id=>document.getElementById(id), go=$('go'), label=$('label'), fill=$('fill'), note=$('note');
+const mb=n=>Math.round(n/1e6), wait=ms=>new Promise(r=>setTimeout(r,ms));
+const mem=[];            // finished parts, as Blobs
+let busy=false, done=0, live=0;
+$('film').play?.()?.catch(()=>{});   // with sound this may wait for a tap
+
+// Finished parts are kept in this browser, so closing the page loses nothing
+const dbReady=new Promise(res=>{try{const q=indexedDB.open('borono-film',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>res(q.result);q.onerror=q.onblocked=()=>res(null)}catch{res(null)}});
+const run=async(mode,f)=>{const db=await dbReady;if(!db)return;return new Promise(res=>{try{const t=db.transaction('p',mode),r=f(t.objectStore('p'));t.oncomplete=()=>res(r?.result);t.onerror=t.onabort=()=>res()}catch{res()}})};
+const paint=()=>{const f=Math.min(1,(done+live)/total);fill.style.transform=`scaleX(${f})`;if(busy)label.textContent=`${Math.floor(f*100)}%`};
+
+async function part(i){
+  const [file,size,sha]=PARTS[i];
+  const r=await fetch(file,{cache:'no-store'});if(!r.ok)throw Error(r.status);
+  const rd=r.body.getReader(),buf=new Uint8Array(size);let n=0;
+  for(;;){
+    let timer;const stall=new Promise((_,no)=>timer=setTimeout(()=>{rd.cancel().catch(()=>{});no(Error('stall'))},30000));
+    const {done:end,value}=await Promise.race([rd.read(),stall]).finally(()=>clearTimeout(timer));
+    if(end)break;if(n+value.length>size)throw Error('size');
+    buf.set(value,n);n+=value.length;live=n;paint();
+  }
+  if(n!==size)throw Error('size');
+  const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('');
+  if(h!==sha)throw Error('sha');
+  return new Blob([buf]);
+}
+async function save(){
+  label.textContent='100% · Saqlanmoqda';
+  const dl=await window.claude?.use('downloads');
+  if(!dl){label.textContent='Saqlash';note.textContent='Bu oynada saqlab bo‘lmadi. Sahifani claude.ai saytida yoki Claude ilovasida oching. Yuklangan qismi saqlanib turadi.';return}
+  try{
+    await dl.save({filename:NAME,data:new Blob(mem,{type:'video/mp4'})});
+    label.textContent='Tayyor · yana saqlash';note.textContent='Video saqlashga berildi. Uni telefoningizdagi yuklanmalar yoki galereyadan qidiring.';
+  }catch(e){
+    label.textContent='Saqlash';
+    note.textContent=e?.code==='declined'?'Saqlash bekor qilindi. Tugmani yana bossangiz, qayta yuklamasdan saqlaydi.':e?.code==='host_unavailable'?'Bu ilova faylni saqlay olmaydi. Sahifani brauzerda oching.':'Saqlanmadi. Bir ozdan keyin tugmani yana bosing.';
+  }
+}
+go.onclick=async()=>{
+  if(busy)return;busy=true;paint();
+  try{
+    for(let i=0;i<PARTS.length;i++){
+      if(mem[i])continue;
+      for(let k=0;;k++){
+        try{live=0;const b=await part(i);mem[i]=b;done+=b.size;live=0;run('readwrite',s=>s.put(b,KEY+i));note.textContent=`${mb(done)} / ${mb(total)} MB yuklandi. Sahifani ochiq qoldiring.`;paint();break}
+        catch(e){live=0;paint();note.textContent='Aloqa uzildi. O‘zi qayta ulanadi, yuklangani yo‘qolmaydi.';await wait(Math.min(15000,1000*2**k))}
+      }
+    }
+    await save();
+  }finally{busy=false}
+};
+(async()=>{ // bring back what an earlier visit downloaded
+  go.disabled=true;
+  await run('readwrite',s=>{const q=s.openKeyCursor();q.onsuccess=()=>{const c=q.result;if(c){if(!String(c.key).startsWith(KEY))s.delete(c.key);c.continue()}}});
+  for(let i=0;i<PARTS.length;i++){const b=await run('readonly',s=>s.get(KEY+i));if(b&&b.size===PARTS[i][1]){mem[i]=b;done+=b.size}}
+  go.disabled=false;paint();
+  if(done){label.textContent=done===total?'Saqlash':`Davom ettirish · ${Math.floor(done/total*100)}%`;note.textContent=done===total?'Video to‘liq yuklangan. Tugmani bosib saqlang.':'Avval yuklangan joyidan davom etadi.'}
+})();
+}
+</script>
+</body>
+</html>

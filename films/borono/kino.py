@@ -3,6 +3,8 @@ from sets import *
 from multiprocessing import Pool
 FPS=24;TOP=0;VHH=1080;PAD=290;Q=1.2
 SHOTS=[]
+OGIZ={}   # kadr nomi -> f(t): gapirayotgan og'iz holati 0 yopiq, 1 yarim, 2 ochiq (film.py to'ldiradi)
+def og(n,k,d=0):return lambda t:1. if (OGIZ[n](t) if n in OGIZ else d)==k else 0.
 def shot(sec,part,name,cam,his,tov,key=.6):
     def d(fn):SHOTS.append(dict(sec=sec,part=part,name=name,cam=cam,his=his,tov=tov,key=key,fn=fn));return fn
     return d

@@ -100,12 +100,12 @@ def f():
 def field(cv):grad(cv,['#8ac0d0','#ffe8b0','#ffcf88'],0,760);glow(cv,560,360,560,'#fff2c0',.9);hills(cv,640,36,'#b8c878','#8aa85a',9,0);adlan(cv,330,640,.42,.4);[tree(cv,x,730,s,'#7aa04a',int(x)) for x,s in((760,.7),(1500,1.0),(1180,.6))];ground(cv,720,'#c8b464','#7a7a3a',4,False)
 @shot(4.2,'II. TINCHLIK',"Birinchi saboq","OLMA ORTIDAN: oldinda ulkan xira olma. Fokus olmadan bolaga o'tadi.","Mehr. Otaning qo'li o'g'lining yelkasida: «Nafasingni ushla...»","Shamol, ota nafasi, yosh kamon g'ichiri.",.78)
 def f():
-    def two(cv):
-        A(cv,'kamonchi',560,1030,1.18,al=(-60,150),ar=(170,70),hR='flat',fr=2,turn=.6,gx=1,gy=.3,mouth='SMILE',eyes='happy',hr=5,light=('#ffe0a0',-1,.22))
+    def two(cv,m='SMILE'):
+        A(cv,'kamonchi',560,1030,1.18,al=(-60,150),ar=(170,70),hR='flat',fr=2,turn=.6,gx=1,gy=.3,mouth=m,eyes='happy',hr=5,light=('#ffe0a0',-1,.22))
         archer(cv,'bola',880,1030,1.12,light=('#ffe0a0',-1,.22),face=dict(eyes=('squeeze','dot'),mouth='GRIT'))
     def ap(cv):O(cv,poly([(1500,1500),(1530,760),(1860,760),(1900,1500)]),'#6b4a30',20);apple(cv,1690,590,185)
     m0,m1=(30,0,1.),(-30,-6,1.08);n0,n1=(70,0,1.),(-60,0,1.1)
-    return [Y(field,(0,0,1.02),(-10,0,1.05),blur=12),Y(two,m0,m1,blur=13,op=off(1.7,2.5)),Y(two,m0,m1,op=step(1.4,2.2)),Y(ap,n0,n1,op=off(1.7,2.5)),Y(ap,n0,n1,blur=20,op=step(1.4,2.2))],lambda cv,t:parts(cv,t,24,'#fff6c8',8,.2,(3,8))
+    return [Y(field,(0,0,1.02),(-10,0,1.05),blur=12),Y(two,m0,m1,blur=13,op=off(1.7,2.5)),*[Y(lambda c,m=m:two(c,m),m0,m1,op=lambda t,k=k:step(1.4,2.2)(t)*og('Birinchi saboq',k)(t)) for k,m in enumerate(('SMILE','E','A'))],Y(ap,n0,n1,op=off(1.7,2.5)),Y(ap,n0,n1,blur=20,op=step(1.4,2.2))],lambda cv,t:parts(cv,t,24,'#fff6c8',8,.2,(3,8))
 @shot(.9,'II. TINCHLIK',"O'q uchdi","TEZ: o'q bilan birga uchamiz. Keyingi kadrda flot ham xuddi shu o'q uchi shaklida keladi.","Quvonch bir lahza.","Vizz! va to'satdan jimlik.",.5)
 def f():
     def bg(cv):

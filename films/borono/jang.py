@@ -155,17 +155,17 @@ def f():
 def f():
     def sky(cv):grad(cv,['#2a4a80','#8a88a8','#ffc890','#ffe6b0'],0,440);glow(cv,960,360,620,'#fff0c0',.8);[cloud(cv,x,y,s,'#ffe6c8','#c88a88',.9) for x,y,s in((260,120,1.6),(1000,60,1.2),(1660,150,1.8))]
     def far(cv):tint(cv,lambda c:(hills(c,410,40,'#8a8aa8','#6a6a88',5,5,150),adlan(c,960,420,.34,.6)),'#ffcf94',.4);cv.drawPath(R(-400,425,2800,1200),fillp('#ffffff',shader=lin2((0,425),(0,900),['#d8a878','#4a3a34'])))
-    def king(cv):
+    def king(cv,m='M'):
         def d(c):
-            horse(c,900,1110,.86,'#e8e0d4',0,lambda q:A(q,'podsho',-10,-190,.86,al=(-60,60),ar=(170,-190),hR='grip',fr=2,pr=rotp(SABER,14),turn=.3),'#a83238','#b8b0a4')
+            horse(c,900,1110,.86,'#e8e0d4',0,lambda q:A(q,'podsho',-10,-190,.86,al=(-60,60),ar=(170,-190),hR='grip',fr=2,pr=rotp(SABER,14),turn=.3,mouth=m),'#a83238','#b8b0a4')
         graded(cv,d,900,1110,900,('#ffd090',1,.36),.18)
-    return [Y(sky,(0,-60,1.05),(0,0,1.02)),Y(far,(0,30,1.02),(0,0,1.02)),Y(lambda c:lashkar(c,440,14),(0,280,1.06),(0,0,1.02)),Y(lambda c:mist(c,370,190,'#ffdca8',.6),(0,60,1.),(0,0,1.)),Y(king,(0,-60,1.4),(0,30,.92))],lambda cv,t:(ray(cv,960,330,'#ffe0a0',.05,[i*30+t*2 for i in range(12)]),parts(cv,t,50,'#ffe0a0',4,.5,(2,6),70)),((4.2,9,5),(4.9,11,5),(5.6,13,5))
+    return [Y(sky,(0,-60,1.05),(0,0,1.02)),Y(far,(0,30,1.02),(0,0,1.02)),Y(lambda c:lashkar(c,440,14),(0,280,1.06),(0,0,1.02)),Y(lambda c:mist(c,370,190,'#ffdca8',.6),(0,60,1.),(0,0,1.)),*[Y(lambda c,m=m:king(c,m),(0,-60,1.4),(0,30,.92),op=og('Sanoqsiz',k)) for k,m in enumerate('MEA')]],lambda cv,t:(ray(cv,960,330,'#ffe0a0',.05,[i*30+t*2 for i in range(12)]),parts(cv,t,50,'#ffe0a0',4,.5,(2,6),70)),((4.2,9,5),(4.9,11,5),(5.6,13,5))
 @shot(3.6,'VI. LASHKAR',"Podshoh so'zi","PASTDAN YUQORIGA, YIRIK: podshoh osmonga suyangan, ortida yetti bayroq.","U buyurmaydi, iltimos qiladi. Shuning uchun ortidan borishadi.","Ovoz maydonda aks sado beradi. Javob: yuz ming tomoq.",.7)
 def f():
     def bg(cv):cv.save();cv.rotate(5,960,540);grad(cv,['#24407a','#a87a8a','#ffc080'],0,1000);glow(cv,560,700,560,'#ffe0a0',.8);[cloud(cv,x,y,s,'#ffdcc0','#b87a80') for x,y,s in((300,240,1.8),(1500,160,2.1))];cv.restore()
     def bn(cv):[banner(cv,x,y,s,QC[i],i%3-1) for i,(x,y,s) in enumerate(((40,1000,1.2),(300,1060,1.5),(560,980,1.1),(1180,1000,1.2),(1400,1080,1.6),(1690,1010,1.3),(860,960,.9)))]
-    def kg(cv):cv.save();cv.rotate(4,960,540);A(cv,'podsho',900,1420,1.85,al=(-120,60),hl='fist',ar=(190,-150),hR='grip',fr=2,pr=rotp(SABER,20),mouth='A',eyes='angry',bl=(-.4,.7),br=(-.4,.7),turn=.2,gx=.4,pitch=-.2,light=('#ffd090',-1,.40),dark=.03);cv.restore()
-    return [Y(bg,(0,0,1.),(0,20,1.05),blur=10),Y(bn,(0,30,1.),(0,-10,1.08),blur=3),Y(kg,(0,40,1.),(0,0,1.12))],lambda cv,t:parts(cv,t,50,'#ffe0a0',6,.8,(2,7),110)
+    def kg(cv,m='A'):cv.save();cv.rotate(4,960,540);A(cv,'podsho',900,1420,1.85,al=(-120,60),hl='fist',ar=(190,-150),hR='grip',fr=2,pr=rotp(SABER,20),mouth=m,eyes='angry',bl=(-.4,.7),br=(-.4,.7),turn=.2,gx=.4,pitch=-.2,light=('#ffd090',-1,.40),dark=.03);cv.restore()
+    return [Y(bg,(0,0,1.),(0,20,1.05),blur=10),Y(bn,(0,30,1.),(0,-10,1.08),blur=3),*[Y(lambda c,m=m:kg(c,m),(0,40,1.),(0,0,1.12),op=og("Podshoh so'zi",k,2)) for k,m in enumerate('MEA')]],lambda cv,t:parts(cv,t,50,'#ffe0a0',6,.8,(2,7),110)
 @shot(4.6,'VII. JANG',"Ikki daryo","JUDA KENG, YONDAN: chapda tong va Borono, o'ngda qora osmon va jirkanchlar. O'rtada bo'sh yer.","Bo'ron oldidan sukut. Shu bo'shliq hozir qonga to'ladi.","Shamol. Bitta ot kishnaydi. Qolgani jim.",.6)
 def f():
     def sky(cv):cv.drawPath(R(-400,-400,2800,2000),fillp('#ffffff',shader=lin2((100,0),(1820,0),['#ffdc9a','#f0a070','#7a3440','#1c0c18'],[0,.4,.62,1.])));glow(cv,240,470,420,'#fff0c0',.9);[cloud(cv,x,y,s,a,b) for x,y,s,a,b in((300,170,1.5,'#fff0d8','#e8a888'),(820,110,1.1,'#ffd8b8','#c87a70'),(1350,130,2.2,'#3a1a26','#1a0a12'),(1780,220,2.6,'#241018','#100610'))]
