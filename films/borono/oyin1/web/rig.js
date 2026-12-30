@@ -12,7 +12,7 @@ const chain=(...a)=>a.reduce(mul);
 const AT={img:[],sp:{},cfg:{}};
 function spr(c,n,x=0,y=0,r=0,sx=1,sy=sx){const s=AT.sp[n];if(!s)return;const k=s[7];if(!x&&!y&&!r&&sx===1&&sy===1){c.drawImage(AT.img[s[0]],s[1],s[2],s[3],s[4],-s[5]/k,-s[6]/k,s[3]/k,s[4]/k);return}
   c.save();c.translate(x,y);if(r)c.rotate(r);c.scale(sx,sy);c.drawImage(AT.img[s[0]],s[1],s[2],s[3],s[4],-s[5]/k,-s[6]/k,s[3]/k,s[4]/k);c.restore()}
-function javRear(c,out){const s=AT.sp['w.jav'],k=s[7],w=Math.max(1,out*k);c.drawImage(AT.img[s[0]],s[1],s[2],w,s[4],-s[5]/k,-s[6]/k,w/k,s[4]/k)}
+function javRear(c,dep,n='w.jav'){const s=AT.sp[n],k=s[7],w=Math.max(1,Math.min(s[3],(330-dep)*k+s[5]));c.drawImage(AT.img[s[0]],s[1],s[2],w,s[4],-s[5]/k,-s[6]/k,w/k,s[4]/k)}
 const BL={orc:['#3f9a2a','#1d5216','#86df5c'],man:['#bf1d1f','#5e0a0e','#ff6a55']};
 function limb(c,P,w0,w1,fill,shade=.24){          // uchi ingichkalashadigan yumshoq qo'l-oyoq
   const n=P.length,L=[],R=[];
@@ -51,14 +51,14 @@ class Rig{
   mat(part,u=.5){if(part==='head')return this.Hm;if(part==='body'||part==='shield')return this.U;if(part==='armL'||part==='armR'){const P=(part==='armL'?this.al:this.ar).P,i=cl(u,0,.999)*(P.length-1),j=i|0,q=v2(P[j],P[j+1],i-j);return chain(this.U,mT(q[0],q[1]),mR(Math.atan2(P[j+1][1]-P[j][1],P[j+1][0]-P[j][0])))}
     const P=this.lg[part==='legR'?1:0],i=cl(u,0,.999)*(P.length-1),j=i|0,q=v2(P[j],P[j+1],i-j);return mul(mT(q[0],q[1]),mR(Math.atan2(P[j+1][1]-P[j][1],P[j+1][0]-P[j][0])))}
   under(c,part,sp){for(const s of this.st)if(s.part===part){c.save();if(!sp){const m=this.mat(part,s.u);c.transform(...m)}c.translate(s.x,s.y);c.rotate(s.a+Math.sin(s.t*46)*.09*Math.exp(-s.t*7));c.scale(s.k,s.k);c.translate(-330,0);spr(c,s.n||'w.jav');c.restore()}}
-  over(c,part,sp){const down=-this.down;for(const s of this.st)if(s.part===part){c.save();if(!sp)c.transform(...this.mat(part,s.u));c.translate(s.x,s.y);c.rotate(s.a+Math.sin(s.t*46)*.09*Math.exp(-s.t*7));c.scale(s.k,s.k);c.translate(-330,0);javRear(c,580-s.dep);c.restore()}
+  over(c,part,sp){const down=-this.down;for(const s of this.st)if(s.part===part){c.save();if(!sp)c.transform(...this.mat(part,s.u));c.translate(s.x,s.y);c.rotate(s.a+Math.sin(s.t*46)*.09*Math.exp(-s.t*7));c.scale(s.k,s.k);c.translate(-330,0);javRear(c,s.dep,s.n);c.restore()}
     for(const w of this.w)if(w.part===part){c.save();const m=this.mat(part,w.u);if(!sp)c.transform(...m);wound(c,w,this.B,down-Math.atan2(m[1],m[0]));c.restore()}}
   drawArm(c,sd){const k=sd==='l'?'armL':'armR',g=this.c,a=sd==='l'?this.al:this.ar,[w0,,w2]=g.aw,lost=this.lost[k];this.under(c,k);c.save();c.transform(...this.U);let P=a.P;
     if(lost)P=P.slice(0,5);const fill=(g.short||g.bare)?g.skin:g.sleeve;limb(c,P,w0-4,lost?w0*.8:w2,fill);
     if(g.short)limb(c,P.slice(0,lost?4:6),w0*1.1,w0*1.0,g.sleeve,.3);
     if(g.bare&&!lost){c.beginPath();const q=P[3],r=P[1];c.moveTo(r[0]+8,r[1]+w0*.12);c.quadraticCurveTo(q[0],q[1]+w0*.32,P[4][0],P[4][1]+w0*.10);c.lineWidth=6.5;c.strokeStyle=INK;c.lineCap='round';c.stroke()}
     if(lost){const e=P[4];c.beginPath();c.ellipse(e[0],e[1],w0*.42,w0*.5,a.ua,0,TAU);c.fillStyle=this.B[0];c.fill();c.lineWidth=9;c.strokeStyle=INK;c.stroke();c.beginPath();c.arc(e[0],e[1],w0*.15,0,TAU);c.fillStyle='#f3ead0';c.fill();c.lineWidth=6;c.stroke()}
-    else{const wp=sd==='l'?this.wl:this.weapon;const of=sd==='l'?this.wlo||0:0,wr=(this.p.wl||0)*D2R;if(wp)spr(c,'w.'+wp,a.h[0]+Math.cos(wr)*of,a.h[1]+Math.sin(wr)*of,this.p[sd==='l'?'wl':'wa']*D2R,sd==='l'?this.wkl||1:this.wk);
+    else{const wp=sd==='l'?this.wl:this.weapon;const of=sd==='l'?this.wlo||0:0,wr=(this.p.wl||0)*D2R;if(this.str&&sd==='r'){const A=this.p.wa*D2R,k=this.wk,C_=Math.cos(A),S_=Math.sin(A),q=(x,y)=>[a.h[0]+(x*C_-y*S_)*k,a.h[1]+(x*S_+y*C_)*k],u=q(-118,-300),d=q(-118,300),m=this.str===1?this.al.h:q(-118,0);for(const[w_,cc]of[[13,INK],[5,'#fff6dc']]){c.beginPath();c.moveTo(...u);c.lineTo(...m);c.lineTo(...d);c.lineWidth=w_;c.strokeStyle=cc;c.lineJoin='round';c.stroke()}}if(wp)spr(c,'w.'+wp,a.h[0]+Math.cos(wr)*of,a.h[1]+Math.sin(wr)*of,this.p[sd==='l'?'wl':'wa']*D2R,sd==='l'?this.wkl||1:this.wk);
       const T=a.P[a.P.length-1],sg=sd==='l'?-1:1,px=-Math.sin(a.fa),py=Math.cos(a.fa),mir=px*-sg*.65-py*.76>0?-1:1,kd=sd==='l'?this.p.hl:this.p.hR;spr(c,this.who+'.'+kd,T[0],T[1],a.fa,1,kd==='open'?-mir:mir)}
     if(AT.sp[this.who+'.pauld'])spr(c,this.who+'.pauld',a.P[0][0],a.P[0][1],a.ua);
     c.restore();this.over(c,k)}
@@ -72,11 +72,11 @@ class Rig{
     this.under(c,'body');c.save();c.transform(...this.U);spr(c,this.body);c.restore();this.over(c,'body');
     this.drawArm(c,'l');
     if(this.lost.head){c.save();c.transform(...this.U);c.beginPath();c.ellipse(0,-g.shy-54,44,20,0,0,TAU);c.fillStyle=this.B[0];c.fill();c.lineWidth=10;c.strokeStyle=INK;c.stroke();c.beginPath();c.arc(0,-g.shy-56,10,0,TAU);c.fillStyle='#f3ead0';c.fill();c.lineWidth=5;c.stroke();c.restore()}
-    else{this.under(c,'head');c.save();c.transform(...this.Hm);spr(c,who+'.head_'+p.face);c.restore();this.over(c,'head')}
+    else{this.under(c,'head');c.save();c.transform(...this.Hm);spr(c,who+'.head_'+p.face);if(this.helm>0)spr(c,'w.dubulga');c.restore();this.over(c,'head')}
     if(this.shield&&this.shieldBack)this.drawShield(c);
     this.drawArm(c,'r');
     if(this.shield&&!this.shieldBack)this.drawShield(c)}
-  drawShield(c){const o=this.p.sh||[140,-190];this.under(c,'shield');c.save();c.transform(...this.U);spr(c,'w.'+this.shield,o[0],o[1],(this.p.sa||0)*D2R);c.restore();this.over(c,'shield')}
+  drawShield(c){const o=this.p.sh||[140,-190];this.under(c,'shield');c.save();c.transform(...this.U);spr(c,'w.'+this.shield,o[0],o[1],(this.p.sa||0)*D2R,this.shk||1);c.restore();this.over(c,'shield')}
   tick(dt){for(const w of this.w)w.t+=dt;for(const s of this.st)s.t+=dt}
   // nuqta (dunyo) qaysi a'zoga tegdi? pad: atrofidagi zaxira
   hit(x,y,pad=0){const g=this.c,q=ap(inv(this.root),x,y);

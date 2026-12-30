@@ -1,5 +1,6 @@
 """O'yin uchun bo'laklar: har personajning boshi (3 yuz), tanasi, panjasi, zirhi, poyabzali; qurollar; fon qabatlari -> oyin1/web/. python3 oyin_eksport.py"""
 from sarkarda import *
+from oyin_yangi import *
 from PIL import Image
 import json,cast,people
 W=os.path.join(os.path.dirname(os.path.abspath(__file__)),'oyin1/web');os.makedirs(W,exist_ok=True)
@@ -17,9 +18,9 @@ def skin(who,fn):
 def fig(cv,who,lx,cl=None,**k):
     p=base2();p.update(turn=.58,gx=1,gy=.05,eyes='angry',mouth='GRIT');p.update(k);f=CLS.get(who,Person)(cv,who,p,3);f.lx=lx;f.cloth=cl;return f
 OUT={}
-BOR=['sarkarda','himoyachi','nberuvchi','nberuvchi2','usta','askar1','askar2','askar3'];ORC=['jir','jir3','jir2','jbosh']
+BOR=['sarkarda','himoyachi','nberuvchi','nberuvchi2','usta','askar1','askar2','askar3'];ORC=['jir','jir3','jir2','jbosh']+YANGI
 for who in BOR+ORC:
-    c=CFG[who];orc=who in ORC;lx=-1 if orc else 1;K=.8 if who in('jbosh','askar1') else .7 if who=='sarkarda' else .6;g=lambda cv,**k:fig(cv,who,lx,**k)
+    c=CFG[who];orc=who in ORC;lx=-1 if orc else 1;K=.8 if who in('jbosh','askar1','jtem','jzug') else .7 if who=='sarkarda' else .6;g=lambda cv,**k:fig(cv,who,lx,**k)
     for n,k in(('n',{}),('a',dict(mouth='A')),('h',dict(eyes='shut' if orc else 'squeeze',mouth='GASP'))):part(f'{who}.head_{n}',lambda cv:(cv.translate(0,c['heady']),skin(who,lambda:g(cv,**k).head())),K)
     CL=[(None,'')] if not who.startswith('askar') else [(QC[i],str(i)) for i in range(4)]
     for cl,t in CL:part(f'{who}.body{t}',lambda cv:skin(who,lambda:fig(cv,who,lx,cl).body()),K)
@@ -56,6 +57,7 @@ for who in BOR+ORC:
 # ---- qurollar: ushlash nuqtasi (0,0)
 def SHD(c):return lambda cv:qalqon(cv,0,-10,230,370,c)
 for n,f in dict(jav=JAV,spear=SPEAR,axe=AXE,cleaver=CLEAVER,club=CLUB,hammer=HAMMER,pike=PIKE,saber=SABER,shield=SHD(NAVY),shield1=SHD(QC[1]),round0=lambda cv:round_(cv,0,0,104,QC[0]),round1=lambda cv:round_(cv,0,0,104,QC[2])).items():part('w.'+n,f,.8 if n in('hammer','saber','round0','round1','shield') else .62)
+for n,f in QUROL.items():part('w.'+n,f,.7)
 def smith(cv):       # sandon va cho'g'li o'choq
     S(cv,blob([(-70,0),(-52,-60),(52,-60),(70,0)],.3),'#6b4320',10,8);S(cv,blob([(-120,-118),(-70,-128),(100,-128),(104,-92),(50,-84),(40,-56),(-40,-56),(-50,-84),(-80,-92)],.35),'#75798a',10,9)
 part('w.sandon',smith,.6)
@@ -103,7 +105,7 @@ def row(fn,n,dx,k):
 for q in range(4):part(f'qator.b{q}',row(lambda c,i:ch(c,0,0,1,('askar1','askar2')[i%2],'tur',SPEAR,4,cloth=QC[q],sh='dumaloq',shw_=False),7,150,.1),.36,1500)
 for q in range(2):part(f'qator.j{q}',row(lambda c,i:ch(c,0,0,1,OW[(i+q)%3][0],'yur',(SPEAR,CLUB,AXE)[(i+q)%3],6,-1,1,shw_=False),6,185,.1),.36,1500)
 # ---- fon bo'laklari
-for i,(s,c,sh) in enumerate(((1.7,'#ffb888','#d0707a'),(1.2,'#ffc89a','#d8807c'),(.9,'#ffd4a4','#e08a7a'))):part(f'bulut.{i}',lambda cv:cloud(cv,0,0,s,c,sh,1),1.4)
+for i,(s,c,sh) in enumerate(((1.7,'#ffb888','#d0707a'),(1.2,'#ffc89a','#d8807c'),(.9,'#ffd4a4','#e08a7a'),(1.3,'#ffffff','#c4d4e8'),(1.3,'#6a6a9a','#3c3e6c'),(1.3,'#8a5a8a','#4a2a54'))):part(f'bulut.{i}',lambda cv:cloud(cv,0,0,s,c,sh,1),1.4)
 part('kema',lambda cv:shipd(cv,0,0,1),.66)
 [part(f'tosh.{i}',lambda cv:rock(cv,0,0,1,c),1.5) for i,c in enumerate(('#8a6460','#8a6a68'))]
 def pack(sp,MW=2048):
@@ -119,21 +121,16 @@ pages,pos=pack(SP)
 for i,p in enumerate(pages):
     Image.fromarray(p).save(f'{W}/a{i}.webp',lossless=True,quality=80,method=5)
 json.dump(dict(cfg=OUT,sp=pos,pages=len(pages)),open(W+'/atlas.json','w'),separators=(',',':'))
-# ---- katta fon rasmlari 2400 keng
-def big(name,fn,h,y0,alpha=True,k=1.4):
-    sf=skia.Surface(int(2400*k),int(h*k));cv=sf.getCanvas();cv.clear(0);cv.scale(k,k);cv.translate(0,-y0);fn(cv);im=Image.fromarray(sf.toarray(colorType=skia.kRGBA_8888_ColorType))
-    im.save(f'{W}/{name}.webp',quality=93,method=5) if alpha else im.convert('RGB').save(f'{W}/{name}.jpg',quality=94,subsampling=0)
-def wide(fn):return lambda cv:(cv.save(),cv.scale(1.25,1),fn(cv),cv.restore())
-def sky(cv):
-    grad(cv,['#33204a','#8a3a52','#ee7a48','#ffc878','#ffe6a8'],0,520);glow(cv,1450,440,620,'#ffe0a0',.75);cv.drawPath(blob(ell(1450,420,76,76,n=28)),fillp('#fff6d0'));wide(lambda c:hills(c,440,34,'#b8607a','#8a4468',5,0,170))(cv)
-    cv.drawPath(R(-20,464,2500,200),fillp('#ffffff',shader=lin2((0,464),(0,590),['#e8a088','#c07078','#8a4a64'])));cv.drawPath(R(-20,462,2500,4),fillp('#ffe0b0',.9))
-big('sky',sky,620,0,False)
-big('p3',wide(lambda c:plain(c,540,'#e29a72','#c8805e',1,10,90)),200,515)
-big('p2',wide(lambda c:(plain(c,640,'#d08a62','#b0705a',2,12,120),mist(c,630,80,'#ffc890',.25))),220,612)
-def p1(c):plain(c,752,'#b87650','#8a5240',3,12,130);[rock(c,x,y,q,'#8a6a68') for x,y,q in((490,806,.7),(1475,800,.8),(60,812,.6),(1040,815,.5))]
-big('p1',wide(p1),240,722)
-def p0(c):
-    plain(c,868,'#c08458','#4a2a2a',5,9,230,'#ffd8a0')
-    for x,y,s in((760,905,.4),(1180,1020,.9),(1730,1000,.8),(640,1035,.6)):rock(c,x,y,s,'#8a6460')
-big('p0',wide(p0),236,844)
+# ---- 10 muhit: har uroven uchun bitta tayyor fon (2400x1080)
+import sys
+def fon(i):
+    k=1.35;sf=skia.Surface(int(2400*k),int(1080*k));cv=sf.getCanvas();cv.scale(k,k);MUHIT[i](cv);im=Image.fromarray(sf.toarray(colorType=skia.kRGBA_8888_ColorType)).convert('RGB');im.save(f'{W}/m{i}.jpg',quality=91,subsampling=0,optimize=True);y=None
+    if OLD['near']:
+        cv.clear(0);cv.save();cv.clipRect(skia.Rect.MakeLTRB(-10,0,2410,753));OLD['near'](cv);cv.restore();a=sf.toarray(colorType=skia.kRGBA_8888_ColorType);r=np.where(a[...,3].max(1)>8)[0]
+        if len(r):y=int(r.min());Image.fromarray(a[y:r.max()+1]).save(f'{W}/o{i}.webp',quality=92,alpha_quality=100,method=5);y=[round(y/k,2),round((r.max()+1-y)/k,2)]
+    return im.resize((640,288),Image.LANCZOS),y
+if __name__=='__main__':
+    from multiprocessing import Pool
+    with Pool(4) as P_:T=P_.map(fon,range(10))
+    th=Image.new('RGB',(3200,576));[th.paste(t,(i%5*640,i//5*288)) for i,(t,_) in enumerate(T)];th.save(W+'/th.jpg',quality=88);A=json.load(open(W+'/atlas.json'));A['old']=[y for _,y in T];json.dump(A,open(W+'/atlas.json','w'),separators=(',',':'))
 print(len(SP),'bo\'lak',len(pages),'varaq')

@@ -65,6 +65,7 @@ class Tribe(Person):
     def body(s):
         Person.body(s);t=s.p['turn']*17;T=s.c['shy']
         for i in range(-3,4):s.ink(blob(s.D(ell(t+i*17,-T+22-abs(i)*8,8,11))),'#f4ead0',5)
+HS={}      # yangi jirkanchlarning shoxlari (oyin_yangi.py)
 class Jir(Person):
     """Jirkanch: keng qurbaqa og'iz, uch ko'z, so'gal; ustida eski kemaning zanglagan bo'laklari."""
     def render(s,mid=None):
@@ -86,7 +87,7 @@ class Jir(Person):
         p=s.p;w,h=s.c['hw'],s.c['hh'];sk=SK[s.who];dk=mix(sk,'#1d1a20',.35);t=p['turn'];cx=t*46;py=p['pitch']*14;q=lambda a,j=1.:s.Hd(s.w(a,j));cv=s.cv
         for sg in(-1,1):      # yirtiq quloq
             s.ink(blob(q([(sg*w*.86,-20),(sg*w*1.36,-h*.62),(sg*w*1.62,-h*.52),(sg*w*1.42,-h*.24),(sg*w*1.52,0),(sg*w*1.24,h*.06),(sg*w*.9,h*.3)]),.5),sk);s.line(q([(sg*w*1.02,-4),(sg*w*1.36,-h*.36)]),LW*.55,dk)
-        hs=dict(jir=[(-.5,60),(.05,88),(.55,54)],jir2=[(-.62,120),(.62,96)],jbosh=[(-.72,150),(.72,150)],jir3=[(-.4,70),(.4,70)],jolim=[])[s.who]
+        hs=dict(jir=[(-.5,60),(.05,88),(.55,54)],jir2=[(-.62,120),(.62,96)],jbosh=[(-.72,150),(.72,150)],jir3=[(-.4,70),(.4,70)],jolim=[]).get(s.who,HS.get(s.who,[]))
         for k,H_ in hs:
             x=k*w;s.ink(blob(q([(x-26,-h*.84),(x-12+k*40,-h*.9-H_*.6),(x+k*92,-h*.9-H_),(x+20+k*46,-h*.9-H_*.4),(x+28,-h*.84)]),.6),'#e6d9b4')
         F=blob(q([(-w*.42,-h*1.0),(0,-h*.94),(w*.46,-h*1.02),(w*.86,-h*.7),(w*.98,-h*.1),(w*1.1,h*.42),(w*.82,h*.88),(w*.3,h*1.06),(-w*.3,h*1.06),(-w*.84,h*.88),(-w*1.1,h*.42),(-w*.98,-h*.1),(-w*.84,-h*.7)]));s.ink(F,sk)
