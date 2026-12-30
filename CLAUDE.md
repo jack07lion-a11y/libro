@@ -11,6 +11,9 @@ Bu repo egasining (Jasurbek, "shef") kino, multfilm, montaj va tajribalari uchun
 - Pulli ovoz/musiqa (ElevenLabs) dan oldin narxini ayt.
 - Yangi ish tugagach shu faylni va kerakli bo'lsa `docs/` ni yangila, modelni `library/` ga qo'sh.
 
+## Stick 2D uslubi (muhim)
+- "Stick 2D" deyilsa: `skills/stick-2d-animatsiya/SKILL.md` ni o'qib, aynan shunday qil. Nomi shunaqa, lekin chiziqli odam EMAS: oq personaj, qalin qora kontur, jonli mimika ("Uyda to'p o'ynama!"). Uslubni hech qachon o'zgartirma; Reshotka/Eshik/Quduq boshqa uslub.
+
 ## Nima qayerda
 - `docs/TEMUR.md`: Temur filmining to'liq pasporti (syujet, matnlar, ovozlar, uslub, xatolar va saboqlar). Temur yoki shu uslub kerak bo'lsa o'qi.
 - `library/*.lib`: hamma tayyor model (93 MB). `docs/KUTUBXONA.md`: ro'yxat va ishlatish. `docs/kutubxona.jpg`: rasmli katalog.
