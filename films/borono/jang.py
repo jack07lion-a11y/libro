@@ -123,15 +123,6 @@ def f():
             for x,y in((250,905),(1180,955)):c.drawPath(blob([(x-34,y+2),(x-6,y-30),(x+20,y-48),(x+46,y-38),(x+26,y-26),(x+14,y),(x-50,y+16)],.8),fillp('#000000'))
         sil(cv,d,'#0a0408','#ff9a6a',(4,-5))
     return [Y(sky,(0,0,1.),(0,-10,1.04)),Y(land,(0,0,1.),(0,-6,1.06)),Y(dead,(0,0,1.),(0,-4,1.08)),Y(fg,(0,0,1.),(-26,0,1.12))],lambda cv,t:([bird(cv,700+t*50+a,220+b+math.sin(t*3+a)*10,1.1) for a,b in((0,0),(120,50),(260,-20),(420,60))],parts(cv,t,40,'#c8b0a0',5,.4,(2,6),60,skia.BlendMode.kSrcOver,.6))
-@shot(3.6,'V. BUGUN',"Birinchi qon","YELKA BALANDLIGIDA, KAMERA YUGURADI: qirg'oq qishlog'i yonmoqda. Soqchi bolani to'sib oldinga chiqadi.","Endi yopiq soya emas. Qilich tegadi, qon otiladi. Bola hammasini ko'radi.","Tig' shaqillashi, olov, bo'g'iq nafas.",.6)
-def f():
-    def bg(cv):grad(cv,['#140c1c','#5a1e24','#e8642a'],0,760);[smoke(cv,x,520,1.5,'#1a0e16') for x in(260,900,1650)];[house(cv,x,740,w,h,'#7a4a3a',i+3,None,.9) for i,(x,w,h) in enumerate(((170,260,300),(620,200,220),(1330,220,260),(1740,280,330)))];fires(cv,((140,480,1.),(640,560,.7),(1360,520,.8),(1760,450,1.1)));fighters(cv,790,.34,12,3,'#1a0a12','#ff8a3a')
-    def mid(cv):ground(cv,800,'#6a3428','#1e0e14',5,True);cv.drawPath(blob(ell(1080,980,300,40)),fillp('#7a0c14'));splat(cv,1180,960,60,5,RED,20,False)
-    def duel(cv):
-        A(cv,'jir2',620,990,1.12,al=(-110,60),ar=(230,-60),hR='grip',fr=2,pr=rotp(SABER,78),mouth='GRIN',turn=.6,gx=1,lean=12,light=('#ff9a4a',-1,.36),dark=.12);A(cv,'posbon',1190,1000,1.02,al=(-120,40),ar=(130,-50),hl='open',hR='open',mouth='A',eyes='squeeze',turn=-.5,lean=17,hr=14,bl=(.8,-.6),br=(.8,-.6),light=('#ff9a4a',1,.30),dark=.05)
-        arcblood(cv,[(1000,640),(1160,330),(1430,430)],24,RED,3);splat(cv,1110,720,52,3,RED,-60)
-    def kid(cv):A(cv,'bola',1610,1130,1.2,al=(-10,40),ar=(10,40),hl='fist',hR='fist',fl=2,fr=2,mouth='O',eyes='tiny',turn=-.5,gx=-1,bl=(1,-1),br=(1,-1),light=('#ff9a4a',-1,.36),dark=.15)
-    return [Y(bg,(40,0,1.02),(-40,0,1.08),blur=6),Y(mid,(30,0,1.),(-30,0,1.08)),Y(duel,(60,0,1.),(-60,0,1.12)),Y(kid,(110,0,1.),(-60,0,1.16),blur=2)],lambda cv,t:parts(cv,t,60,'#ff9a3a',4,1.,(2,8),120),((1.4,18,5),)
 @shot(5.4,'VI. LASHKAR',"Yetti qo'l, bitta xarita","TIK TEPADAN: dumaloq stolda Borono xaritasi. Har qirol o'z donasini suradi: otliq, kamonchi, devor, kema.","Bu shunchaki urush emas, bu o'yin: har qirolning o'z vazifasi va strategiyasi bor. O'yin tili shu kadrda tug'iladi.","Yog'och donalar taqillashi, har qo'lga bitta zarba.",.7)
 def f():
     def tb(cv):
@@ -206,21 +197,3 @@ def f():
     osc=lambda j:(lambda t:1. if int(t*7)%2==j else 0.)
     def fg(cv):g=np.random.default_rng(2);[rough(cv,[(x,1330),(x-60,1080),(x-190,980-g.uniform(0,90))],24,'#1a0e14',i,True) for i,x in enumerate(range(-100,2200,95))]
     return [Y(bg,(80,0,1.04),(-80,0,1.04),blur=7),Y(mid,(-40,0,1.),(40,0,1.)),Y(hero(0,0),(-20,0,1.),(30,0,1.05),op=osc(0)),Y(hero(1,-16),(-20,0,1.),(30,0,1.05),op=osc(1)),Y(lambda c:(dust(c,420,1070,1.3,'#ffd8a0',.6,5),dust(c,1150,1090,.8,'#ffd8a0',.4,6))),Y(fg,(700,0,1.),(-700,0,1.),blur=16,ease_=False)],lambda cv,t:parts(cv,t,50,'#ffe0a0',7,.3,(2,8),-420)
-@shot(1.3,'VII. JANG',"Tegdi","ZARBGA MOS KESIM: o'q ekranni kesib o'tib jirkanchning ko'ziga sanchiladi.","Birinchi javob. Yuz yillik qarz.","TUQ. Xirillash.",.6)
-def f():
-    def bg(cv):grad(cv,['#2a1018','#8a2a20','#ff8a3a'],0,1000);fighters(cv,960,.7,8,5,'#2a0e14','#ff9a4a')
-    def j(cv):
-        cv.save();cv.rotate(9,960,540);A(cv,'jir',1010,1290,2.0,al=(-150,-60),ar=(160,-40),hl='open',hR='open',mouth='A',eyes='tiny',turn=.1,lean=10,hr=12,light=('#ffa04a',-1,.36),dark=.05);cv.restore()
-        splat(cv,880,480,84,6,GRN,205);arcblood(cv,[(860,470),(560,220),(330,420)],26,GRN,4);arrowp(cv,(330,330),(820,470),1.5)
-    return [Y(bg,(0,0,1.),(20,0,1.05),blur=10),Y(j,(-40,0,1.),(40,0,1.1))],lambda cv,t:flash(cv,.8-t*9,'#fff0d0'),((0,30,6),)
-@shot(3.4,'VII. JANG',"To'qnashuv","OLOMON ICHIDA, QO'LDA TUTILGAN KAMERA: qahramon qilich bilan. Ob'ektivga qon sachraydi.","Go'zallik tugadi. Urush iflos, tor va qonli. Biz ham ichidamiz.","Temir, baqiriq, keyin hammasi suv ostidagidek bo'g'iladi.",.55)
-def f():
-    def bg(cv):grad(cv,['#1c1018','#7a2a22','#ff8a3a','#ffc070'],0,760);[smoke(cv,x,520,1.6,'#1a0e14') for x in(150,1000,1750)];fighters(cv,730,.36,16,8,'#3a141c','#ffb060');fires(cv,((330,700,.6),(1580,690,.7)))
-    def mid(cv):fighters(cv,900,.62,9,4,'#1a0a12','#ff9a4a');cv.drawPath(R(-400,900,2800,800),fillp('#ffffff',shader=lin2((0,900),(0,1080),['#4a1a1a','#1a080c'])))
-    def hero(cv):
-        cv.drawPath(blob(ell(900,1010,460,44)),fillp('#6a0a12'));tint(cv,lambda c:(body(c,'jir2',250,1060,.8,84,mouth='GASP'),body(c,'posbon2',1560,1060,.8,-84)),'#1a0a10',.35);splat(cv,470,1030,50,2,GRN,None,False);splat(cv,1390,1040,60,3,RED,None,False)
-        A(cv,'jir',1290,1010,1.18,al=(-150,-80),ar=(140,-120),hl='open',hR='grip',pr=rotp(CLUB,50),mouth='GASP',eyes='tiny',turn=-.3,lean=16,hr=16,light=('#ffa04a',1,.36),dark=.08)
-        A(cv,'kamonchi',730,1020,1.22,al=(-120,60),ar=(200,-70),hl='fist',hR='grip',fr=2,pr=rotp(SABER,64),mouth='GRIT',eyes='angry',bl=(-.4,.8),br=(-.4,.8),turn=.6,gx=1,lean=9,light=('#ffa04a',-1,.32),dark=.02);splat(cv,640,660,20,7,RED,None,False)
-        sw=[(560,250),(900,60),(1290,280),(1420,700)];p=curve(sw,False);cv.drawPath(blob([(520,300),(700,130),(930,40),(1180,120),(1350,340),(1420,700),(1290,400),(1120,220),(920,140),(720,190)],.9),fillp('#fff4d8',.75,3));arcblood(cv,[(1150,640),(1330,260),(1680,300)],28,GRN,8);splat(cv,1180,680,56,5,GRN,-40)
-    def lens(cv):[splat(cv,x,y,r,s_,c,None,False,.88) for x,y,r,s_,c in((190,190,88,3,RED),(1720,830,110,8,RED),(1560,130,46,6,GRN),(420,900,50,12,RED))]
-    return [Y(bg,(0,0,1.02),(-30,0,1.06),blur=6),Y(mid,(0,0,1.),(-20,0,1.06),blur=2),Y(hero,(40,0,1.),(-40,0,1.1)),Y(lens,blur=9,op=lambda t:1. if t>1.5 else 0.)],lambda cv,t:parts(cv,t,70,'#ffa04a',4,1.,(2,8),140),((.0,9,.3),(1.5,34,5))

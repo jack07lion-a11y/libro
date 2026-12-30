@@ -83,7 +83,7 @@ def f():
         graded(cv,go,800,900,1300,('#ffb070',1,.42),.12)
     return [Y(bg,(0,0,1.05),(-50,0,1.1),blur=22),Y(hand,(30,0,1.),(-16,0,1.05))],lambda cv,t:(parts(cv,t,26,'#ffc070',3),flash(cv,(t-1.82)*9,'#050308'))
 # ============================ II. TINCHLIK
-@shot(5.0,'II. TINCHLIK',"Ota va o'g'il","ORQADAN, KENG: kran sekin ko'tariladi, tepalik ortidan Adlan ochiladi.","Uy. Hamma narsa joyida. Yo'qotishga arziydigan narsa shu.","Tong qushlari, uzoqda shahar qo'ng'irog'i. Yozuv: BIR KUN OLDIN",.72)
+@shot(5.0,'II. TINCHLIK',"Ota va o'g'il","ORQADAN, KENG: kran sekin ko'tariladi, tepalik ortidan Adlan ochiladi.","Uy. Hamma narsa joyida. Yo'qotishga arziydigan narsa shu.","Tong qushlari, uzoqda shahar qo'ng'irog'i. Yozuv: YUZ YIL KEYIN",.72)
 def f():
     def sky(cv):grad(cv,['#3f7fb0','#f0c08a','#ffdf9a','#ffc47a'],0,800);glow(cv,1240,430,520,'#fff0b0',.95);cv.drawPath(blob(ell(1240,430,112,112,n=24)),fillp('#fffbe6'));[cloud(cv,x,y,s,'#fff0dc','#f0b088',.9) for x,y,s in((300,240,1.5),(760,170,.9),(1740,260,1.4))]
     def far(cv):tint(cv,lambda c:(hills(c,600,50,'#a9b4d0','#8a96b8',5,5,150),adlan(c,1240,650,.62,.5)),'#ffcf94',.34)
@@ -96,7 +96,7 @@ def f():
     def fg(cv):
         g=np.random.default_rng(3)
         for i in range(70):x=g.uniform(-200,2100);h=g.uniform(160,420);rough(cv,[(x,1240),(x+g.uniform(-30,60),1000-h*.3),(x+g.uniform(0,140),1060-h)],20,'#160f1e',i,True)
-    return [Y(sky,(0,-20,1.05),(0,30,1.05)),Y(far,(0,40,1.),(-20,-10,1.03)),Y(lambda c:mist(c,560,220,'#ffe0b0',.7),(0,30,1.),(0,-10,1.)),Y(mid,(0,70,1.),(-34,-10,1.05)),Y(near,(20,150,1.),(-60,0,1.1)),Y(fg,(40,190,1.),(-130,120,1.12),blur=15)],lambda cv,t:(ray(cv,1240,430,'#ffe0a0',.07,[i*30+t*3 for i in range(12)]),[bird(cv,500+t*46+a,360-t*12+b,.9) for a,b in((0,0),(70,-34),(120,20))],parts(cv,t,20,'#fff0b0',5,.3,(2,5)),card(cv,"BIR KUN OLDIN",960,560,46,smooth(t/.7)*(1-smooth((t-1.7)/.6)),'#ffffff'),flash(cv,1-t/.6,'#050308'))
+    return [Y(sky,(0,-20,1.05),(0,30,1.05)),Y(far,(0,40,1.),(-20,-10,1.03)),Y(lambda c:mist(c,560,220,'#ffe0b0',.7),(0,30,1.),(0,-10,1.)),Y(mid,(0,70,1.),(-34,-10,1.05)),Y(near,(20,150,1.),(-60,0,1.1)),Y(fg,(40,190,1.),(-130,120,1.12),blur=15)],lambda cv,t:(ray(cv,1240,430,'#ffe0a0',.07,[i*30+t*3 for i in range(12)]),[bird(cv,500+t*46+a,360-t*12+b,.9) for a,b in((0,0),(70,-34),(120,20))],parts(cv,t,20,'#fff0b0',5,.3,(2,5)),card(cv,"YUZ YIL KEYIN",960,560,46,smooth(t/.7)*(1-smooth((t-1.7)/.6)),'#ffffff'),flash(cv,1-t/.6,'#050308'))
 def field(cv):grad(cv,['#8ac0d0','#ffe8b0','#ffcf88'],0,760);glow(cv,560,360,560,'#fff2c0',.9);hills(cv,640,36,'#b8c878','#8aa85a',9,0);adlan(cv,330,640,.42,.4);[tree(cv,x,730,s,'#7aa04a',int(x)) for x,s in((760,.7),(1500,1.0),(1180,.6))];ground(cv,720,'#c8b464','#7a7a3a',4,False)
 @shot(4.2,'II. TINCHLIK',"Birinchi saboq","OLMA ORTIDAN: oldinda ulkan xira olma. Fokus olmadan bolaga o'tadi.","Mehr. Otaning qo'li o'g'lining yelkasida: «Nafasingni ushla...»","Shamol, ota nafasi, yosh kamon g'ichiri.",.78)
 def f():
@@ -106,7 +106,7 @@ def f():
     def ap(cv):O(cv,poly([(1500,1500),(1530,760),(1860,760),(1900,1500)]),'#6b4a30',20);apple(cv,1690,590,185)
     m0,m1=(30,0,1.),(-30,-6,1.08);n0,n1=(70,0,1.),(-60,0,1.1)
     return [Y(field,(0,0,1.02),(-10,0,1.05),blur=12),Y(two,m0,m1,blur=13,op=off(1.7,2.5)),Y(two,m0,m1,op=step(1.4,2.2)),Y(ap,n0,n1,op=off(1.7,2.5)),Y(ap,n0,n1,blur=20,op=step(1.4,2.2))],lambda cv,t:parts(cv,t,24,'#fff6c8',8,.2,(3,8))
-@shot(.9,'II. TINCHLIK',"O'q uchdi","TEZ: o'q bilan birga uchamiz. O'q yo'nalishi keyingi kadrdagi yulduz bilan bir xil.","Quvonch bir lahza.","Vizz! va to'satdan jimlik.",.5)
+@shot(.9,'II. TINCHLIK',"O'q uchdi","TEZ: o'q bilan birga uchamiz. Keyingi kadrda flot ham xuddi shu o'q uchi shaklida keladi.","Quvonch bir lahza.","Vizz! va to'satdan jimlik.",.5)
 def f():
     def bg(cv):
         cv.save();cv.rotate(24,960,540);grad(cv,['#8ac0d0','#ffe8b0','#e8a860'],100,1000);g=np.random.default_rng(2)
@@ -114,7 +114,7 @@ def f():
         cv.restore()
     return [Y(bg,(-160,-70,1.15),(160,70,1.15),blur=5,ease_=False),Y(lambda c:arrowp(c,(560,360),(1240,663),1.7),(-120,-54,1.),(120,54,1.04),ease_=False)]
 # ============================ III. YUZ YIL OLDIN
-@shot(5.4,'III. YUZ YIL OLDIN',"Tushgan yulduz","KENG, SUV BO'YIDA: qizaloq mitti, osmon ulkan. Yulduz o'q yo'lidan tushadi.","Go'zallik. U yulduzga qo'l cho'zadi. Biz esa bilamiz: bu yulduz emas.","Chigirtka, suv. Pastdan sekin gumburlash. Yozuv: YUZ YIL OLDIN",.62)
+@shot(5.4,'III. YUZ YIL OLDIN',"Tushgan yulduz","KENG, SUV BO'YIDA: qizaloq mitti, osmon ulkan. Bitta yulduz boshqalaridan yorug'roq.","Go'zallik. U yulduzga qo'l cho'zadi. Biz esa bilamiz: bu yulduz emas.","Chigirtka, suv. Pastdan sekin gumburlash. Yozuv: YUZ YIL OLDIN",.62)
 def f():
     def sky(cv):grad(cv,['#050a22','#142a5a','#2f5a8a','#6a9ab0'],0,720);stars(cv,320,640,8);mist(cv,-60,560,'#8ab0ff',.12)
     def land(cv):sil(cv,lambda c:hills(c,640,60,'#000000','#000000',7,0,170,True),'#0f1a3a');cv.drawPath(R(-400,690,2800,900),fillp('#ffffff',shader=lin2((0,690),(0,1080),['#5a8aa8','#0e1f48'])));g=np.random.default_rng(4);[rough(cv,[(x,y),(x+60,y-3),(x+130,y)],3+(y-690)*.012,'#b8e0f0',i,True,.4) for i,(x,y) in enumerate(zip(g.uniform(-100,1900,70),g.uniform(700,960,70)))]
@@ -215,14 +215,14 @@ def f():
     def boat(cv):cv.drawPath(blob(ell(1530,556,56,24)),fillp('#06142a',.4,6));O(cv,blob([(1590,540),(1545,514),(1480,518),(1466,540),(1480,562),(1545,566)],.7),'#e0b070',7);O(cv,blob([(1516,488),(1538,540),(1516,592),(1524,540)],.6),'#fff6e0',6);cv.drawPath(blob(ell(1490,540,10,10)),fillp(NAVY));glow(cv,1530,540,70,'#fff0b0',.35)
     return [Y(water,(60,0,1.1),(-40,0,1.1)),Y(sh,(-560,0,1.),(300,0,1.),ease_=False),Y(fl,(-620,0,1.),(200,0,1.),ease_=False),Y(boat,(-60,0,1.),(0,0,1.),ease_=False)]
 # ============================ V. BUGUN
-@shot(5.2,'V. BUGUN',"Bola ko'rmayapti","YIRIK + CHUQUR FON: bola oldinda kuladi. Ortida, xira tumanda, yelkanlar ko'tariladi. Fokus orqaga o'tadi.","Eng katta taranglik: biz ko'ramiz, bola yo'q. Baqirging keladi.","Mayin to'lqin, bolaning xirgoyisi. Musiqa yo'q. Yozuv: BUGUN",.8)
+@shot(5.2,'V. BUGUN',"Bola ko'rmayapti","YIRIK + CHUQUR FON: bola oldinda kuladi. Ortida, xira tumanda, yelkanlar ko'tariladi. Fokus orqaga o'tadi.","Eng katta taranglik: biz ko'ramiz, bola yo'q. Baqirging keladi.","Mayin to'lqin, bolaning xirgoyisi. Musiqa yo'q.",.8)
 def f():
     def sky(cv):grad(cv,['#7ab0c0','#d8d8c0','#ffe0b0'],0,660);glow(cv,1400,420,420,'#fff0d0',.6);sea(cv,610,'#7ab0b0','#3a7080','#ffffff',4,50,.7)
     def fl(cv):tint(cv,lambda c:([ship(c,x,612,s,det=False) for x,s in((760,.4),(1000,.52),(1270,.66),(1540,.5),(1790,.62))],[ship(c,x,650,s) for x,s in((880,.62),(1150,.86),(1480,.95),(1760,.8))]),'#8a98a0',.35)
     def beach(cv):cv.drawPath(blob([(-400,860),(300,810),(1000,830),(1700,800),(2400,840),(2400,1500),(-400,1500)],.8),fillp('#ffffff',shader=lin2((0,800),(0,1080),['#f0d8a0','#b88a54'])))
     boy=lambda c:(A(c,'bola',480,1330,2.0,al=(-20,40),ar=(64,-6),hR='flat',fr=2,hl='relax',mouth='SMILE',eyes='happy',turn=-.25,hr=-6,light=('#ffe8c0',1,.16)),apple(c,644,888,58))
     a,b=(0,0,1.),(-10,0,1.05);p,q=(0,0,1.04),(-60,0,1.14);A_,B_=(60,290,1.),(-40,0,1.06)
-    return [Y(sky,a,b,blur=9),Y(fl,A_,B_,blur=16,op=off(2.8,3.6)),Y(fl,A_,B_,op=step(2.6,3.4)),Y(lambda c:sea(c,650,'#7ab0b0','#3a7080','#ffffff',6,50,.7),a,b,blur=6),Y(lambda c:mist(c,470,260,'#f4ecd8',1.),(0,0,1.),(0,50,1.),op=lambda t:1-.75*smooth((t-1.5)/3)),Y(beach,a,b,blur=7),Y(boy,p,q,op=off(2.9,3.7)),Y(boy,p,q,blur=12,op=step(2.6,3.4))],lambda cv,t:(card(cv,"BUGUN",1360,300,46,smooth((t-.3)/.5)*(1-smooth((t-1.6)/.5)),'#ffffff'),flash(cv,1-t/.4,'#0c2038'))
+    return [Y(sky,a,b,blur=9),Y(fl,A_,B_,blur=16,op=off(2.8,3.6)),Y(fl,A_,B_,op=step(2.6,3.4)),Y(lambda c:sea(c,650,'#7ab0b0','#3a7080','#ffffff',6,50,.7),a,b,blur=6),Y(lambda c:mist(c,470,260,'#f4ecd8',1.),(0,0,1.),(0,50,1.),op=lambda t:1-.75*smooth((t-1.5)/3)),Y(beach,a,b,blur=7),Y(boy,p,q,op=off(2.9,3.7)),Y(boy,p,q,blur=12,op=step(2.6,3.4))],lambda cv,t:flash(cv,1-t/.4,'#0c2038')
 @shot(2.2,'V. BUGUN',"Olma","YERDAN, YIRIK: olma qumga dumalab tushadi. Soya. Oyoq. (Birinchi oyoqning takrori.)","Tushunamiz: yuz yil oldingi balo endi bu yerda. Bolalik shu soniyada tugadi.","To'lqin orqaga tortiladi. Sukut. BUM.",.3)
 def f():
     def bg(cv):grad(cv,['#8ab0b8','#e8dcc0'],0,560);sea(cv,520,'#7ab0b0','#4a8088','#ffffff',4,40,.7);cv.drawPath(blob([(-400,700),(400,670),(1200,690),(2400,660),(2400,1500),(-400,1500)],.8),fillp('#ffffff',shader=lin2((0,660),(0,1000),['#e8cc94','#8a6440'])))

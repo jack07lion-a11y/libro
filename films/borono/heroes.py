@@ -29,7 +29,9 @@ J=dict(hw=172,hh=112,shw=126,U=128,F=124,aw=(92,78,66),R=60,hip=130,leg=92,H=560
 person('jir','fat',**J,top='#5a3b3f',top2='#7a4a44',sleeve='short',pants='#3a2a30',shoe='#66703e',hair='none')
 person('jir2','fat',**{**J,'hw':150,'hh':122,'H':620,'heady':410,'shy':306,'leg':120,'hip':104,'shw':104},top='#46404f',sleeve='short',pants='#2f2830',shoe='#66703e',hair='none')
 person('jbosh','fat',**{**J,'H':700,'heady':470,'shy':360,'shw':158,'hip':160,'leg':120,'hw':184,'hh':126,'U':150,'F':140,'aw':(110,92,76),'R':70},top='#4a2330',sleeve='short',pants='#2b1e2a',shoe='#5a5f3a',hair='none')
-SK=dict(jir='#9bb356',jir2='#c08a7c',jbosh='#7f9a4c')
+person('jir3','fat',**J,top='#2f4a63',top2='#466a80',sleeve='short',pants='#2a2a3a',shoe='#5a5470',hair='none')
+person('jolim','fat',**{**J,'hw':150,'hh':126,'H':640,'heady':420,'shy':300,'leg':120,'hip':92,'shw':80,'aw':(66,58,52),'R':50},top='#dfe6ea',top2='#9fd0c8',sleeve='long',pants='#3a4658',shoe='#4a5668',hair='none')
+SK=dict(jir3='#8f84ab',jolim='#a9c48a',jir='#9bb356',jir2='#c08a7c',jbosh='#7f9a4c')
 class Boron(Person):
     def body(s):
         Person.body(s);t=s.p['turn']*17
@@ -74,7 +76,7 @@ class Jir(Person):
     def body(s):
         Person.body(s);T=s.c['shy'];S=s.c['shw'];t=s.p['turn']*17
         for sg in(-1,1):      # kema bo'lagidan yelka zirhi
-            if s.who=='jir2' and sg>0:continue
+            if s.who=='jolim' or(s.who=='jir2' and sg>0):continue
             P=s.D(s.w([(sg*S*.5,-T-44),(sg*S*1.05,-T-56),(sg*S*1.5,-T-14),(sg*S*1.42,-T+26),(sg*S*.6,-T+4)],1.5));s.ink(blob(P,.45),'#75798a')
             for a,b in((.8,-34),(1.2,-22)):s.ink(blob(s.D(ell(sg*S*a,-T+b,7,7))),'#c9743a',4)
             s.ink(poly(s.D([(sg*S*1.0,-T-48),(sg*S*1.32,-T-118),(sg*S*1.36,-T-30)])),'#b9bdc9',LW*.8)
@@ -84,7 +86,7 @@ class Jir(Person):
         p=s.p;w,h=s.c['hw'],s.c['hh'];sk=SK[s.who];dk=mix(sk,'#1d1a20',.35);t=p['turn'];cx=t*46;py=p['pitch']*14;q=lambda a,j=1.:s.Hd(s.w(a,j));cv=s.cv
         for sg in(-1,1):      # yirtiq quloq
             s.ink(blob(q([(sg*w*.86,-20),(sg*w*1.36,-h*.62),(sg*w*1.62,-h*.52),(sg*w*1.42,-h*.24),(sg*w*1.52,0),(sg*w*1.24,h*.06),(sg*w*.9,h*.3)]),.5),sk);s.line(q([(sg*w*1.02,-4),(sg*w*1.36,-h*.36)]),LW*.55,dk)
-        hs=dict(jir=[(-.5,60),(.05,88),(.55,54)],jir2=[(-.62,120),(.62,96)],jbosh=[(-.72,150),(.72,150)])[s.who]
+        hs=dict(jir=[(-.5,60),(.05,88),(.55,54)],jir2=[(-.62,120),(.62,96)],jbosh=[(-.72,150),(.72,150)],jir3=[(-.4,70),(.4,70)],jolim=[])[s.who]
         for k,H_ in hs:
             x=k*w;s.ink(blob(q([(x-26,-h*.84),(x-12+k*40,-h*.9-H_*.6),(x+k*92,-h*.9-H_),(x+20+k*46,-h*.9-H_*.4),(x+28,-h*.84)]),.6),'#e6d9b4')
         F=blob(q([(-w*.42,-h*1.0),(0,-h*.94),(w*.46,-h*1.02),(w*.86,-h*.7),(w*.98,-h*.1),(w*1.1,h*.42),(w*.82,h*.88),(w*.3,h*1.06),(-w*.3,h*1.06),(-w*.84,h*.88),(-w*1.1,h*.42),(-w*.98,-h*.1),(-w*.84,-h*.7)]));s.ink(F,sk)
@@ -113,7 +115,7 @@ class Jir(Person):
         x=cx*.6+W_*.72;yy=y+op*.7;s.ink(blob(s.Hd([(x-9,yy),(x+9,yy),(x+7,yy+34),(x+10,yy+56),(x,yy+66),(x-10,yy+56),(x-6,yy+34)]),.8),'#b8f27a',LW*.5)   # so'lak
         if s.who=='jbosh':    # kema parragidan toj
             y=-h*.86;s.ink(poly(q([(-w*.7,y+26),(-w*.78,y-60),(-w*.4,y-22),(-w*.22,y-104),(0,y-34),(w*.22,y-104),(w*.4,y-22),(w*.78,y-60),(w*.7,y+26),(0,y+6)],.6)),'#8a8fa3');s.ink(blob(q(ell(0,y-8,17,17))),'#8dff7a',LW*.6)
-CLS=dict(kamonchi=Boron,posbon=Boron,posbon2=Boron,qabila=Tribe,qiz2=Tribe,jir=Jir,jir2=Jir,jbosh=Jir)
+CLS=dict(kamonchi=Boron,posbon=Boron,posbon2=Boron,qabila=Tribe,qiz2=Tribe,jir=Jir,jir2=Jir,jbosh=Jir,jir3=Jir,jolim=Jir)
 def A(cv,who,x,y,s=1.,al=(-60,150),ar=(60,150),seed=3,light=None,dark=0,**k):
     p=base2();p.update(x=x,y=y,s=s,al=la(who,*al),ar=ra(who,*ar));p.update(k);f=CLS.get(who,Person)(cv,who,p,seed)
     if light or dark:
