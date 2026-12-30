@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about">Inqilob ekrandagi yozuvlarni o\'qiydi va sizning buyrug\'ingiz bilan bosadi, suradi, yozadi. Buyruq bajarilayotganda ekran matni Claude (Anthropic) serveriga yuboriladi.</string>
+</resources>
