@@ -33,3 +33,7 @@ python3 export_lib.py ../out s28               # tayyor .blend fayllar (docs/KUT
 - Tayyor video shaxsiy artefakt sahifada topshiriladi: tepada 360p, pastda asl fayl, 0-100 % to'ladigan bitta tugma (`src/page/build.py`). Bir chaqiruvda 64 MiB, versiyada jami 256 MiB; birinchi bo'lak `.mp4`, qolgani `.bin`; keyin `downloads` ruxsatini e'lon qil.
 - Ovozni quloq bilan eshitib bo'lmaydi, telefonda sinab bo'lmaydi: buni ochiq ayt.
 - `apps/robot_puppet/`: **Sayyoh robot** (`films/robot`, `claude/friendly-gauss-eb1f7m` tarmog'ida) kamera bilan jonli boshqariladi: yuz, qo'l, barmoq, oyoq (MediaPipe + three.js). `export_web.py` modelni `sayyoh.glb` qiladi, `python3 build.py` bitta `robot.html` yig'adi. "Robotimiz" deyilsa shu; yangi robot yasama.
+
+## Borono (2D strategik o'yin, 16:9): boshlanish bosqichi
+- `films/borono/`: heroes.py (boronlar, qabila, jirkanchlar), sets.py (joylar), board.py (15 kadrli kirish storibordi: `python3 board.py`). Uslub: "Professor Fotima" / Stick 2D (`skills/stick-2d-animatsiya/engine`). Oddiy geometrik chizishni egasi rad etgan.
+- Dunyo: Borono qit'asi (boron xalqi, 250 mln, hali telefon/internet yo'q: kamon, nayza, qilich), poytaxt Adlan ("adolat shahri"), Tetis okeani; narigi qit'ani osmondan tushgan jirkanchlar egallagan, 100 yildan keyin dengiz orqali hujum qiladi. O'yin shu hujumdan boshlanadi, ma'nosi: vatan himoyasi va o'q otish san'ati.
