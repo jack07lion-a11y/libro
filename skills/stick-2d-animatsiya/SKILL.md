@@ -17,6 +17,16 @@ Chizishdan oldin `references/namuna/` dagi ikkala rasmni OCHIB KO'R. Natija ular
 - Boshqa uslubga o'tma: siyoh/qalam rasm (Reshotka, Eshik, Quduq, qalam animatsiya), ingichka chiziqli "stick odam", 3D, rangli terili yoki realistik qahramon TAQIQLANADI. Egasi shu ishda o'zi aniq so'rasagina.
 - Har yangi filmni `engine/` bilan qil, dvigatelni noldan yozma. Topshirishdan oldin o'z kadrlaringni namuna yoniga qo'yib solishtir.
 
+## Egasining syujeti bo'yicha film (bu rejim pastdagi kulgi va 10-15 s qoidalaridan USTUN)
+- Misol filmlardan FAQAT uslub olinadi. Hazil, syujet qolipi, personaj, muhit, shablon olinmaydi: hammasi shu syujet uchun yangidan chiziladi.
+- Syujet va ma'no aniq saqlanadi. Uzunlik syujetga qarab, chegara yo'q. 9:16.
+- Narrator YO'Q: faqat personajlar gapiradi. Qissada aytib berilgan joylar tasvirda ko'rsatiladi.
+- Ekranda yozuv, subtitr, UI YO'Q. Personajning o'yi boshi ustida tasvir bo'lib chiqishi mumkin.
+- Kinematografik rejissura va rakurslar. Qo'l, oyoq, yuz mimikasi va tana harakati namuna videolar darajasida to'liq.
+- Ovozlar: ElevenLabs tayyor kutubxonasidan, KLONLANGAN ovoz ishlatilmaydi; qaysi personajga qaysi ovoz, o'zing tanlaysan.
+- Effekt va tabiiy tovushlar: ElevenLabs. Musiqa: kreditni tejab 5-15 s lik bir necha bo'lak yaratib, har xil qilib takrorla; yetmagan joyini kod bilan o'zing yoz (gibrid).
+- Tartib: syujet -> storibord (rasm) -> egasi ko'radi -> ovoz va film. Pulli yaratishdan oldin narxini ayt.
+
 ## How to work with him
 - Answer in simple, short Uzbek Latin, call him "shef", no technical words. If he writes in another language, answer in that one. Film dialogue is Uzbek Latin unless he names a language.
 - He gave a topic, plot or lines: use his, improve weak spots in one sentence. He gave none: pick everything yourself and do not ask.
