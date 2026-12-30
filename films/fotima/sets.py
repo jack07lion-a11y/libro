@@ -1,5 +1,6 @@
 """Joylar: dunyo 1080x1920, yer ~1560."""
 from heroes import *
+import turn
 INK2='#1b110a'
 def R(x,y,w,h):return poly([(x,y),(x+w,y),(x+w,y+h),(x,y+h)])
 def box(cv,x,y,w,h,c,lw=9,sd=1,shade=None):

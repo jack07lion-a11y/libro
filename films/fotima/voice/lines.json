@@ -1,0 +1,282 @@
+[
+ {
+  "shot": 2,
+  "who": "prof",
+  "text": "Assalomu alaykum! Men ustozingiz Fotimaman.",
+  "file": "voice/00_prof.mp3",
+  "dur": 3.47
+ },
+ {
+  "shot": 3,
+  "who": "prof",
+  "text": "O'qishga puli yetmay qiynalayotganlar bo'lsa, menga ayting. Yordam beraman.",
+  "file": "voice/01_prof.mp3",
+  "dur": 4.99
+ },
+ {
+  "shot": 4,
+  "who": "yigit",
+  "text": "Ustoz, hammamiz so'rasak ham berasizmi?",
+  "file": "voice/02_yigit.mp3",
+  "dur": 3.24
+ },
+ {
+  "shot": 5,
+  "who": "prof",
+  "text": "Hammangiz so'rasangiz ham, qo'limdan kelganicha beraveraman.",
+  "file": "voice/03_prof.mp3",
+  "dur": 4.99
+ },
+ {
+  "shot": 6,
+  "who": "qiz",
+  "text": "Nega bunday qilasiz, ustoz? Sir bo'lmasa, aytib bering.",
+  "file": "voice/04_qiz.mp3",
+  "dur": 4.21
+ },
+ {
+  "shot": 8,
+  "who": "prof",
+  "text": "O'ttiz yil avval... shu dargohda bir qiz o'qirdi.",
+  "file": "voice/05_prof.mp3",
+  "dur": 4.13
+ },
+ {
+  "shot": 9,
+  "who": "xodim",
+  "text": "Bir hafta ichida to'lamasangiz, o'qishdan haydalasiz.",
+  "file": "voice/06_xodim.mp3",
+  "dur": 3.47
+ },
+ {
+  "shot": 11,
+  "who": "ahmad",
+  "text": "Qizim, seni kim xafa qildi?",
+  "file": "voice/07_ahmad.mp3",
+  "dur": 2.59
+ },
+ {
+  "shot": 12,
+  "who": "fotima",
+  "text": "Hech kim, dada. Bir hafta ichida to'lamasam, haydashar ekan... Sizni qiynab qo'yganimdan xafaman.",
+  "file": "voice/08_fotima.mp3",
+  "dur": 7.47
+ },
+ {
+  "shot": 13,
+  "who": "ahmad",
+  "text": "Qizim tushmagur, shunga ham xafa bo'lasanmi? Kechasi uxlamasam ham topaman!",
+  "file": "voice/09_ahmad.mp3",
+  "dur": 5.49
+ },
+ {
+  "shot": 17,
+  "who": "ahmad",
+  "text": "Birodar, nima xizmat?",
+  "file": "voice/10_ahmad.mp3",
+  "dur": 1.96
+ },
+ {
+  "shot": 17,
+  "who": "rektor",
+  "text": "Mashinam buzildi. Bolam kasal! Uyimga yetkazing, iltimos!",
+  "file": "voice/11_rektor.mp3",
+  "dur": 4.6
+ },
+ {
+  "shot": 18,
+  "who": "rektor",
+  "text": "Bir oz kutib turing!",
+  "file": "voice/12_rektor.mp3",
+  "dur": 1.31
+ },
+ {
+  "shot": 18,
+  "who": "rektor",
+  "text": "Tezroq shifoxonaga!",
+  "file": "voice/13_rektor.mp3",
+  "dur": 1.57
+ },
+ {
+  "shot": 19,
+  "who": "ahmad",
+  "text": "Bajonidil!",
+  "file": "voice/14_ahmad.mp3",
+  "dur": 1.31
+ },
+ {
+  "shot": 20,
+  "who": "rektor",
+  "text": "Aka, katta rahmat! Bolamning hayotini qutqarishga yordam berdingiz.",
+  "file": "voice/15_rektor.mp3",
+  "dur": 4.44
+ },
+ {
+  "shot": 21,
+  "who": "rektor",
+  "text": "Bu kimning surati? Qizingiz bo'lsa kerak-a?",
+  "file": "voice/16_rektor.mp3",
+  "dur": 3.32
+ },
+ {
+  "shot": 22,
+  "who": "ahmad",
+  "text": "Ha, bittayu bitta qizim. Tibbiyot oliygohida o'qiydi.",
+  "file": "voice/17_ahmad.mp3",
+  "dur": 4.44
+ },
+ {
+  "shot": 23,
+  "who": "ahmad",
+  "text": "Kecha xafa o'tiribdi: to'lamasa, haydashar ekan. Bu sohaga qiziqib kirganman, xalqimga yaxshilik qilaman, deydi.",
+  "file": "voice/18_ahmad.mp3",
+  "dur": 8.36
+ },
+ {
+  "shot": 24,
+  "who": "ahmad",
+  "text": "O'ylanma, ko'proq ishlab bo'lsa ham topaman, deb va'da berdim.",
+  "file": "voice/19_ahmad.mp3",
+  "dur": 4.68
+ },
+ {
+  "shot": 24,
+  "who": "rektor",
+  "text": "Qizingizning ismi nima?",
+  "file": "voice/20_rektor.mp3",
+  "dur": 1.65
+ },
+ {
+  "shot": 25,
+  "who": "ahmad",
+  "text": "Fotima.",
+  "file": "voice/21_ahmad.mp3",
+  "dur": 1.23
+ },
+ {
+  "shot": 26,
+  "who": "rektor",
+  "text": "Necha pul bo'ldi?",
+  "file": "voice/22_rektor.mp3",
+  "dur": 1.15
+ },
+ {
+  "shot": 26,
+  "who": "ahmad",
+  "text": "Pul olmayman. Har kuni oxirgi yo'lovchidan olmayman. Allohga va'da berganman, bu mening ehsonim.",
+  "file": "voice/23_ahmad.mp3",
+  "dur": 7.47
+ },
+ {
+  "shot": 27,
+  "who": "rektor",
+  "text": "Unda men bilan do'st bo'ling.",
+  "file": "voice/24_rektor.mp3",
+  "dur": 2.27
+ },
+ {
+  "shot": 28,
+  "who": "xodim",
+  "text": "Fotima kim?",
+  "file": "voice/25_xodim.mp3",
+  "dur": 1.07
+ },
+ {
+  "shot": 28,
+  "who": "fotima",
+  "text": "Menman...",
+  "file": "voice/26_fotima.mp3",
+  "dur": 2.04
+ },
+ {
+  "shot": 28,
+  "who": "xodim",
+  "text": "Otangiz Ahmadmi? Kirakashlik qiladimi?",
+  "file": "voice/27_xodim.mp3",
+  "dur": 2.93
+ },
+ {
+  "shot": 28,
+  "who": "fotima",
+  "text": "Ha... ha...",
+  "file": "voice/28_fotima.mp3",
+  "dur": 1.96
+ },
+ {
+  "shot": 29,
+  "who": "xodim",
+  "text": "Qo'rqmang, qizim. Sizni rektor so'rayapti.",
+  "file": "voice/29_xodim.mp3",
+  "dur": 3.4
+ },
+ {
+  "shot": 31,
+  "who": "rektor",
+  "text": "Kel, qizim.",
+  "file": "voice/30_rektor.mp3",
+  "dur": 1.57
+ },
+ {
+  "shot": 32,
+  "who": "rektor",
+  "text": "Ismingiz Fotima, otangiz Ahmad, shundaymi? Kecha otangiz menga shunday yaxshilik qildiki, umrim oxirigacha unutolmayman.",
+  "file": "voice/31_rektor.mp3",
+  "dur": 8.67
+ },
+ {
+  "shot": 33,
+  "who": "rektor",
+  "text": "O'qishni bitirguningizcha to'lovni men to'layman. Bu sir bo'lsin. Qarz emas, Alloh uchun.",
+  "file": "voice/32_rektor.mp3",
+  "dur": 6.27
+ },
+ {
+  "shot": 34,
+  "who": "rektor",
+  "text": "Otangizga rahmat aytib qo'ying. Shunday otangiz borligidan faxrlanib yuring.",
+  "file": "voice/33_rektor.mp3",
+  "dur": 4.75
+ },
+ {
+  "shot": 34,
+  "who": "fotima",
+  "text": "Rahmat! Men ham albatta qaytaraman!",
+  "file": "voice/34_fotima.mp3",
+  "dur": 3.4
+ },
+ {
+  "shot": 36,
+  "who": "ahmad",
+  "text": "Ey Robbim... Sen uchun qilgan kichik yaxshilikni shu dunyoda undan kattasi bilan qaytarding. Oxiratdagisi qanday bo'lar ekan!",
+  "file": "voice/35_ahmad.mp3",
+  "dur": 9.33
+ },
+ {
+  "shot": 37,
+  "who": "yigit",
+  "text": "Ustoz... bu voqeani qayerdan eshitgansiz?",
+  "file": "voice/36_yigit.mp3",
+  "dur": 3.0
+ },
+ {
+  "shot": 38,
+  "who": "prof",
+  "text": "O'sha Fotima — menman.",
+  "file": "voice/37_prof.mp3",
+  "dur": 2.19
+ },
+ {
+  "shot": 39,
+  "who": "prof",
+  "text": "O'qib bitirdim, izlandim, professor bo'ldim. O'sha kuni so'z berganman: qiynalgan talabalarga yordam beraman. Ehtiyoji borlar, menga uchrasin.",
+  "file": "voice/38_prof.mp3",
+  "dur": 9.64
+ },
+ {
+  "shot": 40,
+  "who": "prof",
+  "text": "Ehsonning mukofoti faqat ehsondir.",
+  "file": "voice/39_prof.mp3",
+  "dur": 3.55
+ }
+]

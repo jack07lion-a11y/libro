@@ -36,3 +36,8 @@ python3 export_lib.py ../out s28               # tayyor .blend fayllar (docs/KUT
 - Tayyor video shaxsiy artefakt sahifada topshiriladi: tepada 360p, pastda asl fayl, 0-100 % to'ladigan bitta tugma (`src/page/build.py`). Bir chaqiruvda 64 MiB, versiyada jami 256 MiB; birinchi bo'lak `.mp4`, qolgani `.bin`; keyin `downloads` ruxsatini e'lon qil.
 - Ovozni quloq bilan eshitib bo'lmaydi, telefonda sinab bo'lmaydi: buni ochiq ayt.
 - `apps/robot_puppet/`: **Sayyoh robot** (`films/robot`, `claude/friendly-gauss-eb1f7m` tarmog'ida) kamera bilan jonli boshqariladi: yuz, qo'l, barmoq, oyoq (MediaPipe + three.js). `export_web.py` modelni `sayyoh.glb` qiladi, `python3 build.py` bitta `robot.html` yig'adi. "Robotimiz" deyilsa shu; yangi robot yasama.
+
+## Fotima filmi ("Professor Fotima", 9:16, 4 daq 32 s, Stick 2D)
+- `films/fotima/`: heroes.py, sets.py, turn.py (personajni burish: yon, 3/4, orqa; `yaw`), board.py (41 kadr), anim_lib.py + film.py (harakat), sound.py (miks), cover.py, page.py.
+- Render: `OUT=papka python3 film.py video` (4 yadro, ~10 daqiqa), `python3 sound.py`, keyin ffmpeg bilan birlashtirish, `python3 page.py $OUT`. Ko'rib chiqish: `python3 film.py sheet 7 8`.
+- Burilish kerak bo'lgan har yangi Stick 2D ishda `turn.py` usulini ishlat (egasi so'ragan).
