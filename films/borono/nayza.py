@@ -124,7 +124,7 @@ def swipe(cv,P):
     for i in range(25):cv.drawPath(poly([tuple(q[i]),tuple(q[i+1])],False),strokep(4+i*.9,'#ffffff',.10+.028*i))
     x,y=q[-1];cv.drawPath(blob(ell(x,y,40,40)),strokep(6,'#ffffff',.8));cv.save();cv.translate(x,y);cv.rotate(-18);cv.scale(.56,.56);O(cv,blob([(-17,4),(-15,-14),(0,-22),(15,-14),(17,4),(20,74),(62,86),(74,120),(58,190),(-24,190),(-52,130),(-58,96),(-38,92),(-19,112)],.55),'#ffe6cc',8);cv.restore()
 def ui(cv,wave,coin,hp,g1,g2,n,left,place):
-    face(cv,'nayzakash',84,84,64,'#4a7aa8');bar(cv,160,40,420,40,hp,'#e03a3a');T(cv,f'{int(hp*100)}',372,71,29,al=.5);T(cv,'NAYZAKASH',164,30,22)
+    face(cv,'nayzakash',84,84,64,'#4a7aa8');bar(cv,160,40,420,40,hp,'#e03a3a');T(cv,f'{int(hp*100)}',372,71,29,al=.5);T(cv,'SARKARDA',164,30,22)
     for i,v in enumerate((g1,g2)):x=164+i*214;cv.save();cv.translate(x+16,114);cv.scale(.42,.42);i_shield(cv);cv.restore();bar(cv,x+42,102,152,24,v,'#4ab0ff')
     panel(cv,730,16,460,104,'#3a1420','#ff9a5a');T(cv,f"{wave}-TO'LQIN",960,62,38,'#ffe0b0',.5,False);bar(cv,770,80,380,20,left,'#ff7a3a')
     T(cv,place,960,152,24,'#fff3d6',.5)
