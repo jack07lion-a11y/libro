@@ -25,7 +25,7 @@ for (a,b),(p0,p1),q in zip(CH,((-.8,.8),(.7,-.7),(-.8,.8)),(0,.28,.12)):
 R=nota(146.83)[:int(.9*SR)][::-1]*np.linspace(0,1,int(.9*SR))**2.2;qoy(R,ZARBA-.9-.03,.34,0,.3)
 Z=och('zarba');h=int(np.argmax(abs(Z)>.35*abs(Z).max()));Z=Z/abs(Z).max();qoy(Z,ZARBA-h/SR,.85,0,.12)
 for hz,g,p in((73.42,.55,0),(146.83,.5,-.15),(220,.3,.25),(293.66,.34,.1)):qoy(nota(hz,1.6),ZARBA+(hz/293.66)*.012,g,p,.5)
-# yozuvga javob: ikki yengil nota, keyin Made with AI ga bittasi
+# yozuvga javob: ikki yengil nota
 for i,(hz,g) in enumerate(((440,.17),(493.88,.17),(587.33,.24))):qoy(nota(hz),(YOZUV+.20,YOZUV+.35,YOZUV+.52)[i],g,(-.3,0,.35)[i],.7)
 qoy(nota(880),AI+.05,.11,.15,1.)
 qoy(nota(1174.66),AI+.2,.06,-.2,1.)

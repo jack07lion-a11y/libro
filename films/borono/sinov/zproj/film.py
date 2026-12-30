@@ -56,7 +56,7 @@ F=skia.Typeface.MakeFromFile('Outfit.ttf')
 def shrift(w,px):
     c=skia.FontArguments.VariationPosition.Coordinates([skia.FontArguments.VariationPosition.Coordinate(int.from_bytes(b'wght','big'),w)])
     a=skia.FontArguments();a.setVariationDesignPosition(skia.FontArguments.VariationPosition(c));f=skia.Font(F.makeClone(a),px);f.setSubpixel(True);f.setEdging(skia.Font.Edging.kAntiAlias);return f
-F1=shrift(560,196);F2=shrift(400,54)
+F1=shrift(560,196);
 NOM='Z Projects'
 def joyla(f,t,sp=0.):
     x=0;r=[]
@@ -141,7 +141,7 @@ def chiz(t):
             for c,r in((e,19),(b,12)):c.drawCircle(*T,r*z*(1+.12*math.sin(t*160)),skia.Paint(AntiAlias=True,Color4f=rang(1,.95,.82)))
     for c in(b,e):c.restore()
     # yozuv: harflar tanga ortidan cho'g' bo'lib chiqadi, sovib oqaradi
-    by=CY+34
+    by=CY+69
     if t>YOZUV:
         qq=skia.Path();qq.addCircle(x,CY,R*nafas+10);qq.setFillType(skia.PathFillType.kInverseWinding)
         for c in(b,e):c.save();c.clipPath(qq,True)
@@ -154,10 +154,6 @@ def chiz(t):
             b.drawString(c,X,Y,F1,pt)
             if hh>.02:e.drawString(c,X,Y,F1,skia.Paint(AntiAlias=True,Color4f=rang(r0*hh*.75*al,g0*hh*.75*al,b0*hh*.75*al)))
         for c in(b,e):c.restore()
-    if t>AI:
-        u=out(AI,AI+.7,t,3);G2,W2=joyla(F2,'Made with AI',1.2+(1-u)*9)
-        for i,(c,gx,gw) in enumerate(G2):
-            al=ss(AI+i*.022,AI+.34+i*.022,t);b.drawString(c,TX+7+gx,by+100,F2,skia.Paint(AntiAlias=True,Color4f=rang(.96,.65,.38,al)))
     # uchqunlar
     ps=skia.Paint(AntiAlias=True,Style=skia.Paint.kStroke_Style,StrokeCap=skia.Paint.kRound_Cap)
     def joy(p,v,z,gr):f=(1-math.exp(-z*2.6))/2.6;return p[0]+v[0]*f,p[1]+v[1]*f+gr*z*z/2
