@@ -154,6 +154,22 @@ Qora ekran.
 
 ---
 
+## Xayol qatlami (storibordda qo'shildi)
+
+Har yil bir xil uch qadamda yuradi: **yuzi → xayoli → haqiqat.** Xayoli yildan yilga o'zgaradi:
+
+1. **Quvonch:** "Menga qaradi, demak ko'rdi. Ko'rdi-yu kuldi, demak yoqdim. Yoqdim, demak... sevar ekan!" Bulutlar ustida uchadi, nonini bo'lishadi. Uyg'onsa, kuchuk yuzini yalayapti.
+2. **Ishonch:** chiroq yonsa "meni ko'rdi", o'chsa "uyaldi". To'yni ko'radi. Keyin aynan o'sha turishda, yolg'iz.
+3. **Rashk:** oltin osmon qizaradi, o'sha kulgu begonaga.
+4. **Qish:** muzlab, u chiqib ustini yopganini ko'radi. Aslida itlar isitgan.
+5. **G'azab:** xayol yo'q. Ketmoqchi bo'ladi, begona kulgu qaytaradi.
+6. **Unutish:** xayoldagi malikaning yuzi yo'q, faqat kulgusi qolgan. "Seni sevamanmi yoki shu kulgunimi?"
+7. **Sukunat:** xayol yo'q. Birinchi marta yuzida malika emas, it bor.
+
+Kadrma-kadr: `STORIBORD.md`.
+
+---
+
 ## Nima Attordan, nima bizdan
 
 **Attordan:** gado, malika, tushgan non, kulgu, yetti yil itlar bilan yotish, xizmatkorlarning o'ldirish niyati, malikaning yashirin chaqirib "ket" deyishi, gadoning ketmasligi, savol va "ustingdan kulganman" degan javob.
