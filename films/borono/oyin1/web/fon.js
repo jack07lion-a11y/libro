@@ -3,9 +3,11 @@ const HQ=c=>{c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium'};
 const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));const x=c.getContext('2d');HQ(x);return[c,x]};
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const BG={k:1,cb:{},tr:[],lv:-1};
+// orqadagilar xira ko'rinmasin: havo pardasi yupqa
+const ochiq=(c,m)=>c.replace(/[\d.]+\)$/,a=>(parseFloat(a)*m).toFixed(3)+')');
 const QC=['#24507f','#a83238','#3f7a44','#6a4a94'];
 // ---- jangchining 30 kadri: yurish 0-7, turish 8-11, zarba 12-21, yara 22, yiqilish 23-29
-const BX=[[-350,-830,720,880],[-640,-640,980,710]];
+const BX=[[-430,-920,980,980],[-780,-660,1220,880]];
 function bakeF(who,o,s,flip,tint){
   const k=BG.k,z=BX.map(b=>[Math.ceil(b[2]*s*k)+2,Math.ceil(b[3]*s*k)+2]),W=Math.max(z[0][0]*8,z[1][0]*7),[c,x]=mkC(W,z[0][1]*3+z[1][1]),R=[],a=new Actor(who,0,0,1,1,o);a.rig.p.sh=[118,-170];
   const shot=(i,b)=>{const n=b?i-23:i,X_=b?n*z[1][0]:(n%8)*z[0][0],Y=b?z[0][1]*3:(n>>3)*z[0][1],B=BX[b];x.setTransform(1,0,0,1,0,0);x.save();x.beginPath();x.rect(X_,Y,z[b][0],z[b][1]);x.clip();
@@ -44,13 +46,13 @@ const flame=(c,x,y,s)=>c.drawImage(BG.fl,((G.t*11+x)|0)%12*130,0,130,200,x-116*s
 // ---- uroven foni: bir marta ekran o'lchamida tayyorlanadi
 async function fonLoad(i){if(!IM['m'+i])IM['m'+i]=await loadI('m'+i+'.jpg');if(AT.old[i]&&!IM['o'+i])IM['o'+i]=await loadI('o'+i+'.webp')}
 function fonSize(){const i=BG.lv,k=view.s*view.d;if(i<0||!IM['m'+i])return;const im=IM['m'+i],w=G.W*k,h=1080*k;[BG.c,BG.x]=mkC(w,h);BG.x.imageSmoothingQuality='high';BG.x.drawImage(im,0,0,im.width*G.W/2400,im.height,0,0,BG.c.width,BG.c.height);const o=AT.old[i];BG.o=null;if(o){const m=IM['o'+i];[BG.o,BG.ox]=mkC(w,o[1]*k);BG.ox.imageSmoothingQuality='high';BG.ox.drawImage(m,0,0,m.width*G.W/2400,m.height,0,0,BG.o.width,BG.o.height)}DC.width=G.W*1.5;DC.height=360}
-function fonSet(i){const L=LV[i];BG.lv=i;fonSize();BG.k=Math.min(view.s*view.d,1.6);if(!BG.fx)bakeFx();const t=L.tint,P=G.P;
+function fonSet(i){const L=LV[i];BG.lv=i;fonSize();BG.k=Math.min(view.s*view.d,1.6);if(!BG.fx)bakeFx();const t=ochiq(L.tint,.4),P=G.P;
   const sh=['round0','round1'],mk=(w,wp,kd,n,sh_)=>bakeF(w,{weapon:wp,kind:kd,cloth:n,shield:sh_},.19,1,t),ok=(w,wp,kd)=>bakeF(w,{weapon:wp,kind:kd},.19,-1,t),O=L.orq||['jir','jir3','jir2'];
   const B=[mk('askar1','saber','chop',i%4,sh[0]),mk('askar2','spear','stab',(i+1)%4),mk('askar3','saber','chop',(i+2)%4,sh[1])],R=[ok(O[0],'axe','chop'),ok(O[1],'cleaver','chop'),ok(O[2],'spear','stab')],GB=[bakeF('askar1',{weapon:'saber',cloth:1,shield:'round0'},.215,1,t)],GO=[bakeF('jbosh',{weapon:'hammer'},.205,-1,t)];
   const D=(x,y,s,T,n,gap=470,gi)=>({x,y,s,bs:gi?.21:.19,B:gi?GB:B,O:gi?GO:R,tr:track(1000+i*97+n*13,T,gap,gi?3:1),off:n*37.7+i*11});
   BG.mid=[D(.08,690,.13,131,1),D(.36,697,.135,157,2),D(.68,692,.13,113,3),D(.91,698,.135,173,4)];BG.big=[D(.525,664,.21,149,5,640,1)];BG.nea=[D(.43,806,.185,167,6),D(.655,812,.19,127,7),D(.875,805,.185,143,8)];G.P=P.filter(p=>p.l==='main'&&p.k!=='d');
   // uzoq lashkarlar: har qator bitta tayyor tasma
-  BG.row=[];const k=BG.k;for(let r=0;r<5;r++)for(const o of[0,1]){const s=.10+r*.013,w=G.W*.5,[c,x]=mkC(w*k,150*k);x.scale(k,k);const st=o?1010*s:950*s,n=Math.ceil(w*(o?.86:.90)/st);for(let j=0;j<n;j++)o?spr(x,'qator.j'+((r+j)%2),w-(j+.4)*st-r*7,140,0,-s,s):spr(x,'qator.b'+Math.min(3,j*4/n|0),(j+.45)*st+r*5,140,0,s);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=L.far||t;x.fillRect(0,0,c.width,c.height);BG.row.push({c,o,y:556+r*13,r})}
+  BG.row=[];const k=BG.k;for(let r=0;r<5;r++)for(const o of[0,1]){const s=.10+r*.013,w=G.W*.5,[c,x]=mkC(w*k,150*k);x.scale(k,k);const st=o?1010*s:950*s,n=Math.ceil(w*(o?.86:.90)/st);for(let j=0;j<n;j++)o?spr(x,'qator.j'+((r+j)%2),w-(j+.4)*st-r*7,140,0,-s,s):spr(x,'qator.b'+Math.min(3,j*4/n|0),(j+.45)*st+r*5,140,0,s);x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=ochiq(L.far||t,.45);x.fillRect(0,0,c.width,c.height);BG.row.push({c,o,y:556+r*13,r})}
   {const[c,x]=mkC(2*200*k,150*k);for(const f of[0,1]){x.setTransform(k,0,0,k,(f*200+100)*k,140*k);x.save();x.scale(.15,.15);spr(x,'ot.'+f);x.restore();const a=new Actor('askar1',-2,-28,.13,1,{weapon:'spear',cloth:2});a.pose({R:[180,-30],wa:76,L:[-50,60],lean:10,fl:[20,-20],fr:[40,-30]},1);a.sync(0);a.draw(x,1)}x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=t;x.fillRect(0,0,c.width,c.height);BG.rid=c}
   G.cl=[];if(L.cl!==undefined)for(let j=0;j<6;j++)G.cl.push({x:j*520+rnd(-90,90),y:[80,170,260][j%3]+rnd(-20,20),n:Array.isArray(L.cl)?L.cl[j%3]:L.cl,s:[1.15,.85,.6][j%3],v:[15,9,5][j%3],a:L.ca||.7});G.gull=L.gull?[0,1,2,3].map(j=>({x:rnd(G.W),y:rnd(180,330),p:rnd(9)})):[];
   const g=rng(5+i);G.tuft=[];if(L.grass)for(let j=0;j<64;j++)G.tuft.push([g()*G.W,884+g()*190,.7+g()*.7,g()*9]);G.em=Array.from({length:L.amb==='qor'?80:36},()=>[g()*2500,g()*1080,1+g()*2.6,g()*9])}
@@ -60,7 +62,7 @@ const nur=(()=>{const[c,x]=mkC(128,128),g=x.createRadialGradient(64,64,2,64,64,6
 function smokeCol(c,x,y,s,n=6){for(let i=0;i<n;i++){const k=((G.t*.11+i/n)%1),r=(34+k*110)*s;c.globalAlpha=(k<.1?k*10:1-k)*.7;c.drawImage(puff,x-k*170*s*(.5+wind())+Math.sin(i*2+G.t)*12*s-r,y-k*330*s-r,r*2,r*2)}c.globalAlpha=1}
 function banner(c,x,y,s,col){const w=wind(),t=G.t;c.lineCap='round';c.lineWidth=11*s+4;c.strokeStyle=INK;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-520*s);c.stroke();c.lineWidth=11*s;c.strokeStyle='#6b4320';c.stroke();c.beginPath();const f=i=>Math.sin(t*6-i*1.1+x)*14*s*(.4+w)*i/3;c.moveTo(x+6*s,y-510*s);for(let i=1;i<=6;i++)c.lineTo(x+i*40*s,y-510*s+f(i));for(let i=6;i>=0;i--)c.lineTo(x+(i*40-(i===6?30:0))*s,y-360*s+f(i+.4));c.closePath();c.fillStyle=col;c.fill();c.lineWidth=Math.max(2.5,9*s);c.strokeStyle=INK;c.stroke();c.beginPath();c.arc(x+108*s,y-436*s+f(3),24*s,0,TAU);c.fillStyle='#e2a93f';c.fill()}
 function fon(still){const W=G.W,t=G.t,L=LV[BG.lv],k=view.d;
-  if(still){X.save();X.setTransform(1,0,0,1,Math.round(view.ox*k),Math.round(view.oy*k));X.drawImage(BG.c,0,0);X.restore()}else X.drawImage(BG.c,0,0,W,1080);
+  if(still){X.save();still===2?X.setTransform(1,0,0,1,0,0):asos(1,Math.round(view.ox*k),Math.round(view.oy*k));X.drawImage(BG.c,0,0);X.restore()}else X.drawImage(BG.c,0,0,W,1080);
   for(const q of G.cl){const x=((q.x-t*q.v)%(W+900)+W+900)%(W+900)-450;X.globalAlpha=q.a;spr(X,'bulut.'+q.n,x,q.y,0,q.s)}X.globalAlpha=1;
   if(G.gull.length){X.lineCap='round';X.strokeStyle='#4a2438';X.lineWidth=3.4;X.beginPath();for(const g of G.gull){const x=((g.x-t*30)%(W+100)+W+100)%(W+100)-50,u=Math.sin(t*7+g.p)*9,y=g.y+Math.sin(t*.7+g.p)*14;X.moveTo(x-19,y-u);X.quadraticCurveTo(x-8,y-6-u*.4,x,y);X.quadraticCurveTo(x+8,y-6-u*.4,x+19,y-u)}X.stroke()}
   if(L.suv){X.fillStyle=L.suv;X.globalAlpha=.42;for(let i=0;i<38;i++){const y=472+i*i*.045,l=(18+i*1.4)*(.5+.5*Math.sin(t*1.3+i*2.1)),x=((i*397.3+t*(4+i*.5)*(i%2?1:-1))%(W+100)+W+100)%(W+100)-50;if(l>4)X.fillRect(x,y,l,2.4)}X.globalAlpha=1}

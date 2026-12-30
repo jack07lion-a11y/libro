@@ -17,6 +17,7 @@ function throwJ(a,len,ch=1){const h=G.hero,w=G.wp;if(G.phase!=='play'||h.dead)re
   if(w.boom&&G.J.filter(j=>j.w.boom).length>=2)return;
   if(G.ammo<w.c){if(G.rt-(G.noA||-9)>.7){G.noA=G.rt;label(h.x+30,GY-300,'ZAXIRA TUGADI!','#ff8a7a',34);thump(90,.3,.08)}return}
   a=cl(a,-.75,1.3);if(!w.blast&&!firstHit(a,len))for(const d of[.02,-.02,.04,-.04,.06,-.06,.08])if(firstHit(a+d,len)){a+=d;break}
+  {const q=alive().find(e=>!e.dig&&!e.T.beast&&e.x<h.x+230);if(q&&(a<-.3||!firstHit(a,len)))for(let d=-.4;d>-1.42;d-=.04)if(firstHit(d,len)===q){a=d-.04;if(firstHit(a,len)!==q)a=d;break}} // yonida turganga pastga sanchadi
   if(h.inj.arm>0)a+=rnd(-.05,.05);h.aim=a;h.tw=0;h.cd=w.cd*(h.inj.arm>0?1.8:1);G.ammo-=w.c;G.throws++;const[x,y]=hand();
   for(const d of w.fan?[-w.fan,0,w.fan]:[0]){const[vx,vy]=vel(a+d,len);G.J.push({w,ch,x,y,vx,vy,g:w.g,t:0,a:0,near:new Map(),hs:new Set(),d0:!!d})}
   if(w.bow){twang(w.fan?230:310,.32)}else if(w.xbow){twang(130,.5);thump(120,.45,.09);G.shake=Math.max(G.shake,3)}else{play('otish',.75,w.boom?.8:1.05,null,.02);thump(150,.22,.09)}

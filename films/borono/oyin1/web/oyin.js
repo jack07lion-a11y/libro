@@ -1,6 +1,6 @@
 // BORONO: o'yin o'zagi. Harakat, dushmanlar, jarohat, bizning odamlar. Orqa jang fon.js, urovenlar daraja.js, qurollar qurol.js, ekranlar ui.js
 const G={W:1920,H:1080,t:0,rt:0,phase:'load',wave:0,coin:60,ammo:8,cap:12,helpers:2,smith:0,E:[],J:[],P:[],gib:[],txt:[],fly:[],ring:[],zap:[],boom:[],fire:[],later:[],guards:[],helper:[],queue:[],lv:0,slow:0,shake:0,kills:0,heads:0,throws:0,hits:0,best:0,flash:0,q:1};
-const GY=930,JK=.34,cv=document.getElementById('c');let X=cv.getContext('2d',{alpha:false});
+const GY=930,JK=.34,cv=document.getElementById('c');const X0=cv.getContext('2d',{alpha:false});let X=X0;
 const wind=()=>.55+.3*Math.sin(G.t*.5)+.25*Math.max(0,Math.sin(G.t*.23+1))*Math.sin(G.t*1.7);
 // ================= HARAKAT
 const IDLE={bob:0,lean:0,head:0,L:[-70,130],R:[150,10],wa:24,fl:[-16,0],fr:[18,0],hl:'fist',hR:'grip'};
@@ -213,7 +213,9 @@ function addGuard(s){const g=new Guard([520,612][s],[-16,16][s],s);G.guards.push
 const rate=()=>(G.helpers*.62)*(1+.42*G.smith);
 // ================= DUNYO
 const VG=(()=>{const[c,x]=mkC(320,180),g=x.createRadialGradient(160,90,62,160,90,176);g.addColorStop(0,'rgba(150,0,10,0)');g.addColorStop(1,'rgba(150,0,10,1)');x.fillStyle=g;x.fillRect(0,0,320,180);return c})();
-function world(still){const W=G.W;fon(still);X.drawImage(DC,0,840,W,240);if(G.phase==='menu')return havo();
+// sekin telefonda orqa jang har ikkinchi kadrda yangilanadi, tiniqligi o'zgarmaydi
+function orqa(still){if(!G.eco||!still)return fon(still);const k=view.d;if(!BG.f){[BG.f,BG.fxx]=mkC(BG.c.width,BG.c.height);BG.fn=0}if(!(BG.fn++&1)){X=BG.fxx;X.setTransform(view.s*k,0,0,view.s*k,0,0);fon(2);X=X0}X.save();asos(1,Math.round(view.ox*k),Math.round(view.oy*k));X.drawImage(BG.f,0,0);X.restore()}
+function world(still){const W=G.W;orqa(still);X.drawImage(DC,0,840,W,240);if(G.phase==='menu')return havo();
   const L=[...(G.smithA?[G.smithA]:[]),...G.helper,...G.guards,G.hero,...G.E].sort((a,b)=>(a.dead&&!b.dead?-1:b.dead&&!a.dead?1:a.y-b.y));drawJ();
   for(let i=0;i<3;i++)spr(X,'w.jav',24+i*11,GY-66,-1.5+i*.04,.3);
   for(const a of L)a.draw(X);drawGib();drawFly();drawP(X,'main');
