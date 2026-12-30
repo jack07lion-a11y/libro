@@ -42,5 +42,5 @@ python3 export_lib.py ../out s28               # tayyor .blend fayllar (docs/KUT
 - Render: `OUT=papka python3 film.py video` (4 yadro, ~10 daqiqa), `python3 sound.py`, keyin ffmpeg bilan birlashtirish, `python3 page.py $OUT`. Ko'rib chiqish: `python3 film.py sheet 7 8`.
 - Burilish kerak bo'lgan har yangi Stick 2D ishda `turn.py` usulini ishlat (egasi so'ragan).
 
-## Kredit hisobi
-- Egasining kreditlar jadvali: Google Drive "Jasurbek - kredit hisobi" papkasi, "Jasurbek - kreditlar jadvali" (ID `1h1wBs8X73Yfk_JNLnrIpfYnOEsX7Gh-kK8HC4v0wS2c`). So'rasa yangila. Jumanazar ovozi jadvali alohida, unga aralashtirma.
+## Kredit hisobi (MAJBURIY)
+- ElevenLabs'da kredit ketadigan har ishdan oldin `skills/elevenlabs-kredit/skills/elevenlabs-kredit/SKILL.md` ni o'qib bajar: "Jasurbek yoki Jumanazar?" ikki marta so'raladi (AskUserQuestion, 2 savol), ish tugagach sarf Drive "ElevenLabs kreditlari" papkasidagi hujjatga yoziladi.
