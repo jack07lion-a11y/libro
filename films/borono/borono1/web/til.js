@@ -2,8 +2,8 @@
 const TILLAR={uz:"O'ZBEKCHA",tj:'ТОҶИКӢ',ru:'РУССКИЙ'};
 const LUGAT=`
 SARKARDA|САРКАРДА|ПОЛКОВОДЕЦ
-MERGAN|МЕРГАН|СТРЕЛОК
-CHAQQON|ЧОБУК|ЛОВКАЧКА
+MERGAN|ТИРАНДОЗ|СТРЕЛОК
+CHAQQON|ЧОБУК|ЛОВКАЧ
 PAHLAVON|ПАҲЛАВОН|БОГАТЫРЬ
 #-TO'LQIN|МАВҶИ #|ВОЛНА #
 TO'LQIN QAYTARILDI|МАВҶ ЗАДА ШУД|ВОЛНА ОТБИТА

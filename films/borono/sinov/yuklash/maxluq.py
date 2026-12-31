@@ -132,9 +132,10 @@ def pufak(cv,c='#b06a9a'):   # shishgan bombardimonchi: ostida portlovchi bochka
     warts(cv,[(-200,-180,34),(170,-220,26),(220,40,36),(-120,-280,20),(90,-300,18)],c)
     S(cv,blob([(-170,20),(-60,40),(70,20),(40,110),(-80,120)],.6),MOUTH,11,0);teeth(cv,[(-140,26),(-90,36),(-36,36),(20,28)],36);eye(cv,-130,-90,46,1);eye(cv,30,-96,52,-1);eye(cv,-50,-190,30)
 # ------------------------------------------------ katta harbiy kema (suv chizig'i y=0)
-def kema(cv,flip_=1,ekipaj=True):
+def kema(cv,flip_=1,ekipaj=True,korpus=True,eshkak=True,yelkan=(0,1,2)):
     hull,sail='#4a2e34','#7a1e30'
-    for mx,h,w in((-500,980,250),(20,1320,330),(520,900,230)):
+    for mn,(mx,h,w) in enumerate(((-500,980,250),(20,1320,330),(520,900,230))):
+        if mn not in yelkan:continue
         L(cv,[(mx,-250),(mx,-h-240)],54);L(cv,[(mx,-250),(mx,-h-240)],32,'#5a3a26')
         for k,(top,ww,hh) in enumerate(((h+150,w,h*.34),(h*.68,w*1.18,h*.42))):
             L(cv,[(mx-ww-30,-top),(mx+ww+30,-top-10)],38);L(cv,[(mx-ww-30,-top),(mx+ww+30,-top-10)],20,'#5a3a26')
@@ -148,6 +149,7 @@ def kema(cv,flip_=1,ekipaj=True):
         for sg in(-1,1):L(cv,[(mx,-h-190),(mx+sg*w*1.35,-280)],9,'#2a1c18')
     if ekipaj:
         for i,x in enumerate(range(-700,720,150)):ch(cv,x,-160,.36,['jir','jir3','jir2'][i%3],dict(al=(-130,-60),ar=(160,-90),lean=4,mouth='A'),(SPEAR,CLUB,AXE)[i%3],30,-1,shw_=False)
+    if not korpus:return
     H=blob([(-960,-430),(-860,-260),(-700,-300),(-300,-250),(300,-260),(660,-330),(820,-520),(930,-560),(900,-300),(780,-60),(560,60),(-540,60),(-780,-80),(-900,-240)],.4);S(cv,H,hull,22,70)
     for k in(-190,-120,-50):L(cv,[(-850,k-40),(-500,k+6),(400,k+8),(850,k-70)],11,'#2a161c');L(cv,[(-840,k-26),(-500,k+20),(400,k+22),(840,k-56)],6,'#8a5a50')
     g=np.random.default_rng(4)
@@ -157,6 +159,7 @@ def kema(cv,flip_=1,ekipaj=True):
         for a in range(0,360,60):q=math.radians(a);cv.drawPath(blob(ell(x+52*math.cos(q),-262+54*math.sin(q),7,7)),fillp(BONE))
     for x in range(-560,620,150):
         cv.drawPath(blob(ell(x,-90,40,40)),fillp(INK));cv.drawPath(blob(ell(x,-90,22,22)),fillp('#ff9a3a'))
+        if not eshkak:continue
         L(cv,[(x,-80),(x-180,120)],34);L(cv,[(x,-80),(x-180,120)],18,'#7a5232');S(cv,blob([(x-222,96),(x-160,120),(x-196,180),(x-250,150)],.5),'#7a5232',10,8)
     # tumshuq: kalla suyagi
     L(cv,[(-900,-380),(-1060,-520),(-1040,-640)],70);L(cv,[(-900,-380),(-1060,-520),(-1040,-640)],46,BONE)

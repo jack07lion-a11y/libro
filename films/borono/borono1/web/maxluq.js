@@ -16,7 +16,7 @@ class Spider extends Crit{constructor(e){super(e,'org')}
     const legs=(far)=>P.forEach(([hx,kx,fx],i)=>{if(this.lost[(far?4:0)+i])return;const[dx,dy]=die?[0,0]:gait(ph*2.2+i*.25+(far?.5:0),240,110),o=far?70:0;
       const hip=[hx+o*.6,-340-o*.2],foot=[lerp(fx+dx+o,hx*1.4+o+tw,die),lerp(dy-o*.6,-640+Math.abs(tw),die)],knee=[lerp(kx+dx*.5+o,hx*2.2+o,die),lerp((i%3?-690:-590)+dy*.6-o*.3,-700,die)];
       const col=far?'#3a2a4c':'#5b3f6e';oyoq(c,hip,knee,foot,far?70:92,col);tirnoq(c,foot[0],foot[1],24,'#241824')});
-    const bob=die?0:Math.sin(ph*TAU*4.4)*12+Math.sin(e.tt*5)*5;legs(1);c.save();c.translate(0,bob);spr(c,die>.9?'org.dead':'org.body');this.stuck(c);c.restore();legs(0)}
+    const bob=die?0:Math.sin(ph*TAU*4.4)*12+Math.sin(e.tt*5)*5;legs(1);c.save();c.translate(0,bob);const cz=die?0:Math.sin(ph*TAU*4.4)*.055+(e.lunge>=0?Math.sin(cl(e.lunge)*TAU)*.12:0);c.translate(0,-340);c.scale(1-cz,1+cz);c.translate(0,340);spr(c,die>.9?'org.dead':'org.body');this.stuck(c);c.restore();legs(0)}
   hit(x,y,pad=0){const q=ap(inv(this.root),x,y),E=(a,b,rx,ry)=>((q[0]-a)/(rx+pad))**2+((q[1]-b)/(ry+pad))**2<1;
     if(E(-220,-330,200,180))return{part:'head',x:q[0],y:q[1],eye:q[1]<-330&&q[1]>-420};if(E(365,-460,100,90))return{part:'body',x:q[0],y:q[1],zaif:1};if(E(350,-410,320,200))return{part:'body',x:q[0],y:q[1]};
     for(const[i,x0]of[[0,-640],[1,-330],[2,330],[3,700]])if(!this.lost[i]&&Math.abs(q[0]-x0*.82)<70+pad&&q[1]>-460&&q[1]<10)return{part:'leg',i,x:q[0],y:q[1]};return null}
@@ -27,7 +27,7 @@ class Dog extends Crit{constructor(e){super(e,'it')}
   body(c,e,ph,die){const run=!die&&e.stag<=0,up=e.lunge>=0?Math.sin(cl(e.lunge)*Math.PI):0,bob=run?-Math.abs(Math.sin(ph*TAU*1.5))*46:0;
     const leg=(hx,hy,front,off,far)=>{const u=ph*1.5+off,[dx,dy]=die?[Math.sin(e.dead*20+off*9)*60*Math.max(0,1-e.dead),0]:gait(u,330,170),col=far?'#4e303c':'#7a4a52';
       const foot=[hx+(front?-120:90)+dx+(front?-up*200:up*160),lerp(-6+dy-up*90,-190,die)],knee=[hx+(front?-30:150)+dx*.4,lerp(-150+dy*.4,-250,die)];oyoq(c,[hx,hy+bob],knee,foot,far?74:96,col);tirnoq(c,foot[0]-30,foot[1],22)};
-    leg(-80,-320,1,.55,1);leg(250,-320,0,.05,1);c.save();c.translate(0,bob);c.rotate(run?Math.sin(ph*TAU*1.5)*.06:0);spr(c,'it.body');this.stuck(c);c.restore();leg(-150,-300,1,.45,0);leg(180,-300,0,.95,0)}
+    const cz=run?Math.sin(ph*TAU*3)*.11:up*.16;leg(-80,-320,1,.55,1);leg(250,-320,0,.05,1);c.save();c.translate(0,bob);c.rotate(run?Math.sin(ph*TAU*1.5)*.09:-up*.12);c.translate(0,-300);c.scale(1+cz,1-cz*.8);c.translate(0,300);spr(c,'it.body');this.stuck(c);c.restore();leg(-150,-300,1,.45,0);leg(180,-300,0,.95,0)}
   hit(x,y,pad=0){const q=ap(inv(this.root),x,y),E=(a,b,rx,ry)=>((q[0]-a)/(rx+pad))**2+((q[1]-b)/(ry+pad))**2<1;
     if(E(-455,-400,170,130))return{part:'head',x:q[0],y:q[1],eye:q[1]<-405&&q[1]>-475};if(E(60,-340,310,130))return{part:'body',x:q[0],y:q[1]};if(Math.abs(q[0])<330+pad&&q[1]>-250&&q[1]<8)return{part:'leg',x:q[0],y:q[1]};return null}
   onHit(e,zone,h,d){if(zone==='leg'){e.stag=1.1;label(e.x,headY(e),'YIQILDI!','#ffe27a',30)}return d}}

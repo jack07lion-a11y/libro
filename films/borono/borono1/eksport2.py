@@ -92,10 +92,17 @@ def devor_s(cv):
     cv.save();cv.translate(300,0);cv.clipRect(skia.Rect.MakeLTRB(-490,-700,-110,40));devor(cv);cv.restore()
 part('devor.bolak',devor_s,.34,800)
 # ---------------- katta lahzalar: fil, manjaniq (O'NGGA), dushman kemasi (CHAPGA)
-part('fil',lambda cv:fil(cv),.26,2400)
-part('manjaniq',lambda cv:manjaniq(cv),.24,1900)
-part('kema2',lambda cv:kema(cv,1,True),.27,1750)
+# fil: tana, minora (orqa/old), bosh, quloq va ustidagilar alohida; oyoq, xartum, dum o'yinda jonli
+for b in('tana','orqa','old','bosh','quloq'):part('fil.'+b,lambda cv:fil(cv,bolak=b),.26,2400)
+def otryad(cv,f):f()
+part('fil.kamon',lambda cv:kamonchi(cv,0,0,.56,-24),.3,800)
+part('fil.askar',lambda cv:askar(cv,0,0,.6,SPEAR,62,QC[1],1,dict(al=(-110,-60),ar=(170,-150),lean=-4,mouth='A')),.3,1000)
+part('fil.haydovchi',lambda cv:askar(cv,0,0,.5,SPEAR,58,QC[2],2),.3,900)
+for b,k in(('gildirak',.24),('ramka',.24),('dasta',.24),('yuk',.24)):part('mj.'+b,lambda cv:manjaniq(cv,bolak=b),k,1900)
+part('kema.korpus',lambda cv:kema(cv,1,False,eshkak=False,yelkan=()),.27,1750)
+for i in range(3):part('kema.yelkan%d'%i,lambda cv:kema(cv,1,False,korpus=False,yelkan=(i,)),.27,1750)
 A=json.load(open(W+'/atlas.json'));A['cfg'].update(CF)
+for k in('fil','manjaniq','kema2'):A['sp'].pop(k,None)
 base=5;MW=2048;x=y=h=0;pages=[np.zeros((MW,MW,4),np.uint8)]
 for n,a,ox,oy,k in sorted(SP,key=lambda s:-s[1].shape[0]):
     hh,ww=a.shape[:2];assert ww<MW and hh<MW,(n,ww,hh)

@@ -83,4 +83,4 @@ const MAL=[["O'YINNI KIMLAR YARATDI",[["Jasurbek","g'oya, syujet, dunyo, o'yin q
  ["QANDAY O'YNALADI",[["Otish","barmoqni orqaga tort va qo'yvor: nayza oldinga uchadi"],["Zaif joy","ko'z va bosh: eng kuchli zarba"],["O'rgimchak","oyoqlarini yoki qizil belgisini ur"],["Dev","oyog'iga urib tiz cho'ktir, keyin ko'ziga ur"],["Devor","boshlariga tepadan ot yoki portlat"],["Chavandoz","do'kondan olinadi, to'lganda tugmasini bos"],["Yordam","himoyachi, yordamchi va usta: pastdagi tugmalar"]]]];
 function malumot(){const W=G.W;fon2('#1e1434','#0e0818');tepa('YORDAM','back');let y=140;
   for(const[h,L]of MAL){const x=W/2-800,hh=88+L.length*52;karta(x,y,1600,hh,20,'#32244a','#1c1230','#d8a44a',4);F(h,W/2,y+52,32,'#ffe6a8','center',0,800,1500);L.forEach(([a,b],i)=>{F(a,x+430,y+104+i*52,27,'#ff9a5a','right',0,800,390);F(b,x+470,y+104+i*52,26,'#fff3d6','left',0,800,1090)});y+=hh+22}
-  F('BORONO 2.0  ·  18+',W/2,1056,26,'#9a8aa8','center',0)}
+  F('BORONO 1.0',W/2,1056,26,'#9a8aa8','center',0)}
