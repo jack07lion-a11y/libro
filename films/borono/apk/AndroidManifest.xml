@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.zprojects.borono" android:versionCode="5" android:versionName="1.0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.zprojects.borono" android:versionCode="6" android:versionName="1.0">
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35"/>
   <!-- faqat telefon ichidagi 127.0.0.1 uchun: o'yin fayllari shu orqali o'qiladi -->
   <uses-permission android:name="android.permission.INTERNET"/>
