@@ -13,7 +13,7 @@ const sim=(l,w,sec,wp,extra)=>p.evaluate(async([l,w,sec,wp,extra])=>{G.manual=1;
   for(let k=0;k<sec*60;k++){tick(1/60);G.rt+=1/60;G.hero.hp=100;G.ammo=20;for(const g of G.guards)g.hp=g.max;if(k%30===0&&k>60){const e=alive().filter(e=>!e.dig&&e.x<G.WW-60).sort((a,b)=>a.x-b.x)[0];if(e&&e.x<G.WW*(extra==='boss'?.45:.8)){let A=.15;for(let a=-.5;a<1;a+=.03)if(firstHit(a,260)===e)A=a;throwJ(A,260)}}
     if(extra==='cav'&&k===sec*60-75){G.cavT=0;cavGo()}}
   G.drag={x0:900,y0:560,x:650,y:610,len:255,a:.2,ch:1,rt:0};for(let k=0;k<6;k++){G.hero.aim=.2;G.hero.update(1/60)}render()},[l,w,sec,wp,extra]);
-const L=[[0,3,16,'zahar',''],[1,2,28,'zanjir',''],[2,1,17,'sandiq',''],[3,3,12,'ballista',''],[4,9,17,'nayza','boss'],[5,2,19,'kamon3',''],[6,2,27,'olov',''],[7,2,13,'arbalet',''],[8,2,21,'bolta',''],[9,4,14,'sandiq','cav']];
+const L=[[0,2,16,'disk',''],[1,4,14,'tor',''],[2,2,17,'yomgir',''],[3,3,12,'raketa',''],[4,4,17,'nayza','boss'],[5,3,19,'kamon3',''],[8,1,14,'porox',''],[7,2,13,'bolgham',''],[2,4,12,'titan',''],[9,4,14,'sandiq','cav']];
 for(const a of L){try{await sim(...a)}catch(e){er.push('lv'+a[0]+' '+e.message.slice(0,400))}await p.screenshot({path:O+'c'+a[0]+'.png'})}
-try{await sim(0,8,9,'nayza','cav')}catch(e){er.push(e.message.slice(0,400))}await p.screenshot({path:O+'c_cav.png'});
+try{await sim(0,4,9,'nayza','cav')}catch(e){er.push(e.message.slice(0,400))}await p.screenshot({path:O+'c_cav.png'});
 console.log(await p.evaluate(()=>JSON.stringify({zm:G.zm,kills:G.kills,cav:!!G.cav})),er.join('\n')||'xato yo\'q');await b.close()})();
