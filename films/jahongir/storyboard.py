@@ -50,7 +50,7 @@ def hand(x, y, skin, kind="open", ang=0):
     return f'<g transform="rotate({ang} {x} {y})">{f}{C(x, y, 22, skin)}</g>'
 
 
-def face(who, mood, look):
+def face(who, mood, look, talk=None, blink=False):
     s = STYLE[who]
     lx, ly = look
     o = ""
@@ -72,7 +72,9 @@ def face(who, mood, look):
     wide = 1.3 if mood == "wow" else 1.0
     for sx in (-1, 1):
         x = sx * 33
-        if mood in ("happy", "laugh"):
+        if blink and mood not in ("happy", "laugh"):
+            o += P(f"M{x-18},-470 q18,8 36,0", w=6)
+        elif mood in ("happy", "laugh"):
             o += P(f"M{x-19},-466 q19,-20 38,0", w=7)
         else:
             o += E(x, -470, 18, (12 if who == "j" else 14) * wide, "#fff", w=4)
@@ -89,7 +91,12 @@ def face(who, mood, look):
     # burun
     o += P("M-4,-466 C-6,-448 -18,-436 -12,-428 Q0,-420 13,-428", s["skin"], w=4)
     # og'iz
-    if mood in ("wow",):
+    if talk is not None and talk > .12:  # ovozga mos og'iz
+        o += E(0, -401, 17 + 6 * talk, 5 + 17 * talk, "#5b1d24", w=4)
+        o += P(f"M-14,{-404-12*talk:.1f} q14,-4 28,0", w=5, stroke="#fff")
+    elif talk is not None and mood == "talk":
+        o += P("M-24,-406 Q0,-390 24,-406", w=6)
+    elif mood in ("wow",):
         o += E(0, -400, 17, 22, "#5b1d24")
     elif mood in ("laugh", "happy", "talk"):
         o += P("M-33,-412 Q0,-404 33,-412 Q24,-381 0,-380 Q-24,-381 -33,-412 Z", "#5b1d24", w=4)
@@ -118,7 +125,7 @@ def face(who, mood, look):
 
 def person(who, x, y, k=1.0, mood="calm", look=(0, 0), tilt=0,
            la=((-78, -350), (-118, -280), (-112, -195)), ra=((78, -350), (118, -280), (112, -195)),
-           lh="open", rh="open", legs=((-42, -10), (42, -10)), flip=False):
+           lh="open", rh="open", legs=((-42, -10), (42, -10)), flip=False, talk=None, blink=False):
     s = STYLE[who]
     o = ""
     for sx, foot in zip((-1, 1), legs):
@@ -148,7 +155,7 @@ def person(who, x, y, k=1.0, mood="calm", look=(0, 0), tilt=0,
         o += limb(list(arm), sleeve, 36)
         hx, hy = arm[2]
         o += hand(hx, hy, s["skin"], hk, sx * 150 if hy > -260 else sx * 15)
-    o += f'<g transform="rotate({tilt} 0 -385)">{face(who, mood, look)}</g>'
+    o += f'<g transform="rotate({tilt} 0 -385)">{face(who, mood, look, talk, blink)}</g>'
     return f'<g transform="translate({x} {y}) scale({-k if flip else k} {k})">{o}</g>'
 
 
