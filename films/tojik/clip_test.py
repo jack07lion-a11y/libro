@@ -19,8 +19,8 @@ for n in range(int(DUR * FPS)):
         r = random.Random(i)
         x = (r.uniform(0, 1920) + a * r.uniform(30, 130)) % 1920; y = (r.uniform(0, 1080) - a * r.uniform(40, 170)) % 1080
         glow(c, x, y, r.uniform(7, 20), '#ffd27a', .8)
-    for row, (word, y, size) in enumerate((('ВОРИСИ', 350, 190), ('КУРУШАМ', 540, 170))):
-        glyphs, total = film._text_path(word, 'black', size, 1490, y)
+    for row, (word, y, size) in enumerate((('ВОРИСИ', 360, 160), ('КУРУШАМ', 525, 140))):
+        glyphs, total = film._text_path(word, 'black', size, 1430, y)
         for g, (p, px, py, w) in enumerate(glyphs):
             kk = min(1, max(0, (a - .2 - row * .3 - g * .045) / .2))
             if not kk:
@@ -31,7 +31,7 @@ for n in range(int(DUR * FPS)):
             for d in range(12, 0, -3):
                 c.save(); c.translate(d, d); c.drawPath(p, fill('#6a1004', kk)); c.restore()
             sh_ = skia.GradientShader.MakeLinear([(0, -size * .75), (0, 0)], [C('#fff8c8'), C('#ffc53a'), C('#c2720c')])
-            c.drawPath(p, skia.Paint(AntiAlias=True, Shader=sh_, Alphaf=kk)); c.drawPath(p, stroke('#fff8d0', 2.5, kk))
+            c.drawPath(p, skia.Paint(AntiAlias=True, Shader=sh_, Alphaf=kk))
             c.restore()
     if a < .25:
         c.drawRect(skia.Rect(0, 0, 1920, 1080), fill('#fff6e0', (1 - a / .25) * .9))

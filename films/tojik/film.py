@@ -173,8 +173,7 @@ def _text_path(txt, font, size, x, y, center=True):
     out, px = [], x
     for g, w in zip(ids, widths):
         p = f.getPath(g)
-        if p is None:
-            p = skia.Path()
+        p = skia.Path() if p is None else (skia.Simplify(p) or p)
         out.append((p, px, y, w))
         px += w
     return out, sum(widths)
@@ -194,10 +193,10 @@ def title(c, i, t):
     font = 'tall' if style in ('slam', 'stack') else 'script' if style == 'script' else 'hand' if style == 'hand' else 'black'
     if style == 'script':
         txt = txt[0] + txt[1:].lower()
-    rows = [txt]
-    if style == 'stack':
+    rows = txt.split('\n')
+    if style == 'stack' and len(rows) == 1:
         a, b = txt.split(' ', 1); rows = [a, b]
-    if style == 'outline':
+    if style == 'outline' and len(rows) == 1:
         rows = ['МАН', 'ТОҶИКАМ!']
     n = 0
     for r, row in enumerate(rows):
