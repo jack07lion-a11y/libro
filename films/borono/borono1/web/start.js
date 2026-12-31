@@ -38,10 +38,10 @@ S.cv.addEventListener('pointerup',e=>{e.preventDefault();if(SND.ctx&&SND.ctx.sta
   if(S.st==='treyler'){if(S.kut){S.kut=false;v.play().catch(()=>{});return}const b=S.sk;if(S.skip&&b&&x>b.x&&x<b.x+b.w&&y>b.y&&y<b.y+b.h)return tamom();if(++S.taps>=10)S.skip=true}});
 S.cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(S.st==='oyin')return;if(document.hidden){v.pause();SND.ctx&&SND.ctx.suspend()}else{if(S.st==='treyler'||S.st==='intro')v.play().catch(()=>{S.kut=true});SND.ctx&&SND.ctx.resume()}});
-function rasm(m,cover,a=1,py=.5){const mw=m.videoWidth||m.naturalWidth,mh=m.videoHeight||m.naturalHeight;if(!mw)return;const k=(cover?Math.max:Math.min)(W/mw,H/mh);g.globalAlpha=a;g.imageSmoothingQuality='high';g.drawImage(m,(W-mw*k)/2,(H-mh*k)*py,mw*k,mh*k);g.globalAlpha=1}
+function rasm(m,cover,a=1,py=.5){const mw=m.videoWidth||m.naturalWidth,mh=m.videoHeight||m.naturalHeight;if(!mw)return;const k=(cover?Math.max:Math.min)(W/mw,H/mh);g.globalAlpha=a;g.imageSmoothingQuality=m.videoWidth&&/Android/i.test(navigator.userAgent)?'low':'high';g.drawImage(m,(W-mw*k)/2,(H-mh*k)*py,mw*k,mh*k);g.globalAlpha=1}
 function yoz(t,x,y,px,c,k=0,al='center',f='Inter,system-ui,sans-serif'){t=tr(t);g.font=`800 ${px}px ${f}`;g.textAlign=al;g.textBaseline='middle';g.lineJoin='round';if(k){g.lineWidth=k;g.strokeStyle='rgba(20,8,24,.9)';g.strokeText(t,x,y)}g.fillStyle=c;g.fillText(t,x,y)}
 function kv(x,y,w,h,r){g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h)}
-function chiz(ts){if(S.st==='oyin'&&S.t>.3)return;requestAnimationFrame(chiz);const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;S.t+=dt;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S.cv.width,S.cv.height);asos();
+function chiz(ts){if(S.st==='oyin'&&S.t>.3)return;requestAnimationFrame(chiz);if(ts-last<10.5)return;const dt=Math.min(.05,(ts-last)/1000||.016);last=ts;S.t+=dt;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,S.cv.width,S.cv.height);asos();
   if(S.st==='oyin'){g.globalAlpha=1-S.t/.3;g.fillStyle='#000';g.fillRect(0,0,W,H);g.globalAlpha=1;return}
   g.fillStyle='#000';g.fillRect(0,0,W,H);
   if(S.st==='ikon'){const f=g.createLinearGradient(0,0,0,H);f.addColorStop(0,'#1b1430');f.addColorStop(1,'#3a1a26');g.fillStyle=f;g.fillRect(0,0,W,H);const r=H*.16*(1+.015*Math.sin(S.t*3)),x=W/2,y=H*.45;S.ik={x,y,r};

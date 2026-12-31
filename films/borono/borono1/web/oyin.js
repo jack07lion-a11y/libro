@@ -39,7 +39,7 @@ class Actor{
     const q=cl(d/.5);this.pose({L:this.dt==='front'?[-90,-60]:v2([-120,-90],[-150,60],q),R:this.dt==='front'?[170,-90]:v2([130,-150],[190,40],q),wa:60,fl:[-26-20*kn,-18*q],fr:[36,-34*q],bob:38*kn*(1-smooth((d-.4)/.3)),head:this.dt==='front'?14:-14,hl:'open',hR:'open'},1-Math.exp(-dt*11))}
 }
 // ================= zarrachalar
-function part(o){if(G.P.length<(G.eco?170:340))G.P.push(Object.assign({t:0,g:1500,l:'main'},o))}
+function part(o){if(G.P.length<(PERF.q>1?100:G.eco?170:340))G.P.push(Object.assign({t:0,g:1500,l:'main'},o))}
 function blood(x,y,ang,n,sp,B,s=1,l='main',gy){for(let i=0;i<n;i++){const a=ang+rnd(-.5,.5)*rnd(.3,1),v=sp*rnd(.25,1);part({k:'b',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-rnd(120),r:rnd(2.2,6.5)*s,c:B[0],d:B[1],life:3,l,gy:gy||GY+rnd(-22,34),g:l==='main'?1500:900})}}
 function dust(x,y,n){for(let i=0;i<n;i++)part({k:'d',x:x+rnd(-30,30),y:y+rnd(-6,4),vx:rnd(-60,60),vy:rnd(-60,-10),r:rnd(12,26),life:rnd(.5,1.1),g:-20})}
 function spark(x,y,n=10,c='#ffe27a'){for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(120,560);part({k:'s',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.12,.34),c,r:rnd(2,4),g:700})}}
@@ -229,7 +229,7 @@ const rate=()=>(G.helpers*.62)*(1+.42*G.smith);
 // ================= DUNYO
 const VG=(()=>{const[c,x]=mkC(320,180),g=x.createRadialGradient(160,90,62,160,90,176);g.addColorStop(0,'rgba(150,0,10,0)');g.addColorStop(1,'rgba(150,0,10,1)');x.fillStyle=g;x.fillRect(0,0,320,180);return c})();
 // sekin telefonda orqa jang har ikkinchi kadrda yangilanadi, tiniqligi o'zgarmaydi
-function orqa(still){if(!G.eco||!still)return fon(still);const k=view.d;if(!BG.f){[BG.f,BG.fxx]=mkC(BG.c.width,BG.c.height);BG.fn=0}if(!(BG.fn++&1)){X=BG.fxx;X.setTransform(view.s*k,0,0,view.s*k,0,0);fon(2);X=X0}X.save();asos(1,Math.round(view.ox*k),Math.round(view.oy*k));X.drawImage(BG.f,0,0);X.restore()}
+function orqa(still){if(!G.eco)return fon(still);const k=view.d;if(!BG.f){[BG.f,BG.fxx]=mkC(BG.c.width,BG.c.height);BG.fn=0}if(!(BG.fn++%(PERF.q>2?3:2))){X=BG.fxx;X.setTransform(view.s*k,0,0,view.s*k,0,0);fon(2);X=X0}X.save();asos(1,Math.round(view.ox*k),Math.round(view.oy*k));X.drawImage(BG.f,0,0);X.restore()}
 function world(still){const W=G.W;orqa(still);X.save();const z=G.zm;if(z<.999){X.translate(0,GY*(1-z));X.scale(z,z)}X.drawImage(DC,0,840,DC.width/1.5,240);
   manzaraOrqa();lzBack();const L=[...(G.smithA?[G.smithA]:[]),...G.helper,...G.guards,G.hero,...G.E].sort((a,b)=>(a.dead&&!b.dead?-1:b.dead&&!a.dead?1:a.y-b.y));drawJ();
   for(let i=0;i<3;i++)spr(X,'w.jav',24+i*11,GY-66,-1.5+i*.04,.3);
