@@ -10,24 +10,44 @@ RED, BONE, GOLD = '#b3121f', '#efe9de', '#f0b23c'
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+CUR = [0]
+# har kadrning o'z ranglari: (osmon, quyosh doirasi)
+PAL = [
+    (('#1b1650', '#5a2a7a', '#c2456a'), '#ff7a3a'), (('#123a8a', '#d8457a', '#ffb347'), '#ffd35a'),
+    (('#2a6ad0', '#7ac8f0', '#ffe8b0'), '#e8452a'), (('#201060', '#4a3ab8', '#8a6ae0'), '#ff5a3a'),
+    (('#8a0f2a', '#e8502a', '#ffc247'), '#ffe27a'), (('#1466b8', '#5ac0e8', '#ffe0a0'), '#ffd35a'),
+    (('#20307a', '#c0508a', '#ffb060'), '#ffe08a'), (('#10285a', '#1f6a9a', '#7ad0d0'), '#ffb83a'),
+    (('#087a7a', '#2ac0a0', '#fff0a0'), '#e8305a'), (('#b8400a', '#ff9a1f', '#ffe070'), '#d81e3c'),
+    (('#0a5a9a', '#1fa8d0', '#b8f0ff'), '#ffe27a'), (('#06506a', '#c28a2a', '#ffe0a0'), '#e8452a'),
+    (('#3a2a80', '#e0607a', '#ffc070'), '#ffd35a'), (('#102a7a', '#8a3a9a', '#ff9a5a'), '#ffc22a'),
+    (('#06305a', '#107a8a', '#60c8b0'), '#e8a02a'), (('#2a90d0', '#a0e8e0', '#f8ffd0'), '#2aa06a'),
+    (('#2a0a20', '#6a1030', '#c04030'), '#ff7a3a'), (('#7a0a3a', '#d8303a', '#ffa040'), '#ffd35a'),
+    (('#2a0a5a', '#6a1a9a', '#d0508a'), '#ffb82a'), (('#7a300a', '#d8781f', '#ffd070'), '#ffe9a0'),
+    (('#2a80d8', '#90d8f8', '#fff4d0'), '#ff6a4a'), (('#14288a', '#e0486a', '#ffc04a'), '#ffe070'),
+]
+
+
 def bg(c, light=False, cx=960, cy=470, r=470, seed=1, circle=True):
-    c.clear(C('#d9d5cd' if light else '#07060a'))
+    sk, disc = PAL[CUR[0]]
+    grad(c, (0, 0, 1920, 1080), ('#fffaf0', mix(sk[-1], '#ffffff', .55), mix(disc, '#ffffff', .6)) if light else sk)
+    if not light:
+        rays(c, cx, cy, 30, r * .9, 1900, '#fff2c0', .13)
     if light:
         glow(c, 960, 420, 900, '#ffffff', .9, False)
     if circle:
-        glow(c, cx, cy, r * 1.45, RED, .35, False)
-        c.drawCircle(cx, cy, r, fill(RED))
+        glow(c, cx, cy, r * 1.6, disc, .55, False)
+        c.drawCircle(cx, cy, r, fill(disc))
         c.save(); p = skia.Path(); p.addCircle(cx, cy, r); c.clipPath(p, doAntiAlias=True)
         rnd = random.Random(seed)
         for _ in range(2600):
-            c.drawCircle(cx + rnd.uniform(-r, r), cy + rnd.uniform(-r, r), rnd.uniform(2, 9), fill('#3a0208', .22))
+            c.drawCircle(cx + rnd.uniform(-r, r), cy + rnd.uniform(-r, r), rnd.uniform(2, 9), fill(mix(disc, '#000000', .55), .16))
         c.restore()
 
 
 def fog(c, y=1000, a=.5, seed=2):
     rnd = random.Random(seed)
     for _ in range(46):
-        glow(c, rnd.uniform(-100, 2020), y + rnd.uniform(-70, 120), rnd.uniform(130, 330), '#b8b4bc', a * .28, False)
+        glow(c, rnd.uniform(-100, 2020), y + rnd.uniform(-70, 120), rnd.uniform(130, 330), mix(PAL[CUR[0]][0][-1], '#ffffff', .45), a * .22, False)
 
 
 def dust(c, seed=3, n=220):
@@ -36,8 +56,9 @@ def dust(c, seed=3, n=220):
         c.drawCircle(rnd.uniform(0, 1920), rnd.uniform(0, 1080), rnd.uniform(.8, 3), fill('#ffffff', rnd.uniform(.15, .7)))
 
 
-def statue(c, fn, rim='#ffffff', top='#cfcbc6', bot='#2b2830'):
+def statue(c, fn, rim='#ffffff', top='#fff6e6', bot=None):
     """Chizmani marmar rangli toza siluetga aylantiradi."""
+    bot = bot or mix(PAL[CUR[0]][0][0], '#6a6a8a', .35)
     for off, cols in (((9, -7), (rim, rim)), ((0, 0), (top, bot))):
         layer = skia.Paint()
         c.saveLayer(None, layer)
@@ -113,12 +134,11 @@ def k04(c):
     statue(c, lambda c: bust(c, HERO, 960, 560, 170)); fog(c, 1050, .7)
     c.drawRect(skia.Rect(760, 505, 1160, 575), fill(RED)); arrow(c, (1700, 1010), (1700, 780))
 def k04b(c):
-    bg(c, circle=False); S.sun(c, 1400, 380, 130, '#ffd9a0', RED)
-    ridge(c, 800, 480, '#2a2028', 3, 230, BONE); ridge(c, 1000, 380, '#120d14', 7, 200)
+    S.mountains(c, 0)
     statue(c, lambda c: eagle(c, 700, 380, 170, .4)); fog(c, 1040, .8); arrow(c, (380, 700), (1200, 300))
 def k05(c):
     bg(c, cx=1300, cy=380, r=330); text(c, 'КӮҲИ', 90, 300, 250, align='l'); text(c, 'САРБАЛАНДАМ', 90, 500, 170, align='l')
-    ridge(c, 900, 420, '#3b343c', 11, 260, BONE); ridge(c, 1090, 330, '#0e0a10', 13, 190)
+    ridge(c, 900, 460, '#4a62a8', 11, 260, '#ffffff', '#ffd9a0'); ridge(c, 1090, 340, '#25306a', 13, 190, '#c8d8ff', '#ffb060')
     c.drawPath(P([(900, 1100), (1300, 470, 1), (1750, 1100)], smooth=False), fill('#050307'))
     statue(c, lambda c: figure(c, 1300, 490, 300, HERO, 'fist')); fog(c, 1050, .8); arrow(c, (1820, 960), (1820, 200))
 def k06(c):
@@ -222,7 +242,7 @@ def k19(c):
     text(c, 'КИНАЕ НАДОРАМ', 960, 170, 210, RED); arrow(c, (1040, 640), (1180, 470))
 def k20(c):
     bg(c, r=430, cx=640, cy=640)
-    ridge(c, 930, 330, '#2a222c', 51, 240, BONE); c.drawPath(P([(820, 1100), (1150, 700, 1), (1560, 1100)], smooth=False), fill('#000000'))
+    ridge(c, 930, 380, '#5a4a9a', 51, 240, '#ffffff', '#ffd46a'); c.drawPath(P([(820, 1100), (1150, 700, 1), (1560, 1100)], smooth=False), fill('#000000'))
     c.drawLine(1240, 120, 1205, 730, stroke(BONE, 12)); flag(c, 1246, 120, 580, 350, .4, 36)
     statue(c, lambda c: figure(c, 1150, 725, 430, HERO, 'fist')); fog(c, 1050, 1); text(c, 'МАН ТОҶИКАМ', 960, 1030, 230); arrow(c, (330, 420), (120, 250))
 
@@ -277,6 +297,7 @@ def main(out):
             page = Image.new('RGB', (1980, 1760), '#111015'); d = ImageDraw.Draw(page); pages.append(page)
             d.text((30, 26), '«МАН ТОҶИКАМ»  ·  СТОРИБОРД 2', font=font(44), fill=GOLD)
             d.text((1950, 36), f'саҳифа {len(pages)}/{total}  ·  ҳайкаллар ҳозирча силуэт, кўк стрелка = ҳаракат', font=font(24, 'Oswald.ttf'), fill='#bbb7c4', anchor='ra')
+        CUR[0] = i
         s = skia.Surface(1920, 1080); c = s.getCanvas(); fn(c)
         im = Image.fromarray(s.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[..., :3]).resize((950, 534), Image.LANCZOS)
         x, y = 30 + (i % 2) * 970, 100 + (i % 4 // 2) * 825
